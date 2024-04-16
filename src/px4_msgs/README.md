@@ -1,5 +1,7 @@
 # px4_msgs
 
+This is the fixed version that I cloned from PX4 Autopilot stack. This way you don't have to clone and build the wrong version. See License in this package for distribution information - Giri Mugundan Kumar
+
 [![GitHub license](https://img.shields.io/github/license/PX4/px4_msgs.svg)](https://github.com/PX4/px4_msg/blob/master/LICENSE) [![Build package](https://github.com/PX4/px4_msgs/workflows/Build%20package/badge.svg)](https://github.com/PX4/px4_msgs/actions)
 
 [![Discord Shield](https://discordapp.com/api/guilds/1022170275984457759/widget.png?style=shield)](https://discord.gg/dronecode)
