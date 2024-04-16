@@ -18,7 +18,7 @@ Setup the bash environment and source ros2 setup and local setup by running:
 
 > **Note:** If the script is not executable please make it executable by running 
 ```
-chmod +x setup_flight.sh
+> chmod +x setup_flight.sh
 ```
 
 Once that is done. You can run the flight stack using the command
