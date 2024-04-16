@@ -23,5 +23,5 @@ chmod +x setup_flight.sh
 
 Once that is done. You can run the flight stack using the command
 ```
-ro2 run acsl_flight start
+ros2 run acsl_flight start
 ```
