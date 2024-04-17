@@ -13,16 +13,23 @@
 
 namespace _read_pix_
 {
+    /***********************************************************************************************/
+    /*                                  NODE CONSTRUCTOR                                           */
+    /***********************************************************************************************/
     read_odometryNode::read_odometryNode(vehicle_states* d)
     : rclcpp::Node("read_odometry_node"), vehicle_ptr(d)
     {
         using std::placeholders::_1;
 
+        /// Create the odometry subscription
         odometry_subscription_ = this->create_subscription<px4_msgs::msg::VehicleOdometry>(
             "/fmu/out/vehicle_odometry", rclcpp::SensorDataQoS(), std::bind(&read_odometryNode::odometry_callback_,this, _1));
 
     }
 
+    /***********************************************************************************************/
+    /*                                  CALLBACK FUNCTION                                          */
+    /***********************************************************************************************/
     void read_odometryNode::odometry_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg)
     {
         // Modify the data in the vehicle object in flight_bride atomically

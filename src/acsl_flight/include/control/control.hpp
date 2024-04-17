@@ -12,9 +12,47 @@
 #ifndef CONTROL_HPP_
 #define CONTROL_HPP_
 
+/// ------------- USER DEFINED ------------- ///
+// -> Controller rate 
+// -> TODO: Make it a readable from JSON file. 
+#define CONTROL_RATE 0.01
+// -> Pixhawk vehicle mode command message pacakge definitions
+#define TARGET_SYSTEM 1
+#define TARGET_COMPONENT 1
+#define SOURCE_SYSTEM 1
+#define SOURCE_COMPONENT 1
+#define FROM_EXTERNAL_BOOL true
+// -> Set Custom mode
+#define ENABLE_CUSTOM_MODE 1
+// -> Custom Control mode definitions for pixhawk vehicle mode command
+#define CUSTOM_MAIN_MODE_MANUAL 1
+#define CUSTOM_MAIN_MODE_ALTCTL 2
+#define CUSTOM_MAIN_MODE_POSCTL 3
+#define CUSTOM_MAIN_MODE_AUTO 4
+#define CUSTOM_MAIN_MODE_ACRO 5
+#define CUSTOM_MAIN_MODE_OFFBOARD 6
+#define CUSTOM_MAIN_MODE_STABILIZED 7
+#define CUSTOM_MAIN_MODE_RATTITUDE 8
+// -> ARM/DISARM defines
+#define ARM_ACSL_VEH 1.0
+#define DISARM_ACSL_VEH 0.0
+// -> OFFBOARD_CONTROL_MODE define
+#define OFFBOARD_POS_CTRL_BOOL false
+#define OFFBOARD_VEL_CTRL_BOOL false
+#define OFFBOARD_ACCEL_CTRL_BOOL false
+#define OFFBOARD_ATT_CTRL_BOOL false
+#define OFFBOARD_BODY_RATE_CTRL_BOOL false
+#define OFFBOARD_THRST_TRQ_CTRL_BOOL false
+#define OFFBOARD_DIRECT_ACT_CTRL_BOOL true
 
 #include "rclcpp/rclcpp.hpp"
+#include "vehicle_class.hpp"
+#include <px4_msgs/msg/actuator_motors.hpp>
+#include "px4_msgs/msg/offboard_control_mode.hpp"
+#include "px4_msgs/msg/vehicle_command.hpp"
+#include <px4_msgs/msg/vehicle_control_mode.hpp>
 
+#include "flight_bridge.hpp"
 
 namespace _control_
 {
@@ -28,9 +66,55 @@ public:
 
   virtual ~controlNode() = default;
 
+  /// Define the callbakc group return functions.
+  // -> Returns the high priority callback group
+  rclcpp::CallbackGroup::SharedPtr get_high_prio_control_callback_group();
+  // -> Returns the low priority callback group
+  rclcpp::CallbackGroup::SharedPtr get_low_prio_control_callback_group();
+
 private:
-  rclcpp::Subscription<px4_msgs::msg::VehicleOdometry>::SharedPtr timer_subscription_;
-  void timer_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg);
+  void control_timer_callback_();
+
+  /// Common synced initial timestamp - synced with controlNode
+  std::atomic<uint64_t> timestamp_initial_;   
+
+  /// Current time
+  std::atomic<double> time_current_; 
+
+  /// Getter function for the inital time stamp  
+  const std::atomic<uint64_t>& getInitialTimestamp() const;
+
+  /// Update function for the current time
+  void updateCurrentTime();
+
+  /// Timer for running the control node at a fixed rate
+  rclcpp::TimerBase::SharedPtr control_timer_;
+
+  /// Publisher definitions
+  // -> Publisher for actuator motor commands
+  rclcpp::Publisher<px4_msgs::msg::ActuatorMotors>::SharedPtr publisher_actuator_motors_;
+  // -> Publisher for vehicle commands
+  rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr publisher_vehicle_command_;
+  // -> Publisher for switching to offboard control mode
+  rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr publisher_offboard_control_mode_;
+
+  int offboard_flag_; // Flag for the arm/disarm logic
+
+  /// Function that runs the control loop
+  void run();
+
+  /// Function to arm the vehicle
+  void arm();
+
+  /// Function to disarm the vehicle
+  void disarm();
+
+  /// Function to publish offboard control mode
+  void publish_offboard_control_mode();
+
+  /// Function to publish vehicle command 
+  // -> switches to offboard mode and arms the vehicle
+  void publish_vehicle_command(uint16_t command, float param1 = 0.0, float param2 = 0.0);
 
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp

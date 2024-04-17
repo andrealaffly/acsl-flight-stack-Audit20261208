@@ -29,6 +29,9 @@
 namespace _read_pix_
 {
 
+/***********************************************************************************************/
+/*                                  READ ODOMETRY CLASS                                        */
+/***********************************************************************************************/
 class read_odometryNode : public rclcpp::Node
 {
 public:
@@ -39,7 +42,10 @@ public:
   virtual ~read_odometryNode() = default;
 
 private:
+  /// Odometry Subcriber pointer
   rclcpp::Subscription<px4_msgs::msg::VehicleOdometry>::SharedPtr odometry_subscription_;
+
+  /// Odometry callback function to process and save data to vehicle obejct in flight_bridge.cpp
   void odometry_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg);
 
   /// Instance of the vehicle_ptr to point to the vehicle state object in
