@@ -16,13 +16,15 @@ find_package(px4_msgs REQUIRED)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/main/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/)
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/)
 
 # add source files
 set(SOURCES
   src/main/main.cpp
   src/flight_bridge/flight_bridge.cpp
-  src/read_pix/read_pix.cpp)
+  src/read_pix/read_pix.cpp
+  src/control/control.cpp)
 
 # add executable
 add_executable(start ${SOURCES})

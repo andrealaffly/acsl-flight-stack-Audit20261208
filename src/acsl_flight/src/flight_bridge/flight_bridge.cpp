@@ -33,11 +33,12 @@ namespace _flight_bridge_
 
         // Create the node instances ----------------------------------------------------------- >>
         // create read_odometry node and pass the pointer to the vehicle object in flight_bridge.hpp
-        auto read_odometry_node = std::make_shared<read_odometryNode>(&vehicle);
+        auto read_odometry_node = std::make_shared<_read_pix_::read_odometryNode>(&vehicle);
+        auto control_node = std::make_shared<_control_::controlNode>(&vehicle);
 
         // Add the nodes instances to the executor --------------------------------------------- >>
         high_prio_odometry_executor.add_node(read_odometry_node);
-
+        high_prio_control_executor.add_node(control_node);
 
         // Create a thread for each of the executors ------------------------------------------- >>
         auto high_prio_odometry_executor_thread = std::thread(

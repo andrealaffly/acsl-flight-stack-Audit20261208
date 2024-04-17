@@ -21,7 +21,7 @@
 #include <functional>
 #include <atomic>
 
-#include "rclcpp/rclcpp.hpp"
+#include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "std_msgs/msg/int32.hpp"
 #include "px4_msgs/msg/vehicle_odometry.hpp"
 #include "vehicle_class.hpp"

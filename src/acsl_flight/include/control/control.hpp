@@ -45,7 +45,7 @@
 #define OFFBOARD_THRST_TRQ_CTRL_BOOL false
 #define OFFBOARD_DIRECT_ACT_CTRL_BOOL true
 
-#include "rclcpp/rclcpp.hpp"
+#include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "vehicle_class.hpp"
 #include <px4_msgs/msg/actuator_motors.hpp>
 #include "px4_msgs/msg/offboard_control_mode.hpp"
@@ -68,11 +68,11 @@ public:
 
   /// Define the callbakc group return functions.
   // -> Returns the high priority callback group
-  rclcpp::CallbackGroup::SharedPtr get_high_prio_control_callback_group();
+//   rclcpp::CallbackGroup::SharedPtr get_high_prio_control_callback_group();
   // -> Returns the low priority callback group
-  rclcpp::CallbackGroup::SharedPtr get_low_prio_control_callback_group();
+//   rclcpp::CallbackGroup::SharedPtr get_low_prio_control_callback_group();
 
-private:
+private: 
   void control_timer_callback_();
 
   /// Common synced initial timestamp - synced with controlNode
@@ -120,7 +120,7 @@ private:
   /// flight_bridge.cpp
   vehicle_states* vehicle_ptr;
 };
-}
+}    // namespace _control_
 
 
 
