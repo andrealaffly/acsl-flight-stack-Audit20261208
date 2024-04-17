@@ -6,3 +6,6 @@ build/
 
 # ignore all directories with the name install
 install/
+
+# ignore all directories with the name .vscode
+.vscode/
