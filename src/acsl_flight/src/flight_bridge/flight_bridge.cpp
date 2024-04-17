@@ -11,10 +11,6 @@
 
 #include "flight_bridge.hpp"
 
-using std::chrono::seconds;
-using std::chrono::milliseconds;
-using std::chrono::nanoseconds;
-
 namespace _flight_bridge_
 {
     flight_bridge::flight_bridge()
