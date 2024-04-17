@@ -13,22 +13,23 @@ find_package(px4_msgs REQUIRED)
 
 
 # include directories
-# include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/main/)
 
 # add source files
-# set(SOURCES)
+set(SOURCES
+  src/main/main.cpp)
 
 # add executable
-# add_executable(start ${SOURCES})
+add_executable(start ${SOURCES})
 
 # ament dependencies
-# ament_target_dependencies(start rclcpp px4_msgs std_msgs)
+ament_target_dependencies(start rclcpp px4_msgs std_msgs)
 
 # install targets
-# install(TARGETS
-#   start
-#   DESTINATION lib/${PROJECT_NAME}
-# )
+install(TARGETS
+  start
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -43,6 +44,6 @@ endif()
 
 
 # export ament dependencies
-# ament_export_dependencies(rclcpp px4_msgs std_msgs)
+ament_export_dependencies(rclcpp px4_msgs std_msgs)
 
 ament_package()
