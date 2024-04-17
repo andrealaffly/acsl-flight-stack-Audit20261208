@@ -11,12 +11,20 @@
 
 #include "main.hpp"
 
+using namespace _flight_bridge_;
+
 int main(int argc, char * argv[])
 {
     // Initialize ROS2
     rclcpp::init(argc, argv);
 
-    std::cout << "===================== STARTING ACSL FLIGHTSTACK ===================== " << std::endl;
+     std::cout << "===================== STARTING ACSL FLIGHTSTACK ===================== " << std::endl;
 
+    // Initialize flight_bridge
+    flight_bridge flight;
+
+    // Intialize the nodes
+    flight.init();
+   
     rclcpp::shutdown();
 }

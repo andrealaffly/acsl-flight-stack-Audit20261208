@@ -31,6 +31,15 @@
 #include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "rclcpp/executor.hpp" // For executors
 
+/// ------------- USER DEFINED ------------- ///
+#include "read_pix.hpp"
+
+
+using namespace std::chrono_literals; // For creating executors
+
+/// ------------- USER DEFINED ------------- ///
+using namespace _read_pix_;
+
 namespace _flight_bridge_
 {
     /***********************************************************************************************/
@@ -128,15 +137,12 @@ namespace _flight_bridge_
         public:
 
             /// Constructor
-            // -> Used to create the executors
-            // -> Used to create the nodes
-            // -> Used to create the threads
-            // -> Used to create the Callback groups
-            // -> Used to assign the threads
             flight_bridge();
 
             /// Destructor
-            ~flight_bridge();
+
+            // Add Callback Group
+            void init();
 
         private:
 
@@ -150,13 +156,6 @@ namespace _flight_bridge_
             const int CPU_ONE = 1;
             const int CPU_TWO = 2;
             const int CPU_THREE = 3;
-
-
-            /// ------------- USER DEFINED ------------- ///
-            
-            // Create Executors
-            
-        
     };
 
 }
