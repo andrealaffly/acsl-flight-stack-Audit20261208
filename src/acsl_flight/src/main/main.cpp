@@ -4,7 +4,7 @@
  * Email:       girimugundan@vt.edu
  * Date:        April 16, 2024
  * 
- * Description: Main function to initiate ros2.
+ * Description: Main function to initiate ROS2.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/

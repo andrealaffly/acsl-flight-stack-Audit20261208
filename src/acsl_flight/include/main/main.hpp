@@ -13,6 +13,7 @@
 #define MAIN_HPP_
 
 #include "rclcpp/rclcpp.hpp"
+#include "flight_bridge.hpp"
 
 
 #endif  // MAIN_HPP_
