@@ -18,6 +18,7 @@
 #include <cinttypes>
 #include <cstdlib>
 #include <ctime>
+#include <atomic>
 
 #include <condition_variable>
 #include <functional>
@@ -33,6 +34,7 @@
 
 /// ------------- USER DEFINED ------------- ///
 #include "read_pix.hpp"
+#include "vehicle_class.hpp"
 
 
 using namespace std::chrono_literals; // For creating executors
@@ -156,6 +158,9 @@ namespace _flight_bridge_
             const int CPU_ONE = 1;
             const int CPU_TWO = 2;
             const int CPU_THREE = 3;
+
+            // Create an instance of vehicle_state as object vehicle
+            vehicle_states vehicle;
     };
 
 }

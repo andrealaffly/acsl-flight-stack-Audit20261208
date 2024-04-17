@@ -19,11 +19,12 @@
 #include <vector>
 #include <algorithm>
 #include <functional>
-
+#include <atomic>
 
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/int32.hpp"
 #include "px4_msgs/msg/vehicle_odometry.hpp"
+#include "vehicle_class.hpp"
 
 namespace _read_pix_
 {
@@ -31,7 +32,9 @@ namespace _read_pix_
 class read_odometryNode : public rclcpp::Node
 {
 public:
-  read_odometryNode();
+  /// rclcpp::Node needs a default constructor. 
+  /// Therefore we implement passing of the vehicle states like so
+  read_odometryNode(vehicle_states* d);
 
   virtual ~read_odometryNode() = default;
 
@@ -39,6 +42,9 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleOdometry>::SharedPtr odometry_subscription_;
   void odometry_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg);
 
+  /// Instance of the vehicle_ptr to point to the vehicle state object in
+  /// flight_bridge.cpp
+  vehicle_states* vehicle_ptr;
 };
 
 }  // namespace read_pix

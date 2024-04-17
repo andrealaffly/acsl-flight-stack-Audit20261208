@@ -15,7 +15,8 @@ find_package(px4_msgs REQUIRED)
 # include directories
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/main/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/)
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/)
 
 # add source files
 set(SOURCES

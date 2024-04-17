@@ -36,7 +36,8 @@ namespace _flight_bridge_
         rclcpp::executors::StaticSingleThreadedExecutor high_prio_mocap_executor;
 
         // Create the node instances ----------------------------------------------------------- >>
-        auto read_odometry_node = std::make_shared<read_odometryNode>();
+        // create read_odometry node and pass the pointer to the vehicle object in flight_bridge.hpp
+        auto read_odometry_node = std::make_shared<read_odometryNode>(&vehicle);
 
         // Add the nodes instances to the executor --------------------------------------------- >>
         high_prio_odometry_executor.add_node(read_odometry_node);
