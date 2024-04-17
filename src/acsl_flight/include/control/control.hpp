@@ -12,30 +12,40 @@
 #ifndef CONTROL_HPP_
 #define CONTROL_HPP_
 
+#include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
+#include "vehicle_class.hpp"
+#include <px4_msgs/msg/actuator_motors.hpp>
+#include "px4_msgs/msg/offboard_control_mode.hpp"
+#include "px4_msgs/msg/vehicle_command.hpp"
+#include <px4_msgs/msg/vehicle_control_mode.hpp>
+#include <bit>
+
+#include "flight_bridge.hpp"
+
 /// ------------- USER DEFINED ------------- ///
 // -> Controller rate 
 // -> TODO: Make it a readable from JSON file. 
 #define CONTROL_RATE 0.01
 // -> Pixhawk vehicle mode command message pacakge definitions
-#define TARGET_SYSTEM 1
-#define TARGET_COMPONENT 1
-#define SOURCE_SYSTEM 1
-#define SOURCE_COMPONENT 1
-#define FROM_EXTERNAL_BOOL true
+const uint8_t TARGET_SYSTEM = 1;
+const uint8_t TARGET_COMPONENT = 1;
+const uint8_t SOURCE_SYSTEM = 1;
+const uint16_t SOURCE_COMPONENT = 1;
+const bool FROM_EXTERNAL_BOOL = true;
 // -> Set Custom mode
-#define ENABLE_CUSTOM_MODE 1
+const float ENABLE_CUSTOM_MODE = 1;
 // -> Custom Control mode definitions for pixhawk vehicle mode command
-#define CUSTOM_MAIN_MODE_MANUAL 1
-#define CUSTOM_MAIN_MODE_ALTCTL 2
-#define CUSTOM_MAIN_MODE_POSCTL 3
-#define CUSTOM_MAIN_MODE_AUTO 4
-#define CUSTOM_MAIN_MODE_ACRO 5
-#define CUSTOM_MAIN_MODE_OFFBOARD 6
-#define CUSTOM_MAIN_MODE_STABILIZED 7
-#define CUSTOM_MAIN_MODE_RATTITUDE 8
+const float CUSTOM_MAIN_MODE_MANUAL = 1;
+const float CUSTOM_MAIN_MODE_ALTCTL = 2;
+const float CUSTOM_MAIN_MODE_POSCTL = 3;
+const float CUSTOM_MAIN_MODE_AUTO = 4;
+const float CUSTOM_MAIN_MODE_ACRO = 5;
+const float CUSTOM_MAIN_MODE_OFFBOARD = 6;
+const float CUSTOM_MAIN_MODE_STABILIZED = 7;
+const float CUSTOM_MAIN_MODE_RATTITUDE = 8;
 // -> ARM/DISARM defines
-#define ARM_ACSL_VEH 1.0
-#define DISARM_ACSL_VEH 0.0
+const float ARM_ACSL_VEH = 1.0;
+const float DISARM_ACSL_VEH = 0.0;
 // -> OFFBOARD_CONTROL_MODE define
 #define OFFBOARD_POS_CTRL_BOOL false
 #define OFFBOARD_VEL_CTRL_BOOL false
@@ -45,14 +55,7 @@
 #define OFFBOARD_THRST_TRQ_CTRL_BOOL false
 #define OFFBOARD_DIRECT_ACT_CTRL_BOOL true
 
-#include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
-#include "vehicle_class.hpp"
-#include <px4_msgs/msg/actuator_motors.hpp>
-#include "px4_msgs/msg/offboard_control_mode.hpp"
-#include "px4_msgs/msg/vehicle_command.hpp"
-#include <px4_msgs/msg/vehicle_control_mode.hpp>
 
-#include "flight_bridge.hpp"
 
 namespace _control_
 {
