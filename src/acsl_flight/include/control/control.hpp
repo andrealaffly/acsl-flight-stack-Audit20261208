@@ -27,25 +27,25 @@
 // -> TODO: Make it a readable from JSON file. 
 #define CONTROL_RATE 0.01
 // -> Pixhawk vehicle mode command message pacakge definitions
-const uint8_t TARGET_SYSTEM = 1;
-const uint8_t TARGET_COMPONENT = 1;
-const uint8_t SOURCE_SYSTEM = 1;
-const uint16_t SOURCE_COMPONENT = 1;
-const bool FROM_EXTERNAL_BOOL = true;
+inline constexpr uint8_t TARGET_SYSTEM = 1;
+inline constexpr uint8_t TARGET_COMPONENT = 1;
+inline constexpr uint8_t SOURCE_SYSTEM = 1;
+inline constexpr uint16_t SOURCE_COMPONENT = 1;
+inline constexpr bool FROM_EXTERNAL_BOOL = true;
 // -> Set Custom mode
-const float ENABLE_CUSTOM_MODE = 1;
+inline constexpr float ENABLE_CUSTOM_MODE = 1;
 // -> Custom Control mode definitions for pixhawk vehicle mode command
-const float CUSTOM_MAIN_MODE_MANUAL = 1;
-const float CUSTOM_MAIN_MODE_ALTCTL = 2;
-const float CUSTOM_MAIN_MODE_POSCTL = 3;
-const float CUSTOM_MAIN_MODE_AUTO = 4;
-const float CUSTOM_MAIN_MODE_ACRO = 5;
-const float CUSTOM_MAIN_MODE_OFFBOARD = 6;
-const float CUSTOM_MAIN_MODE_STABILIZED = 7;
-const float CUSTOM_MAIN_MODE_RATTITUDE = 8;
+inline constexpr float CUSTOM_MAIN_MODE_MANUAL = 1;
+inline constexpr float CUSTOM_MAIN_MODE_ALTCTL = 2;
+inline constexpr float CUSTOM_MAIN_MODE_POSCTL = 3;
+inline constexpr float CUSTOM_MAIN_MODE_AUTO = 4;
+inline constexpr float CUSTOM_MAIN_MODE_ACRO = 5;
+inline constexpr float CUSTOM_MAIN_MODE_OFFBOARD = 6;
+inline constexpr float CUSTOM_MAIN_MODE_STABILIZED = 7;
+inline constexpr float CUSTOM_MAIN_MODE_RATTITUDE = 8;
 // -> ARM/DISARM defines
-const float ARM_ACSL_VEH = 1.0;
-const float DISARM_ACSL_VEH = 0.0;
+inline constexpr float ARM_ACSL_VEH = 1.0;
+inline constexpr float DISARM_ACSL_VEH = 0.0;
 // -> OFFBOARD_CONTROL_MODE define
 #define OFFBOARD_POS_CTRL_BOOL false
 #define OFFBOARD_VEL_CTRL_BOOL false
@@ -101,7 +101,7 @@ private:
   // -> Publisher for switching to offboard control mode
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr publisher_offboard_control_mode_;
 
-  int offboard_flag_; // Flag for the arm/disarm logic
+  uint offboard_flag_; // Flag for the arm/disarm logic
 
   /// Function that runs the control loop
   void run();
@@ -118,6 +118,9 @@ private:
   /// Function to publish vehicle command 
   // -> switches to offboard mode and arms the vehicle
   void publish_vehicle_command(uint16_t command, float param1 = 0.0, float param2 = 0.0);
+
+  /// Function to publish motor thrust commands
+  void publish_actuator_motors();
 
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp

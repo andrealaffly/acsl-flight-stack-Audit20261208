@@ -125,6 +125,29 @@ namespace _control_
         publisher_offboard_control_mode_->publish(msg);
     }
 
+    /// Function to publish motor thrust commands
+    // -> TODO: make it publish actual commands
+    void controlNode::publish_actuator_motors()
+    {
+        /// Construct the message
+        px4_msgs::msg::ActuatorMotors msg{};
+        
+        // -> Package the message
+        msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;        
+        msg.control[0] = 0.5;
+        msg.control[1] = 0.5;
+        msg.control[2] = 0.5;
+        msg.control[3] = 0.5;
+        msg.control[4] = 0.0;
+        msg.control[5] = 0.0;
+        msg.control[6] = 0.0;
+        msg.control[7] = 0.0;        
+        msg.reversible_flags = 0;
+        
+        // -> publish the message   
+        publisher_actuator_motors_->publish(msg);
+    }
+
     /***********************************************************************************************/
     /*                                  MAIN CONTROL LOOP                                          */
     /***********************************************************************************************/
@@ -162,6 +185,19 @@ namespace _control_
             this->arm();
 
             offboard_flag_ = 1;            
+        }
+
+        /// TODO: Pick the controll algorithm. GETTER FUNCTIONS FOR THE CONTROL ALGORITHM
+
+        // offboard_control_mode needs to be paired with actuator_motors commands
+        void publish_offboard_control_mode();
+        void publish_actuator_motors();
+
+        // Disarm after the exeperiment is over. TODO: Pick experiment time from the JSON
+        if (time_current_ > 8 && offboard_flag_ == 1){
+            this->disarm();
+
+            offboard_flag_ = 2;
         }
 
 
