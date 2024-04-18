@@ -25,7 +25,7 @@
 /// ------------- USER DEFINED ------------- ///
 // -> Controller rate 
 // -> TODO: Make it a readable from JSON file. 
-#define CONTROL_RATE 0.01
+// #define CONTROL_RATE 0.01
 // -> Pixhawk vehicle mode command message pacakge definitions
 inline constexpr uint8_t TARGET_SYSTEM = 1;
 inline constexpr uint8_t TARGET_COMPONENT = 1;
