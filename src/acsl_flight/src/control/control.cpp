@@ -19,11 +19,6 @@ namespace _control_
     controlNode::controlNode(vehicle_states* d)
     : rclcpp::Node("control_node"), vehicle_ptr(d)
     {
-        timestamp_initial_ = this->get_clock()->now().seconds(); 
-        
-        /// Print that control node started at initial timestamp
-        std::cout << "Control Node Started at ROS2 Node time: " << timestamp_initial_ << std::endl;
-
         /// Set offboard flag to 0;
         offboard_flag_ = 0; 
         
@@ -31,12 +26,12 @@ namespace _control_
         
         /// Declare the parameter for the control period in nanoseconds
         // -> TODO: Make it a readable from JSON file.  
-        this->declare_parameter<double>("control_period", CONTROL_RATE);
-        std::chrono::nanoseconds control_period = _flight_bridge_::get_nanos_from_secs_parameter(this, "control_period");
+        // this->declare_parameter<double>("control_period", CONTROL_RATE);
+        // std::chrono::milliseconds control_period = _flight_bridge_::get_millis_from_secs_parameter(this, "control_period");
 
         /// Create the timer for the controller and declare it to run at the CONTROL_RATE specified in the control.hpp file.
         // -> Bind it to the run function
-        control_timer_ = this->create_wall_timer(control_period, std::bind(&controlNode::run, this));
+        control_timer_ = this->create_wall_timer(10ms, std::bind(&controlNode::run, this));
 
         /// Creation of the actuator motors publisher
         publisher_actuator_motors_ = create_publisher<px4_msgs::msg::ActuatorMotors>(
@@ -52,6 +47,13 @@ namespace _control_
         publisher_offboard_control_mode_ = create_publisher<px4_msgs::msg::OffboardControlMode>(
             "/fmu/in/offboard_control_mode",
             rclcpp::ServicesQoS());
+
+
+        /// Get the initial time stamp after the setup is done for more accuracy
+        timestamp_initial_ = this->get_clock()->now().seconds(); 
+        
+        /// Print that control node started at initial timestamp
+         RCLCPP_INFO(this->get_logger(), "Control Node Started at ROS2 Node time: %lu", timestamp_initial_.load());
     }
 
     /***********************************************************************************************/
@@ -158,23 +160,23 @@ namespace _control_
         updateCurrentTime();
 
         // Debug by outputting the values in vehicle object in flight_bridge.cpp
-        std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
-        std::cout << "OUTPUT SAVED DATA"   << std::endl;
-        std::cout << "======================="   << std::endl;
-        std::cout << "time:" << time_current_ << std::endl;
-        std::cout << "x: " << vehicle_ptr->x  << std::endl;
-        std::cout << "y: " << vehicle_ptr->y  << std::endl;
-        std::cout << "z: " << vehicle_ptr->z  << std::endl;
-        std::cout << "q0: " << vehicle_ptr->q0  << std::endl;
-        std::cout << "q1: " << vehicle_ptr->q1  << std::endl;
-        std::cout << "q2: " << vehicle_ptr->q2  << std::endl;
-        std::cout << "q3: " << vehicle_ptr->q3  << std::endl;
-        std::cout << "vx: " << vehicle_ptr->vx << std::endl;
-        std::cout << "vy: " << vehicle_ptr->vy << std::endl;
-        std::cout << "vz: " << vehicle_ptr->vz << std::endl;						
-        std::cout << "rollspeed: " << vehicle_ptr->rollspeed << std::endl;
-        std::cout << "pitchspeed: " << vehicle_ptr->pitchspeed << std::endl;
-        std::cout << "yawspeed: " << vehicle_ptr->yawspeed << std::endl;
+        // std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
+        // std::cout << "OUTPUT SAVED DATA"   << std::endl;
+        // std::cout << "======================="   << std::endl;
+        // std::cout << "time:" << time_current_ << std::endl;
+        // std::cout << "x: " << vehicle_ptr->x  << std::endl;
+        // std::cout << "y: " << vehicle_ptr->y  << std::endl;
+        // std::cout << "z: " << vehicle_ptr->z  << std::endl;
+        // std::cout << "q0: " << vehicle_ptr->q0  << std::endl;
+        // std::cout << "q1: " << vehicle_ptr->q1  << std::endl;
+        // std::cout << "q2: " << vehicle_ptr->q2  << std::endl;
+        // std::cout << "q3: " << vehicle_ptr->q3  << std::endl;
+        // std::cout << "vx: " << vehicle_ptr->vx << std::endl;
+        // std::cout << "vy: " << vehicle_ptr->vy << std::endl;
+        // std::cout << "vz: " << vehicle_ptr->vz << std::endl;						
+        // std::cout << "rollspeed: " << vehicle_ptr->rollspeed << std::endl;
+        // std::cout << "pitchspeed: " << vehicle_ptr->pitchspeed << std::endl;
+        // std::cout << "yawspeed: " << vehicle_ptr->yawspeed << std::endl;
 
         /// Arm after 0.5 s once the controlNode starts
         if (time_current_ > 0.5 && offboard_flag_ == 0) {
@@ -190,11 +192,11 @@ namespace _control_
         /// TODO: Pick the controll algorithm. GETTER FUNCTIONS FOR THE CONTROL ALGORITHM
 
         // offboard_control_mode needs to be paired with actuator_motors commands
-        void publish_offboard_control_mode();
-        void publish_actuator_motors();
+        publish_offboard_control_mode();
+        publish_actuator_motors();
 
         // Disarm after the exeperiment is over. TODO: Pick experiment time from the JSON
-        if (time_current_ > 8 && offboard_flag_ == 1){
+        if (time_current_ > 10 && offboard_flag_ == 1){
             this->disarm();
 
             offboard_flag_ = 2;

@@ -47,13 +47,13 @@ inline constexpr float CUSTOM_MAIN_MODE_RATTITUDE = 8;
 inline constexpr float ARM_ACSL_VEH = 1.0;
 inline constexpr float DISARM_ACSL_VEH = 0.0;
 // -> OFFBOARD_CONTROL_MODE define
-#define OFFBOARD_POS_CTRL_BOOL false
-#define OFFBOARD_VEL_CTRL_BOOL false
-#define OFFBOARD_ACCEL_CTRL_BOOL false
-#define OFFBOARD_ATT_CTRL_BOOL false
-#define OFFBOARD_BODY_RATE_CTRL_BOOL false
-#define OFFBOARD_THRST_TRQ_CTRL_BOOL false
-#define OFFBOARD_DIRECT_ACT_CTRL_BOOL true
+inline constexpr bool OFFBOARD_POS_CTRL_BOOL = false;
+inline constexpr bool OFFBOARD_VEL_CTRL_BOOL = false;
+inline constexpr bool OFFBOARD_ACCEL_CTRL_BOOL = false;
+inline constexpr bool OFFBOARD_ATT_CTRL_BOOL = false;
+inline constexpr bool OFFBOARD_BODY_RATE_CTRL_BOOL = false;
+inline constexpr bool OFFBOARD_THRST_TRQ_CTRL_BOOL = false;
+inline constexpr bool OFFBOARD_DIRECT_ACT_CTRL_BOOL = true;
 
 
 

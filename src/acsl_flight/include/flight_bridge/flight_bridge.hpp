@@ -49,14 +49,14 @@ namespace _flight_bridge_
     /*                                  HELPER FUNCTIONS                                           */
     /***********************************************************************************************/
     /// Retrieves the value of the given seconds parameter in std::chrono nanoseconds.
-    inline std::chrono::nanoseconds get_nanos_from_secs_parameter(
+    inline std::chrono::milliseconds get_millis_from_secs_parameter(
         const rclcpp::Node * node,
         const std::string & name)
     {
         double seconds = 0.0;
         node->get_parameter(name, seconds);
-        auto nanos = std::chrono::nanoseconds(static_cast<int64_t>(seconds * 1000000000.0));
-        return nanos;
+        auto millis = std::chrono::milliseconds(static_cast<int64_t>(seconds * 1000000.0));
+        return millis;
     }
 
     /// Enum for simple configuration of threads in two priority classes.
