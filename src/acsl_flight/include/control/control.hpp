@@ -56,7 +56,6 @@ inline constexpr bool OFFBOARD_THRST_TRQ_CTRL_BOOL = false;
 inline constexpr bool OFFBOARD_DIRECT_ACT_CTRL_BOOL = true;
 
 
-
 namespace _control_
 {
 
@@ -68,12 +67,6 @@ public:
   controlNode(vehicle_states* d);
 
   virtual ~controlNode() = default;
-
-  /// Define the callbakc group return functions.
-  // -> Returns the high priority callback group
-//   rclcpp::CallbackGroup::SharedPtr get_high_prio_control_callback_group();
-  // -> Returns the low priority callback group
-//   rclcpp::CallbackGroup::SharedPtr get_low_prio_control_callback_group();
 
 private: 
   void control_timer_callback_();
