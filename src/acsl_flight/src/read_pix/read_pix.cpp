@@ -66,24 +66,6 @@ namespace _read_pix_
         // std::cout << "rollspeed: " << msg->angular_velocity[0] << std::endl;
         // std::cout << "pitchspeed: " << msg->angular_velocity[1] << std::endl;
         // std::cout << "yawspeed: " << msg->angular_velocity[2] << std::endl;
-
-        // // Debug by outputting the values in vehicle object in flight_bridge.cpp
-        // std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
-        // std::cout << "OUTPUT SAVED DATA"   << std::endl;
-        // std::cout << "======================="   << std::endl;
-        // std::cout << "x: " << vehicle_ptr->x  << std::endl;
-        // std::cout << "y: " << vehicle_ptr->y  << std::endl;
-        // std::cout << "z: " << vehicle_ptr->z  << std::endl;
-        // std::cout << "q0: " << vehicle_ptr->q0  << std::endl;
-        // std::cout << "q1: " << vehicle_ptr->q1  << std::endl;
-        // std::cout << "q2: " << vehicle_ptr->q2  << std::endl;
-        // std::cout << "q3: " << vehicle_ptr->q3  << std::endl;
-        // std::cout << "vx: " << vehicle_ptr->vx << std::endl;
-        // std::cout << "vy: " << vehicle_ptr->vy << std::endl;
-        // std::cout << "vz: " << vehicle_ptr->vz << std::endl;						
-        // std::cout << "rollspeed: " << vehicle_ptr->rollspeed << std::endl;
-        // std::cout << "pitchspeed: " << vehicle_ptr->pitchspeed << std::endl;
-        // std::cout << "yawspeed: " << vehicle_ptr->yawspeed << std::endl;
         
     }
 
