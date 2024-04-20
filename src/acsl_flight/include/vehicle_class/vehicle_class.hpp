@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        vehicle_class.cpp
+ * File:        vehicle_class.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        April 12, 2024
@@ -13,8 +13,73 @@
 
 #include <atomic>
 
+
 class vehicle_states {
 public:
+    // Constructor
+    vehicle_states(float initial_x = 0.0f, float initial_y = 0.0f, float initial_z = 0.0f,
+                   float initial_q0 = 1.0f, float initial_q1 = 0.0f, float initial_q2 = 0.0f, float initial_q3 = 0.0f,
+                   float initial_vx = 0.0f, float initial_vy = 0.0f, float initial_vz = 0.0f,
+                   float initial_rollspeed = 0.0f, float initial_pitchspeed = 0.0f, float initial_yawspeed = 0.0f) :
+                   x(initial_x), y(initial_y), z(initial_z),
+                   q0(initial_q0), q1(initial_q1), q2(initial_q2), q3(initial_q3),
+                   vx(initial_vx), vy(initial_vy), vz(initial_vz),
+                   rollspeed(initial_rollspeed), pitchspeed(initial_pitchspeed), yawspeed(initial_yawspeed) {}
+
+    // Getter and setter functions for x
+    float get_x() const;
+    void set_x(float value);
+
+    // Getter and setter functions for y
+    float get_y() const;
+    void set_y(float value);
+
+    // Getter and setter functions for z
+    float get_z() const;
+    void set_z(float value);
+
+    // Getter and setter functions for q0
+    float get_q0() const;
+    void set_q0(float value);
+
+    // Getter and setter functions for q1
+    float get_q1() const;
+    void set_q1(float value);
+
+    // Getter and setter functions for q2
+    float get_q2() const;
+    void set_q2(float value);
+
+    // Getter and setter functions for q3
+    float get_q3() const;
+    void set_q3(float value);
+
+    // Getter and setter functions for vx
+    float get_vx() const;
+    void set_vx(float value);
+
+    // Getter and setter functions for vy
+    float get_vy() const;
+    void set_vy(float value);
+
+    // Getter and setter functions for vz
+    float get_vz() const;
+    void set_vz(float value);
+
+    // Getter and setter functions for rollspeed
+    float get_rollspeed() const;
+    void set_rollspeed(float value);
+
+    // Getter and setter functions for pitchspeed
+    float get_pitchspeed() const;
+    void set_pitchspeed(float value);
+
+    // Getter and setter functions for yawspeed
+    float get_yawspeed() const;
+    void set_yawspeed(float value);    
+
+private:
+    // Member variables
     std::atomic<float> x;            // position along x-axis in I
     std::atomic<float> y;            // position along y-axis in I
     std::atomic<float> z;            // position along z-axis in I

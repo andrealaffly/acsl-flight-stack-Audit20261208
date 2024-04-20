@@ -24,7 +24,8 @@ set(SOURCES
   src/main/main.cpp
   src/flight_bridge/flight_bridge.cpp
   src/read_pix/read_pix.cpp
-  src/control/control.cpp)
+  src/control/control.cpp
+  src/vehicle_class/vehicle_class.cpp)
 
 # add executable
 add_executable(start ${SOURCES})

@@ -33,20 +33,19 @@ namespace _read_pix_
     void read_odometryNode::odometry_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg)
     {
         // Modify the data in the vehicle object in flight_bride atomically
-        vehicle_ptr->x.store(msg->position[0], std::memory_order_relaxed);
-        vehicle_ptr->y.store(msg->position[1], std::memory_order_relaxed);
-        vehicle_ptr->z.store(msg->position[2], std::memory_order_relaxed);
-        vehicle_ptr->q0.store(msg->q[0], std::memory_order_relaxed);
-        vehicle_ptr->q1.store(msg->q[1], std::memory_order_relaxed);
-        vehicle_ptr->q2.store(msg->q[2], std::memory_order_relaxed);
-        vehicle_ptr->q3.store(msg->q[3], std::memory_order_relaxed);
-        vehicle_ptr->vx.store(msg->velocity[0], std::memory_order_relaxed);
-        vehicle_ptr->vy.store(msg->velocity[1], std::memory_order_relaxed);
-        vehicle_ptr->vz.store(msg->velocity[2], std::memory_order_relaxed);
-        vehicle_ptr->rollspeed.store(msg->angular_velocity[0], std::memory_order_relaxed);
-        vehicle_ptr->pitchspeed.store(msg->angular_velocity[1], std::memory_order_relaxed);
-        vehicle_ptr->yawspeed.store(msg->angular_velocity[2], std::memory_order_relaxed);
-        
+        vehicle_ptr->set_x(msg->position[0]);
+        vehicle_ptr->set_y(msg->position[1]);
+        vehicle_ptr->set_z(msg->position[2]);
+        vehicle_ptr->set_q0(msg->q[0]);
+        vehicle_ptr->set_q1(msg->q[1]);
+        vehicle_ptr->set_q2(msg->q[2]);
+        vehicle_ptr->set_q3(msg->q[3]);
+        vehicle_ptr->set_vx(msg->velocity[0]);
+        vehicle_ptr->set_vy(msg->velocity[1]);
+        vehicle_ptr->set_vz(msg->velocity[2]);
+        vehicle_ptr->set_rollspeed(msg->angular_velocity[0]);
+        vehicle_ptr->set_pitchspeed(msg->angular_velocity[1]);
+        vehicle_ptr->set_yawspeed(msg->angular_velocity[2]);
 
         /// Left here for debugging purposes. TODO : Remove in final release
         // // Debug by outputting the values from the pixhawk directly
