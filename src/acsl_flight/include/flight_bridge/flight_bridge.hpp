@@ -36,6 +36,7 @@
 #include "read_pix.hpp"
 #include "vehicle_class.hpp"
 #include "control.hpp"
+#include "mocap.hpp"
 
 
 using namespace std::chrono_literals; // For creating executors

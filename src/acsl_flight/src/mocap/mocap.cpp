@@ -12,10 +12,3 @@
  * Referenced:  https://github.com/ros-drivers/transport_drivers/tree/main
  **************************************************************************/
 
-#include "mocap.hpp"
-
-namespace _mocap_
-{
-    
-
-}   // namespace _mocap_

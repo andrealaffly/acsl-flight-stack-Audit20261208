@@ -10,6 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(px4_msgs REQUIRED)
+find_package(lifecycle_msgs REQUIRED)
 
 
 # include directories
@@ -17,7 +18,12 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/main/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/)
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/io_context/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_driver/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
+                    )
 
 # add source files
 set(SOURCES
@@ -25,13 +31,18 @@ set(SOURCES
   src/flight_bridge/flight_bridge.cpp
   src/read_pix/read_pix.cpp
   src/control/control.cpp
-  src/vehicle_class/vehicle_class.cpp)
+  src/vehicle_class/vehicle_class.cpp
+  src/mocap/io_context/io_context.cpp
+  src/mocap/udp_driver/udp_driver.cpp
+  src/mocap/udp_socket/udp_socket.cpp
+  src/mocap/mocap.cpp
+  )
 
 # add executable
 add_executable(start ${SOURCES})
 
 # ament dependencies
-ament_target_dependencies(start rclcpp px4_msgs std_msgs)
+ament_target_dependencies(start rclcpp px4_msgs std_msgs lifecycle_msgs)
 
 # install targets
 install(TARGETS
@@ -52,6 +63,6 @@ endif()
 
 
 # export ament dependencies
-ament_export_dependencies(rclcpp px4_msgs std_msgs)
+ament_export_dependencies(rclcpp px4_msgs std_msgs lifecycle_msgs)
 
 ament_package()
