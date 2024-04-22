@@ -20,10 +20,10 @@
 #include <string>
 #include <vector>
 
-#include "rclcpp/rclcpp.hpp"
-#include "rclcpp_lifecycle/lifecycle_node.hpp"
-#include "lifecycle_msgs/msg/state.hpp"
-#include "px4_msgs/msg/vehicle_odometry.hpp"
+#include <rclcpp/rclcpp.hpp>
+#include <rclcpp_lifecycle/lifecycle_node.hpp>
+#include <lifecycle_msgs/msg/state.hpp>
+#include <px4_msgs/msg/vehicle_odometry.hpp>
 
 namespace lc = rclcpp_lifecycle;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
@@ -38,14 +38,11 @@ class UdpReceiverNode final
   : public lc::LifecycleNode
 {
 public:
-    /// \brief Default constructor
-    /// \param[in] options Options for the node
-    explicit UdpReceiverNode();
-
     /// \brief Constructor which accepts IoContext
     /// \param[in] options Options for the node
     /// \param[in] ctx A shared IoContext
-    UdpReceiverNode(const IoContext & ctx);
+    UdpReceiverNode(
+      const IoContext & ctx);
 
     /// \brief Destructor - required to manage owned IoContext
     ~UdpReceiverNode();
@@ -80,7 +77,7 @@ private:
     std::string m_ip{};
     uint16_t m_port{};
     std::unique_ptr<UdpDriver> m_udp_driver;
-    lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr m_publisher;
+    lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr mocap_publisher_;
 };  
 
 }   // namespace _udp_driver_

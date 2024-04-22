@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(px4_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
 
 
 # include directories
@@ -42,7 +43,7 @@ set(SOURCES
 add_executable(start ${SOURCES})
 
 # ament dependencies
-ament_target_dependencies(start rclcpp px4_msgs std_msgs lifecycle_msgs)
+ament_target_dependencies(start rclcpp px4_msgs std_msgs lifecycle_msgs rclcpp_lifecycle)
 
 # install targets
 install(TARGETS

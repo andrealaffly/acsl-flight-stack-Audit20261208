@@ -21,8 +21,11 @@ namespace _flight_bridge_
     void flight_bridge::init()
     {
 
-         /// ---------------------------------- USER DEFINED ---------------------------------- ///
-            
+        /// ---------------------------------- USER DEFINED ---------------------------------- ///
+
+        // Boolean for the odometry node
+        bool receiver_started{false};
+
         // Create Executors -------------------------------------------------------------------- >>
         // -> High priority odometry callback executor.
         rclcpp::executors::StaticSingleThreadedExecutor high_prio_odometry_executor;
@@ -35,11 +38,32 @@ namespace _flight_bridge_
         // Create the node instances ----------------------------------------------------------- >>
         // create read_odometry node and pass the pointer to the vehicle object in flight_bridge.hpp
         auto read_odometry_node = std::make_shared<_read_pix_::read_odometryNode>(&vehicle);
+        // create control node and pass the pointer tot the vehicle object in flight_bridge.hpp
         auto control_node = std::make_shared<_control_::controlNode>(&vehicle);
+        
+        // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
+        _drivers_::_common_::IoContext ctx{1,CPU_THREE};  // Create 1 thread and on CPU_THREE
+        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
+        // Add the odometry node to the odometry executor
         high_prio_odometry_executor.add_node(read_odometry_node);
+        // Add the control node to the control executor
         high_prio_control_executor.add_node(control_node);
+        // Add the udp receiver node tot the mocap executor
+        high_prio_mocap_executor.add_node(mocap_node->get_node_base_interface());
+
+
+        // Check for Lifecycle Node Starts ----------------------------------------------------- >>
+        if (mocap_node->configure().id() == State::PRIMARY_STATE_INACTIVE) {
+        if (mocap_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
+        receiver_started = true;
+        } else {
+        throw std::runtime_error{"Failed to activate UDP receiver."};
+        }
+        } else {
+            throw std::runtime_error{"Failed to configure UDP receiver."};
+        }
                 
         // Create a thread for each of the executors ------------------------------------------- >>
         auto high_prio_odometry_executor_thread = std::thread(
@@ -52,7 +76,8 @@ namespace _flight_bridge_
             });
         auto high_prio_mocap_executor_thread = std::thread(
             [&]() {
-                high_prio_mocap_executor.spin();
+                // Spin the thread only if Lifecycle Node is configured
+                if(receiver_started){ high_prio_mocap_executor.spin(); }  
             });
 
         // Pin the threads to each CPU core ---------------------------------------------------- >>

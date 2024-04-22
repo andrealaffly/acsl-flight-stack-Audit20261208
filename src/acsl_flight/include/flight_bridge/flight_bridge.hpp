@@ -31,6 +31,8 @@
 
 #include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "rclcpp/executor.hpp" // For executors
+#include "lifecycle_msgs/msg/state.hpp"
+#include "lifecycle_msgs/msg/transition.hpp"
 
 /// ------------- USER DEFINED ------------- ///
 #include "read_pix.hpp"
@@ -43,6 +45,8 @@ using namespace std::chrono_literals; // For creating executors
 using std::chrono::seconds;
 using std::chrono::milliseconds;
 using std::chrono::nanoseconds;
+using lifecycle_msgs::msg::State;
+using lifecycle_msgs::msg::Transition;
 
 namespace _flight_bridge_
 {
