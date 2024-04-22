@@ -156,8 +156,15 @@ uint16_t UdpSocket::host_port() const
 
 void UdpSocket::open()
 {
-  m_udp_socket.open(udp::v4());
-  m_udp_socket.set_option(udp::socket::reuse_address(true));
+  try {
+    m_udp_socket.open(udp::v4());
+    m_udp_socket.set_option(udp::socket::reuse_address(true));
+    std::cout << "Socket receive is open" << std::endl;
+  } catch (const std::exception& e) {
+      // Handle the exception
+      std::cerr << "An error occurred while opening or setting options for m_udp_socket: " << e.what() << std::endl;
+      // Optionally, perform cleanup or take appropriate action
+  }
 }
 
 void UdpSocket::close()
@@ -176,7 +183,14 @@ bool UdpSocket::isOpen() const
 
 void UdpSocket::bind()
 {
-  m_udp_socket.bind(m_host_endpoint);
+  try {
+    m_udp_socket.bind(m_host_endpoint);
+    std::cout << "Socket receive is bound" << std::endl;
+  } catch (const std::exception& e) {
+      // Handle the exception
+      std::cerr << "An error occurred while binding m_udp_socket: " << e.what() << std::endl;
+      // Optionally, perform cleanup or take appropriate action
+  }
 }
 
 }   // namespace _udp_driver_

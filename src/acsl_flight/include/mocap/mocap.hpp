@@ -25,6 +25,10 @@
 #include <lifecycle_msgs/msg/state.hpp>
 #include <px4_msgs/msg/vehicle_odometry.hpp>
 
+// -> IP of the Odroid M1s
+inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";
+inline constexpr uint16_t ODROID_M1S_PORT = 52000;
+
 namespace lc = rclcpp_lifecycle;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
@@ -38,11 +42,12 @@ class UdpReceiverNode final
   : public lc::LifecycleNode
 {
 public:
+    /// \brief Default constructor
+    explicit UdpReceiverNode();
+
     /// \brief Constructor which accepts IoContext
-    /// \param[in] options Options for the node
     /// \param[in] ctx A shared IoContext
-    UdpReceiverNode(
-      const IoContext & ctx);
+    UdpReceiverNode(const IoContext & ctx);
 
     /// \brief Destructor - required to manage owned IoContext
     ~UdpReceiverNode();

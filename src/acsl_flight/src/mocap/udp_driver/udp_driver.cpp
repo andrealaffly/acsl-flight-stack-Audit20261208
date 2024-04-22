@@ -36,7 +36,17 @@ void UdpDriver::init_sender(
 
 void UdpDriver::init_receiver(const std::string & ip, uint16_t port)
 {
-  m_receiver.reset(new UdpSocket(m_ctx, ip, port));
+  try {
+      m_receiver.reset(new UdpSocket(m_ctx, ip, port));
+  } catch (const std::invalid_argument& e) {
+      // Handle the invalid argument exception
+      std::cerr << "Invalid argument when initializing m_receiver: " << e.what() << std::endl;
+      // Optionally, perform cleanup or take appropriate action
+  } catch (const std::exception& e) {
+      // Catch any other exceptions
+      std::cerr << "Failed to initialize m_receiver: " << e.what() << std::endl;
+      // Optionally, perform cleanup or take appropriate action
+  }
 }
 
 std::shared_ptr<UdpSocket> UdpDriver::sender() const

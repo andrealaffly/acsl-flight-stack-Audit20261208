@@ -22,9 +22,18 @@ namespace _drivers_
 namespace _udp_driver_
 {
     
-UdpReceiverNode::UdpReceiverNode(const IoContext & ctx)
+UdpReceiverNode::UdpReceiverNode()
 : lc::LifecycleNode("udp_receiver_node"),
-m_udp_driver{new UdpDriver(ctx)}
+  m_owned_ctx{new IoContext(1)},
+  m_udp_driver{new UdpDriver(*m_owned_ctx)}
+{
+  get_params();
+}
+
+UdpReceiverNode::UdpReceiverNode(
+  const IoContext & ctx)
+: lc::LifecycleNode("udp_receiver_node"),
+  m_udp_driver{new UdpDriver(ctx)}
 {
   get_params();
 }
@@ -40,10 +49,16 @@ LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
 {
   (void)state;
 
+  // Check if m_udp_driver is not null
+  if (m_udp_driver) {
+    RCLCPP_INFO(get_logger(), "UDP driver is initialized.");
+  }
+
   mocap_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
     "udp_read", rclcpp::QoS(100));
 
   try {
+    
     m_udp_driver->init_receiver(m_ip, m_port);
     m_udp_driver->receiver()->open();
     m_udp_driver->receiver()->bind();
@@ -95,19 +110,9 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 
 void UdpReceiverNode::get_params()
 {
-  try {
-    m_ip = declare_parameter<std::string>("ip", "");
-  } catch (rclcpp::ParameterTypeException & ex) {
-    RCLCPP_ERROR(get_logger(), "The ip paramter provided was invalid");
-    throw ex;
-  }
+  m_ip = ODROID_M1S_IP;
 
-  try {
-    m_port = declare_parameter<int>("port", 0);
-  } catch (rclcpp::ParameterTypeException & ex) {
-    RCLCPP_ERROR(get_logger(), "The port paramter provided was invalid");
-    throw ex;
-  }
+  m_port = ODROID_M1S_PORT;
 
   RCLCPP_INFO(get_logger(), "ip: %s", m_ip.c_str());
   RCLCPP_INFO(get_logger(), "port: %i", m_port);
@@ -118,6 +123,8 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   px4_msgs::msg::VehicleOdometry out;
 
   out.timestamp = this->get_clock()->now().nanoseconds() / 1000;
+
+  std::cout << "Mocap message received" << std::endl;
 }
 
 

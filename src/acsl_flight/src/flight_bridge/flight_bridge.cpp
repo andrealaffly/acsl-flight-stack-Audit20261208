@@ -42,7 +42,7 @@ namespace _flight_bridge_
         auto control_node = std::make_shared<_control_::controlNode>(&vehicle);
         
         // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
-        _drivers_::_common_::IoContext ctx{1,CPU_THREE};  // Create 1 thread and on CPU_THREE
+        _drivers_::_common_::IoContext ctx{1}; 
         auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
@@ -77,7 +77,7 @@ namespace _flight_bridge_
         auto high_prio_mocap_executor_thread = std::thread(
             [&]() {
                 // Spin the thread only if Lifecycle Node is configured
-                if(receiver_started){ high_prio_mocap_executor.spin(); }  
+                high_prio_mocap_executor.spin();
             });
 
         // Pin the threads to each CPU core ---------------------------------------------------- >>

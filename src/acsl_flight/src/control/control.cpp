@@ -160,23 +160,23 @@ namespace _control_
         updateCurrentTime();
 
         // Debug by outputting the values in vehicle object in flight_bridge.cpp
-        std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
-        std::cout << "OUTPUT SAVED DATA"   << std::endl;
-        std::cout << "======================="   << std::endl;
-        std::cout << "time:" << time_current_ << std::endl;
-        std::cout << "x: " << vehicle_ptr->get_x()  << std::endl;
-        std::cout << "y: " << vehicle_ptr->get_y()  << std::endl;
-        std::cout << "z: " << vehicle_ptr->get_z()  << std::endl;
-        std::cout << "q0: " << vehicle_ptr->get_q0()  << std::endl;
-        std::cout << "q1: " << vehicle_ptr->get_q1()  << std::endl;
-        std::cout << "q2: " << vehicle_ptr->get_q2()  << std::endl;
-        std::cout << "q3: " << vehicle_ptr->get_q3()  << std::endl;
-        std::cout << "vx: " << vehicle_ptr->get_vx() << std::endl;
-        std::cout << "vy: " << vehicle_ptr->get_vy() << std::endl;
-        std::cout << "vz: " << vehicle_ptr->get_vy() << std::endl;						
-        std::cout << "rollspeed: " << vehicle_ptr->get_rollspeed() << std::endl;
-        std::cout << "pitchspeed: " << vehicle_ptr->get_pitchspeed() << std::endl;
-        std::cout << "yawspeed: " << vehicle_ptr->get_yawspeed() << std::endl;
+        // std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
+        // std::cout << "OUTPUT SAVED DATA"   << std::endl;
+        // std::cout << "======================="   << std::endl;
+        // std::cout << "time:" << time_current_ << std::endl;
+        // std::cout << "x: " << vehicle_ptr->get_x()  << std::endl;
+        // std::cout << "y: " << vehicle_ptr->get_y()  << std::endl;
+        // std::cout << "z: " << vehicle_ptr->get_z()  << std::endl;
+        // std::cout << "q0: " << vehicle_ptr->get_q0()  << std::endl;
+        // std::cout << "q1: " << vehicle_ptr->get_q1()  << std::endl;
+        // std::cout << "q2: " << vehicle_ptr->get_q2()  << std::endl;
+        // std::cout << "q3: " << vehicle_ptr->get_q3()  << std::endl;
+        // std::cout << "vx: " << vehicle_ptr->get_vx() << std::endl;
+        // std::cout << "vy: " << vehicle_ptr->get_vy() << std::endl;
+        // std::cout << "vz: " << vehicle_ptr->get_vy() << std::endl;						
+        // std::cout << "rollspeed: " << vehicle_ptr->get_rollspeed() << std::endl;
+        // std::cout << "pitchspeed: " << vehicle_ptr->get_pitchspeed() << std::endl;
+        // std::cout << "yawspeed: " << vehicle_ptr->get_yawspeed() << std::endl;
 
         /// Arm after 0.5 s once the controlNode starts
         if (time_current_ > 0.5 && offboard_flag_ == 0) {
