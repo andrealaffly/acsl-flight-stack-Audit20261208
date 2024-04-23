@@ -18,10 +18,11 @@ namespace _drivers_
 namespace _common_
 {
 
+// Delegating to the modified constructor with -1 for default CPU
 IoContext::IoContext()
-: IoContext(std::thread::hardware_concurrency()) {}
+: IoContext(std::thread::hardware_concurrency(), -1) {}
 
-IoContext::IoContext(size_t threads_count)
+IoContext::IoContext(size_t threads_count, int cpu)
 : m_ios(new asio::io_service()),
   m_work(new asio::io_service::work(ios())),
   m_ios_thread_workers(new _drivers_::_common_::thread_group())
@@ -33,9 +34,20 @@ IoContext::IoContext(size_t threads_count)
       });
   }
 
-  RCLCPP_INFO_STREAM(
-    rclcpp::get_logger("IoContext::IoContext"), "Thread(s) Created: " <<
-      serviceThreadCount());
+  // Pin all threads to the specified CPU if a valid CPU number is provided
+    if (cpu >= 0) {
+        m_ios_thread_workers->pin_all_to_cpu(cpu);
+    }
+
+    if (cpu >= 0) {
+        RCLCPP_INFO_STREAM(
+            rclcpp::get_logger("IoContext::IoContext"),
+            "Thread(s) Created: " << serviceThreadCount() << ". Pinned to CPU: " << cpu);
+    } else {
+        RCLCPP_INFO_STREAM(
+            rclcpp::get_logger("IoContext::IoContext"),
+            "Thread(s) Created: " << serviceThreadCount() << ". No CPU pinning.");
+    }
 }
 
 IoContext::~IoContext()

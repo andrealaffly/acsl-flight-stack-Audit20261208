@@ -95,7 +95,7 @@ private:
     udp::endpoint m_remote_endpoint;
     udp::endpoint m_host_endpoint;
     Functor m_func;
-    static const size_t m_recv_buffer_size{2048};
+    static const size_t m_recv_buffer_size{255}; // To match the vicon system
     std::vector<uint8_t> m_recv_buffer;
 };
 

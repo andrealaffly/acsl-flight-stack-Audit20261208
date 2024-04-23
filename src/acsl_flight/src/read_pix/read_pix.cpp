@@ -23,7 +23,9 @@ namespace _read_pix_
 
         /// Create the odometry subscription
         odometry_subscription_ = this->create_subscription<px4_msgs::msg::VehicleOdometry>(
-            "/fmu/out/vehicle_odometry", rclcpp::SensorDataQoS(), std::bind(&read_odometryNode::odometry_callback_,this, _1));
+            "/fmu/out/vehicle_odometry", rclcpp::SensorDataQoS(), 
+            std::bind(&read_odometryNode::odometry_callback_,this, 
+            _1));
 
     }
 

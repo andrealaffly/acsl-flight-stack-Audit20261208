@@ -24,7 +24,7 @@ namespace _udp_driver_
     
 UdpReceiverNode::UdpReceiverNode()
 : lc::LifecycleNode("udp_receiver_node"),
-  m_owned_ctx{new IoContext(1)},
+  m_owned_ctx{new IoContext(1,-1)},   // Creating a single thread by default with no cpu pinning.
   m_udp_driver{new UdpDriver(*m_owned_ctx)}
 {
   get_params();
@@ -110,7 +110,8 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 
 void UdpReceiverNode::get_params()
 {
-  m_ip = ODROID_M1S_IP;
+  m_ip = GROUND_STATION_IP; // For testing
+  // m_ip = ODROID_M1S_IP;
 
   m_port = ODROID_M1S_PORT;
 
@@ -124,7 +125,32 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 
   out.timestamp = this->get_clock()->now().nanoseconds() / 1000;
 
-  std::cout << "Mocap message received" << std::endl;
+  // Convert the buffer to a string
+  std::string buffer_str(buffer.begin(), buffer.end());
+
+  // Check if the message format is valid
+  if (buffer_str.size() < 2 || buffer_str[0] != 'R' || buffer_str[1] != ',') {
+      std::cerr << "Invalid message format!" << std::endl;
+      return; // Exit the function or handle the error accordingly
+  }
+
+  // Declare variables to store parsed data
+  double x, y, z, q0, q1, q2, q3, vx, vy, vz, rollspeed, pitchspeed, yawspeed;
+
+  // Parse the data from the string
+  std::istringstream iss(buffer_str.substr(2)); // Skip "R," prefix
+  char comma;
+  iss >> x >> comma >> y >> comma >> z >> comma
+      >> q0 >> comma >> q1 >> comma >> q2 >> comma >> q3 >> comma
+      >> vx >> comma >> vy >> comma >> vz >> comma
+      >> rollspeed >> comma >> pitchspeed >> comma >> yawspeed;
+
+  // Output the parsed data
+  std::cout << "Position (x, y, z): " << x << ", " << y << ", " << z << std::endl;
+  std::cout << "Quaternion (q0, q1, q2, q3): " << q0 << ", " << q1 << ", " << q2 << ", " << q3 << std::endl;
+  std::cout << "Velocity (vx, vy, vz): " << vx << ", " << vy << ", " << vz << std::endl;
+  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << rollspeed << ", " << pitchspeed << ", " << yawspeed << std::endl;
+
 }
 
 

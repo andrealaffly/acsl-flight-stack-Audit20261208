@@ -19,6 +19,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <sstream>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -26,7 +27,9 @@
 #include <px4_msgs/msg/vehicle_odometry.hpp>
 
 // -> IP of the Odroid M1s
+inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing 
 inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";
+// -> PORT of the Odroid M1s
 inline constexpr uint16_t ODROID_M1S_PORT = 52000;
 
 namespace lc = rclcpp_lifecycle;
@@ -72,7 +75,7 @@ public:
     /// \param[in] state The current state that the node is in.
     LNI::CallbackReturn on_shutdown(const lc::State & state) override;
 
-    /// \breif Callback for receiving a UDP datagram
+    /// \brief Callback for receiving a UDP datagram
     void receiver_callback(const std::vector<uint8_t> & buffer);
 
 private:

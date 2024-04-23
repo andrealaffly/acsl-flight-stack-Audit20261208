@@ -42,7 +42,8 @@ namespace _flight_bridge_
         auto control_node = std::make_shared<_control_::controlNode>(&vehicle);
         
         // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
-        _drivers_::_common_::IoContext ctx{1}; 
+        // Create a single IoContext and pin it on cpu 3.
+        _drivers_::_common_::IoContext ctx{1,CPU_THREE}; 
         auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
@@ -87,26 +88,37 @@ namespace _flight_bridge_
             std::cout << "Odometry executor thread failed to create" << std::endl;
         }
         else {
-            nanoseconds high_prio_odometry_executor_thread_begin_time = get_thread_time(high_prio_odometry_executor_thread);
-            std::cout << "Odometry executor thread created at:" << high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
+            nanoseconds high_prio_odometry_executor_thread_begin_time = 
+                get_thread_time(high_prio_odometry_executor_thread);
+            
+            std::cout << "Odometry executor thread created at:" << 
+                high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
         }
         // Attempt to create control publisher thread
+        
         ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
         if (!ret) {
             std::cout << "Control executor thread failed to create" << std::endl;
         }
         else {
-            nanoseconds high_prio_control_executor_thread_begin_time = get_thread_time(high_prio_control_executor_thread);
-            std::cout << "Control executor thread created at:" << high_prio_control_executor_thread_begin_time.count() << "ns" << std::endl;
+            nanoseconds high_prio_control_executor_thread_begin_time = 
+                get_thread_time(high_prio_control_executor_thread);
+
+            std::cout << "Control executor thread created at:" << 
+                high_prio_control_executor_thread_begin_time.count() << "ns" << std::endl;
         }
+        
         // Attempt to create mocap publisher thread
         ret = configure_thread(high_prio_mocap_executor_thread, ThreadPriority::HIGH, CPU_TWO);
         if (!ret) {
             std::cout << "Mocap executor thread failed to create" << std::endl;
         }
         else {
-            nanoseconds high_prio_mocap_executor_thread_begin_time = get_thread_time(high_prio_odometry_executor_thread);
-            std::cout << "Mocap executor thread created at:" << high_prio_mocap_executor_thread_begin_time.count() << "ns" << std::endl;
+            nanoseconds high_prio_mocap_executor_thread_begin_time = 
+                get_thread_time(high_prio_odometry_executor_thread);
+            
+            std::cout << "Mocap executor thread created at:" << 
+                high_prio_mocap_executor_thread_begin_time.count() << "ns" << std::endl;
         }
        
 

@@ -53,13 +53,25 @@ struct thread_group
       }
     }
   }
+
+  void pin_all_to_cpu(int cpu)
+    {
+        cpu_set_t cpuset;
+        CPU_ZERO(&cpuset);
+        CPU_SET(cpu, &cpuset);
+
+        for (auto & thread : tg) {
+            pthread_setaffinity_np(thread.native_handle(), sizeof(cpu_set_t), &cpuset);
+        }
+    }
+
 };
 
 class IoContext
 {
 public:
   IoContext();
-  explicit IoContext(size_t threads_count);
+  explicit IoContext(size_t threads_count, int cpu);
   ~IoContext();
 
   IoContext(const IoContext &) = delete;

@@ -27,9 +27,11 @@ namespace _control_
         /// Declare the parameter for the control period in nanoseconds
         // -> TODO: Make it a readable from JSON file.  
         // this->declare_parameter<double>("control_period", CONTROL_RATE);
-        // std::chrono::milliseconds control_period = _flight_bridge_::get_millis_from_secs_parameter(this, "control_period");
+        // std::chrono::milliseconds control_period = 
+        //  _flight_bridge_::get_millis_from_secs_parameter(this, "control_period");
 
-        /// Create the timer for the controller and declare it to run at the CONTROL_RATE specified in the control.hpp file.
+        /// Create the timer for the controller and declare it to run at the CONTROL_RATE 
+        /// specified in the control.hpp file.
         // -> Bind it to the run function
         control_timer_ = this->create_wall_timer(10ms, std::bind(&controlNode::run, this));
 
@@ -181,7 +183,8 @@ namespace _control_
         /// Arm after 0.5 s once the controlNode starts
         if (time_current_ > 0.5 && offboard_flag_ == 0) {
             /// Change to Offboard mode
-            this->publish_vehicle_command(px4_msgs::msg::VehicleCommand::VEHICLE_CMD_DO_SET_MODE, ENABLE_CUSTOM_MODE, CUSTOM_MAIN_MODE_OFFBOARD);
+            this->publish_vehicle_command(px4_msgs::msg::VehicleCommand::VEHICLE_CMD_DO_SET_MODE, 
+                                                    ENABLE_CUSTOM_MODE, CUSTOM_MAIN_MODE_OFFBOARD);
 
             // Arm the vehicle
             this->arm();
