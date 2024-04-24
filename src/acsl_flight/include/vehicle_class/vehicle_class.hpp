@@ -16,7 +16,7 @@
 
 class vehicle_states {
 public:
-    // Constructor
+    // Constructor with default values.
     vehicle_states(float initial_x = 0.0f, float initial_y = 0.0f, float initial_z = 0.0f,
                    float initial_q0 = 1.0f, float initial_q1 = 0.0f, float initial_q2 = 0.0f, float initial_q3 = 0.0f,
                    float initial_vx = 0.0f, float initial_vy = 0.0f, float initial_vz = 0.0f,

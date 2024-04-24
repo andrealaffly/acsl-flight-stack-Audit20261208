@@ -118,6 +118,9 @@ private:
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp
   vehicle_states* vehicle_ptr;
+
+  /// Function to debug vehicle states to the screen.
+  void debug2screen();
 };
 }    // namespace _control_
 

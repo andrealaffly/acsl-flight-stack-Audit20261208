@@ -57,11 +57,11 @@ namespace _flight_bridge_
 
         // Check for Lifecycle Node Starts ----------------------------------------------------- >>
         if (mocap_node->configure().id() == State::PRIMARY_STATE_INACTIVE) {
-        if (mocap_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
-        receiver_started = true;
-        } else {
-        throw std::runtime_error{"Failed to activate UDP receiver."};
-        }
+            if (mocap_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
+            receiver_started = true;
+            } else {
+            throw std::runtime_error{"Failed to activate UDP receiver."};
+            }
         } else {
             throw std::runtime_error{"Failed to configure UDP receiver."};
         }
@@ -78,7 +78,7 @@ namespace _flight_bridge_
         auto high_prio_mocap_executor_thread = std::thread(
             [&]() {
                 // Spin the thread only if Lifecycle Node is configured
-                high_prio_mocap_executor.spin();
+                if (receiver_started) { high_prio_mocap_executor.spin(); }
             });
 
         // Pin the threads to each CPU core ---------------------------------------------------- >>
