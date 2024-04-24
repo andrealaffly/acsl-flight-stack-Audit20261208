@@ -17,10 +17,12 @@
 class vehicle_states {
 public:
     // Constructor with default values.
-    vehicle_states(float initial_x = 0.0f, float initial_y = 0.0f, float initial_z = 0.0f,
+    vehicle_states(uint64_t intial_time = 0,
+                   float initial_x = 0.0f, float initial_y = 0.0f, float initial_z = 0.0f,
                    float initial_q0 = 1.0f, float initial_q1 = 0.0f, float initial_q2 = 0.0f, float initial_q3 = 0.0f,
                    float initial_vx = 0.0f, float initial_vy = 0.0f, float initial_vz = 0.0f,
                    float initial_rollspeed = 0.0f, float initial_pitchspeed = 0.0f, float initial_yawspeed = 0.0f) :
+                   pixtime(intial_time),
                    x(initial_x), y(initial_y), z(initial_z),
                    q0(initial_q0), q1(initial_q1), q2(initial_q2), q3(initial_q3),
                    vx(initial_vx), vy(initial_vy), vz(initial_vz),

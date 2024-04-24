@@ -139,10 +139,11 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
       >> rollspeed >> comma >> pitchspeed >> comma >> yawspeed;
 
   // Output the parsed data
+  std::cout << "PixTime: " << vehicle_ptr->get_pixhawktime() << std::endl;
   std::cout << "Position (x, y, z): " << x << ", " << y << ", " << z << std::endl;
   std::cout << "Quaternion (q0, q1, q2, q3): " << q0 << ", " << q1 << ", " << q2 << ", " << q3 << std::endl;
   std::cout << "Velocity (vx, vy, vz): " << vx << ", " << vy << ", " << vz << std::endl;
-  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << rollspeed << ", " << pitchspeed << ", " << yawspeed << std::endl;
+  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << rollspeed << ", " << pitchspeed << ", " << yawspeed << std::endl;  
 
 }
 
