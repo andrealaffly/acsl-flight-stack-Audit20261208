@@ -48,6 +48,7 @@ namespace _read_pix_
         vehicle_ptr->set_rollspeed(msg->angular_velocity[0]);
         vehicle_ptr->set_pitchspeed(msg->angular_velocity[1]);
         vehicle_ptr->set_yawspeed(msg->angular_velocity[2]);
+        vehicle_ptr->quaternionToEulerAnglesRPY();  // Convert and set the Euler RPY last
 
         /// Left here for debugging purposes. TODO : Remove in final release
         // // Debug by outputting the values from the pixhawk directly

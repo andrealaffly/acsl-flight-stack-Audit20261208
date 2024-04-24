@@ -12,7 +12,7 @@
 #define VEHICLE_CLASS_HPP_
 
 #include <atomic>
-
+#include <cmath>
 
 class vehicle_states {
 public:
@@ -78,21 +78,39 @@ public:
     float get_yawspeed() const;
     void set_yawspeed(float value);    
 
+    // Prototype function for calculating the euler angles from quaternions
+    void quaternionToEulerAnglesRPY();
+
+    // Getter and setter function for roll
+    float get_roll() const;
+    void set_roll(float value);
+
+    // Getter and setter function for pitch
+    float get_pitch() const;
+    void set_pitch(float value);
+
+    // Getter and setter function for yaw
+    float get_yaw() const;
+    void set_yaw(float value);
+
 private:
     // Member variables
-    std::atomic<float> x;            // position along x-axis in I
-    std::atomic<float> y;            // position along y-axis in I
-    std::atomic<float> z;            // position along z-axis in I
-    std::atomic<float> q0;           // in I
-    std::atomic<float> q1;           // in I
-    std::atomic<float> q2;           // in I
-    std::atomic<float> q3;           // in I
-    std::atomic<float> vx;           // speed along x-axis in I
-    std::atomic<float> vy;           // speed along y-axis in I
-    std::atomic<float> vz;           // speed along z-axis in I
-    std::atomic<float> rollspeed;    // angular velocity about the x-axis in J
-    std::atomic<float> pitchspeed;   // angular velocity about the y-axis in J
-    std::atomic<float> yawspeed;     // angular velocity about the z-axis in J
+    std::atomic<float> x;            // position along x-axis in I - NED earth-fixed frame [m]
+    std::atomic<float> y;            // position along y-axis in I - NED earth-fixed frame [m]
+    std::atomic<float> z;            // position along z-axis in I - NED earth-fixed frame [m]
+    std::atomic<float> q0;           // in I - NED earth-fixed frame [-]
+    std::atomic<float> q1;           // in I - NED earth-fixed frame [-]
+    std::atomic<float> q2;           // in I - NED earth-fixed frame [-]
+    std::atomic<float> q3;           // in I - NED earth-fixed frame [-]
+    std::atomic<float> vx;           // speed along x-axis in I - NED earth-fixed frame [m/s]
+    std::atomic<float> vy;           // speed along y-axis in I - NED earth-fixed frame [m/s]
+    std::atomic<float> vz;           // speed along z-axis in I - NED earth-fixed frame [m/s]
+    std::atomic<float> rollspeed;    // angular velocity about the x-axis in J - FRD body-fixed frame [rad/s]
+    std::atomic<float> pitchspeed;   // angular velocity about the y-axis in J - FRD body-fixed frame [rad/s]
+    std::atomic<float> yawspeed;     // angular velocity about the z-axis in J - FRD body-fixed frame [rad/s]
+    std::atomic<float> roll;         // Euler Roll  [rad]
+    std::atomic<float> pitch;        // Euler Pitch [rad]
+    std::atomic<float> yaw;          // Euler Yaw   [rad]
 };
 
 #endif  // VEHICLE_CLASS_HPP_
