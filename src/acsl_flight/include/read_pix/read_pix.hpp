@@ -51,6 +51,10 @@ private:
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp
   vehicle_states* vehicle_ptr;
+
+
+  // Prototype function for calculating the euler angles from quaternions
+  std::array<float, 3> quaternionToEulerAnglesRPY(float q0, float q1, float q2, float q3);
 };
 
 }  // namespace read_pix

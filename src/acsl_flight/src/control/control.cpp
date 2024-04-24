@@ -159,22 +159,22 @@ namespace _control_
         std::cout << "OUTPUT SAVED DATA"   << std::endl;
         std::cout << "======================="   << std::endl;
         std::cout << "time:" << time_current_ << std::endl;
-        std::cout << "x: " << this->vehicle_ptr->get_x()  << std::endl;
-        std::cout << "y: " << this->vehicle_ptr->get_y()  << std::endl;
-        std::cout << "z: " << this->vehicle_ptr->get_z()  << std::endl;
-        std::cout << "q0: " << this->vehicle_ptr->get_q0()  << std::endl;
-        std::cout << "q1: " << this->vehicle_ptr->get_q1()  << std::endl;
-        std::cout << "q2: " << this->vehicle_ptr->get_q2()  << std::endl;
-        std::cout << "q3: " << this->vehicle_ptr->get_q3()  << std::endl;
-        std::cout << "vx: " << this->vehicle_ptr->get_vx() << std::endl;
-        std::cout << "vy: " << this->vehicle_ptr->get_vy() << std::endl;
-        std::cout << "vz: " << this->vehicle_ptr->get_vy() << std::endl;						
-        std::cout << "rollspeed: " << this->vehicle_ptr->get_rollspeed() << std::endl;
-        std::cout << "pitchspeed: " << this->vehicle_ptr->get_pitchspeed() << std::endl;
-        std::cout << "yawspeed: " << this->vehicle_ptr->get_yawspeed() << std::endl;
-        std::cout << "Euler roll" << this->vehicle_ptr->get_roll() << std::endl; 
-        std::cout << "Euler pitch" << this->vehicle_ptr->get_pitch() << std::endl;
-        std::cout << "Euler yaw" << this->vehicle_ptr->get_yaw() << std::endl;
+        std::cout << "x: " << vehicle_ptr->get_x()  << std::endl;
+        std::cout << "y: " << vehicle_ptr->get_y()  << std::endl;
+        std::cout << "z: " << vehicle_ptr->get_z()  << std::endl;
+        std::cout << "q0: " << vehicle_ptr->get_q0()  << std::endl;
+        std::cout << "q1: " << vehicle_ptr->get_q1()  << std::endl;
+        std::cout << "q2: " << vehicle_ptr->get_q2()  << std::endl;
+        std::cout << "q3: " << vehicle_ptr->get_q3()  << std::endl;
+        std::cout << "vx: " << vehicle_ptr->get_vx() << std::endl;
+        std::cout << "vy: " << vehicle_ptr->get_vy() << std::endl;
+        std::cout << "vz: " << vehicle_ptr->get_vy() << std::endl;						
+        std::cout << "rollspeed: " << vehicle_ptr->get_rollspeed() << std::endl;
+        std::cout << "pitchspeed: " << vehicle_ptr->get_pitchspeed() << std::endl;
+        std::cout << "yawspeed: " << vehicle_ptr->get_yawspeed() << std::endl;
+        std::cout << "Euler roll: " << vehicle_ptr->get_roll() << std::endl; 
+        std::cout << "Euler pitch: " << vehicle_ptr->get_pitch() << std::endl;
+        std::cout << "Euler yaw: " << vehicle_ptr->get_yaw() << std::endl;
     }
 
     /***********************************************************************************************/
@@ -187,7 +187,7 @@ namespace _control_
         updateCurrentTime();
 
         // Debug to screen function
-        debug2screen();
+        // debug2screen();
 
         /// Arm after 0.5 s once the controlNode starts
         if (time_current_ > 0.5 && offboard_flag_ == 0) {

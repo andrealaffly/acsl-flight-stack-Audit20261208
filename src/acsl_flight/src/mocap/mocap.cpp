@@ -22,18 +22,11 @@ namespace _drivers_
 namespace _udp_driver_
 {
     
-UdpReceiverNode::UdpReceiverNode()
-: lc::LifecycleNode("udp_receiver_node"),
-  m_owned_ctx{new IoContext(1,-1)},   // Creating a single thread by default with no cpu pinning.
-  m_udp_driver{new UdpDriver(*m_owned_ctx)}
-{
-  get_params();
-}
-
 UdpReceiverNode::UdpReceiverNode(
-  const IoContext & ctx)
+  const IoContext & ctx, vehicle_states* d)
 : lc::LifecycleNode("udp_receiver_node"),
-  m_udp_driver{new UdpDriver(ctx)}
+  m_udp_driver{new UdpDriver(ctx)},
+  vehicle_ptr(d)
 {
   get_params();
 }

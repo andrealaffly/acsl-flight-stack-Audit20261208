@@ -44,7 +44,7 @@ namespace _flight_bridge_
         // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
         // Create a single IoContext and pin it on cpu 3.
         _drivers_::_common_::IoContext ctx{1,CPU_THREE}; 
-        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx);
+        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx, &vehicle);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
         // Add the odometry node to the odometry executor

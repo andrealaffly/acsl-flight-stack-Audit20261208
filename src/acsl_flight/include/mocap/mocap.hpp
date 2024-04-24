@@ -26,6 +26,8 @@
 #include <lifecycle_msgs/msg/state.hpp>
 #include <px4_msgs/msg/vehicle_odometry.hpp>
 
+#include "vehicle_class.hpp"
+
 // -> IP of the Odroid M1s
 inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing 
 inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";
@@ -45,12 +47,10 @@ class UdpReceiverNode final
   : public lc::LifecycleNode
 {
 public:
-    /// \brief Default constructor
-    explicit UdpReceiverNode();
-
     /// \brief Constructor which accepts IoContext
     /// \param[in] ctx A shared IoContext
-    UdpReceiverNode(const IoContext & ctx);
+    /// \param[in] pointer to vehicle states in flight_bridge
+    UdpReceiverNode(const IoContext & ctx, vehicle_states* d);
 
     /// \brief Destructor - required to manage owned IoContext
     ~UdpReceiverNode();
@@ -86,6 +86,10 @@ private:
     uint16_t m_port{};
     std::unique_ptr<UdpDriver> m_udp_driver;
     lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr mocap_publisher_;
+
+    /// Instance of the vehicle_ptr to point to the vehicle state object in
+    /// flight_bridge.cpp
+    vehicle_states* vehicle_ptr;
 };  
 
 }   // namespace _udp_driver_

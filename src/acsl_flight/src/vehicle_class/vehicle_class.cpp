@@ -8,8 +8,11 @@
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/
-
 #include "vehicle_class.hpp"
+
+// Getter and setter functions for Pixhawk timestamp
+uint64_t vehicle_states::get_pixhawktime() const { return pixtime.load(std::memory_order_acquire); }
+void vehicle_states::set_pixhawktime(uint64_t value) { pixtime.store(value, std::memory_order_release); }
 
 // Getter and setter functions for x
 float vehicle_states::get_x() const { return x.load(std::memory_order_acquire); }
@@ -76,54 +79,3 @@ float vehicle_states::get_yaw() const { return yaw.load(std::memory_order_acquir
 void vehicle_states::set_yaw(float value) { yaw.store(value, std::memory_order_release); }
 
 
-// Function for calculating the euler angles
-// Computing Euler Angles from the unit quaternion following a 3-2-1 rotation sequence
-//   The Euler Angles are ordered as: roll, pitch, yaw
-//   For reference:
-//     - https://github.com/PX4/PX4-Matrix/blob/master/matrix/Euler.hpp
-//     - https://github.com/PX4/PX4-Matrix/blob/master/matrix/Dcm.hpp
-void vehicle_states::quaternionToEulerAnglesRPY()
-{
-    // Compute elements of Direction Cosine Matrix (DCM from quaternion)
-    double a = get_q0();
-    double b = get_q1();
-    double c = get_q2();
-    double d = get_q3();
-    double aa = a * a;
-    double ab = a * b;
-    double ac = a * c;
-    double ad = a * d;
-    double bb = b * b;
-    double bc = b * c;
-    double bd = b * d;
-    double cc = c * c;
-    double cd = c * d;
-    double dd = d * d;
-
-    // Compute DCM elements
-    double dcm00 = aa + bb - cc - dd;
-    // double dcm01 = 2 * (bc - ad); // not needed by the algorithm
-    double dcm02 = 2 * (ac + bd);
-    double dcm10 = 2 * (bc + ad);
-    // double dcm11 = aa - bb + cc - dd; // not needed by the algorithm
-    double dcm12 = 2 * (cd - ab);
-    double dcm20 = 2 * (bd - ac);
-    double dcm21 = 2 * (ab + cd);
-    double dcm22 = aa - bb - cc + dd;
-
-    // Compute the Euler angles from DCM
-    double asin_neg_dcm20 = asin(-dcm20);
-    set_pitch(asin_neg_dcm20);
-
-    if (fabs(asin_neg_dcm20 - M_PI / 2) < 1.0e-3) {
-        set_roll(0.0);
-        set_yaw(atan2(dcm12, dcm02));
-    }   else if (fabs(asin_neg_dcm20 + M_PI / 2) < 1.0e-3) {
-        set_roll(0.0);
-        set_yaw(atan2(-dcm12, -dcm02));
-    } else {
-        set_roll(atan2(dcm21, dcm22));
-        set_yaw(atan2(dcm10, dcm00));
-    }
-    
-}

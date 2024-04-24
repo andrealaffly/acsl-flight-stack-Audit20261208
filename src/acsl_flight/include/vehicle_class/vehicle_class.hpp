@@ -26,6 +26,10 @@ public:
                    vx(initial_vx), vy(initial_vy), vz(initial_vz),
                    rollspeed(initial_rollspeed), pitchspeed(initial_pitchspeed), yawspeed(initial_yawspeed) {}
 
+    // Getter and setter function for pixhawk timestamp
+    uint64_t get_pixhawktime() const;
+    void set_pixhawktime(uint64_t value);
+
     // Getter and setter functions for x
     float get_x() const;
     void set_x(float value);
@@ -78,9 +82,6 @@ public:
     float get_yawspeed() const;
     void set_yawspeed(float value);    
 
-    // Prototype function for calculating the euler angles from quaternions
-    void quaternionToEulerAnglesRPY();
-
     // Getter and setter function for roll
     float get_roll() const;
     void set_roll(float value);
@@ -95,6 +96,7 @@ public:
 
 private:
     // Member variables
+    std::atomic<uint64_t> pixtime;   // Timestamp of the data coming in.
     std::atomic<float> x;            // position along x-axis in I - NED earth-fixed frame [m]
     std::atomic<float> y;            // position along y-axis in I - NED earth-fixed frame [m]
     std::atomic<float> z;            // position along z-axis in I - NED earth-fixed frame [m]
