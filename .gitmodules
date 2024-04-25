@@ -1,8 +1,3 @@
-# include boost libraries
-[submodule "libboost"]
-	path = src/acsl_flight/include/utils/boost
-	url = https://github.com/boostorg/boost.git
-
 # include eigen libraries
 [submodule "libeigen"]
 	path = src/acsl_flight/include/utils/eigen
