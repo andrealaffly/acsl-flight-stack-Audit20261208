@@ -5,9 +5,6 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# Set the path to the Boost root directory
-set(BOOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include/utils/boost/")
-
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
@@ -18,7 +15,7 @@ find_package(rclcpp_lifecycle REQUIRED)
 find_package(Boost REQUIRED COMPONENTS log log_setup)
 
 # include directories
-include_directories(# ${Boost_INCLUDE_DIRS}
+include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/json/include/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/eigen/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
