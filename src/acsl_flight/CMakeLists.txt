@@ -21,7 +21,7 @@ find_package(Boost REQUIRED COMPONENTS log log_setup)
 include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/json/include/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/eigen/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/main/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/
@@ -34,7 +34,7 @@ include_directories(${Boost_INCLUDE_DIRS}
 
 # add source files
 set(SOURCES
-  src/main/main.cpp
+  src/flight_main/flight_main.cpp
   src/flight_bridge/flight_bridge.cpp
   src/read_pix/read_pix.cpp
   src/control/control.cpp

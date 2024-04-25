@@ -9,11 +9,11 @@
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/
-#ifndef MAIN_HPP_
-#define MAIN_HPP_
+#ifndef FLIGHT_MAIN_HPP_
+#define FLIGHT_MAIN_HPP_
 
 #include "rclcpp/rclcpp.hpp"
 #include "flight_bridge.hpp"
 
 
-#endif  // MAIN_HPP_
+#endif  // FLIGHT_MAIN_HPP_
