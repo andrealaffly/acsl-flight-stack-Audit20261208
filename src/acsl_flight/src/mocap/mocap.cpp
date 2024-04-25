@@ -103,8 +103,8 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 
 void UdpReceiverNode::get_params()
 {
-  m_ip = GROUND_STATION_IP; // For testing
-  // m_ip = ODROID_M1S_IP;
+  // m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
+  m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
 
   m_port = ODROID_M1S_PORT;
 
