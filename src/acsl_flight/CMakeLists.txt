@@ -5,6 +5,9 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+# Set the path to the Boost root directory
+set(BOOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/include/utils/boost/")
+
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
@@ -12,10 +15,13 @@ find_package(std_msgs REQUIRED)
 find_package(px4_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
-
+find_package(Boost REQUIRED COMPONENTS log log_setup)
 
 # include directories
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include/main/
+include_directories(${Boost_INCLUDE_DIRS}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/json/include/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/eigen/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/main/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/
@@ -42,6 +48,9 @@ set(SOURCES
 # add executable
 add_executable(start ${SOURCES})
 
+# Link against Boost libraries
+target_link_libraries(start ${Boost_LIBRARIES})
+
 # ament dependencies
 ament_target_dependencies(start rclcpp px4_msgs std_msgs lifecycle_msgs rclcpp_lifecycle)
 
@@ -61,7 +70,6 @@ if(BUILD_TESTING)
   #set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 endif()
-
 
 # export ament dependencies
 ament_export_dependencies(rclcpp px4_msgs std_msgs lifecycle_msgs)
