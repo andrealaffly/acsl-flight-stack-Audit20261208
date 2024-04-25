@@ -9,3 +9,14 @@ install/
 
 # ignore all directories with the name .vscode
 .vscode/
+
+# ignore all src/acsl_flight/inlucde/utils/boost/
+boost/
+
+# ignore all src/acsl_flight/inlucde/utils/eigen/
+eigen/
+
+# ignore all src/acsl_flight/inlucde/utils/boost/
+json/
+
+
