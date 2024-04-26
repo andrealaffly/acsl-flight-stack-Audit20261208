@@ -112,12 +112,18 @@ void UdpReceiverNode::get_params()
   RCLCPP_INFO(get_logger(), "port: %i", m_port);
 }
 
+void UdpReceiverNode::debugMocapData2screen()
+{
+  // Output the parsed data
+  std::cout << "PixTime: " << vehicle_ptr->get_pixhawktime() << std::endl;
+  std::cout << "Position (x, y, z): " << mc.x << ", " << mc.y << ", " << mc.z << std::endl;
+  std::cout << "Quaternion (q0, q1, q2, q3): " << mc.q0 << ", " << mc.q1 << ", " << mc.q2 << ", " << mc.q3 << std::endl;
+  std::cout << "Velocity (vx, vy, vz): " << mc.vx << ", " << mc.vy << ", " << mc.vz << std::endl;
+  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << mc.rollspeed << ", " << mc.pitchspeed << ", " << mc.yawspeed << std::endl;  
+}
+
 void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 {
-  px4_msgs::msg::VehicleOdometry out;
-
-  out.timestamp = this->get_clock()->now().nanoseconds() / 1000;
-
   // Convert the buffer to a string
   std::string buffer_str(buffer.begin(), buffer.end());
 
@@ -127,23 +133,56 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
       return; // Exit the function or handle the error accordingly
   }
 
-  // Declare variables to store parsed data
-  double x, y, z, q0, q1, q2, q3, vx, vy, vz, rollspeed, pitchspeed, yawspeed;
 
   // Parse the data from the string
   std::istringstream iss(buffer_str.substr(2)); // Skip "R," prefix
   char comma;
-  iss >> x >> comma >> y >> comma >> z >> comma
-      >> q0 >> comma >> q1 >> comma >> q2 >> comma >> q3 >> comma
-      >> vx >> comma >> vy >> comma >> vz >> comma
-      >> rollspeed >> comma >> pitchspeed >> comma >> yawspeed;
+  iss >> mc.x >> comma >> mc.y >> comma >> mc.z >> comma                       // Read in the position 
+      >> mc.q0 >> comma >> mc.q1 >> comma >> mc.q2 >> comma >> mc.q3 >> comma     // Read in the quaternion
+      >> mc.vx >> comma >> mc.vy >> comma >> mc.vz >> comma                    // Read in the velocities
+      >> mc.rollspeed >> comma >> mc.pitchspeed >> comma >> mc.yawspeed;       // Read in the angular speeds
 
-  // Output the parsed data
-  std::cout << "PixTime: " << vehicle_ptr->get_pixhawktime() << std::endl;
-  std::cout << "Position (x, y, z): " << x << ", " << y << ", " << z << std::endl;
-  std::cout << "Quaternion (q0, q1, q2, q3): " << q0 << ", " << q1 << ", " << q2 << ", " << q3 << std::endl;
-  std::cout << "Velocity (vx, vy, vz): " << vx << ", " << vy << ", " << vz << std::endl;
-  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << rollspeed << ", " << pitchspeed << ", " << yawspeed << std::endl;  
+  // Debug Mocap parsed data to terminal
+  debugMocapData2screen();
+
+  // Initilize the Mocap odometry message to publish to the pixhawk
+  px4_msgs::msg::VehicleOdometry out;
+
+  // \brief: https://github.com/hpaul360/mocap_to_px4/blob/main/mocap_to_px4/converter_member_function.py
+  // Package the message   
+  out.timestamp = 0;        // Timestamp is automatically set inside PX4
+  out.timestamp_sample = 0; // Timestamp is automatically set inside PX4
+
+  // Position frame is set to NED in the VICON code.
+  out.position[0] = mc.x;
+  out.position[1] = mc.y;
+  out.position[2] = mc.z;  
+  // Orientation frame is set to NED in the VICON code.
+  out.q[0] = mc.q0;
+  out.q[1] = mc.q1;
+  out.q[2] = mc.q2;
+  out.q[3] = mc.q3;
+  out.pose_frame = POSE_FRAME_NED;
+
+  // Velocity frame is set to NED in the VICON code. 
+  out.velocity[0] = mc.vx;
+  out.velocity[1] = mc.vy;
+  out.velocity[2] = mc.vz;
+  out.velocity_frame = VELOCITY_FRAME_NED;
+
+  // Angular speed is set to 0. We need to pass the velocites to EKF2 in the FRD Body-Fixed
+  // Frame. We do not have the data in the VICON code therefore we set it to 0.
+  out.angular_velocity[0] = 0;
+  out.angular_velocity[1] = 0;
+  out.angular_velocity[2] = 0;
+
+  // Other Parameters
+  out.position_variance = {0,0,0};
+  out.orientation_variance = {0,0,0};
+  out.velocity_variance = {0,0,0};
+
+  // Publish the message
+  mocap_publisher_->publish(out);
 
 }
 

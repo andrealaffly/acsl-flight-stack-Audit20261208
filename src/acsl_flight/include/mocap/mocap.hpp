@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include <bit>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -33,6 +34,18 @@ inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing
 inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";
 // -> PORT of the Odroid M1s
 inline constexpr uint16_t ODROID_M1S_PORT = 52000;
+
+
+/// ------------- USER DEFINED ------------- ///
+// -> Pixhawk vehicle odometry pose frame message package definitions
+inline constexpr uint8_t POSE_FRAME_UNKNOWN = 0; // Pose frame unkown
+inline constexpr uint8_t POSE_FRAME_NED     = 1; // NED earth-fixed frame
+inline constexpr uint8_t POSE_FRAME_FRD     = 2; // FRD world-fixed frame, arbitrary heading reference
+// -> Pixhawk vehicle odometry velocity framemessage pacakge definitions
+inline constexpr uint8_t VELOCITY_FRAME_UNKNOWN = 0;  // Velocity frame unkown
+inline constexpr uint8_t VELOCITY_FRAME_NED      = 1; // NED earth-fixed frame
+inline constexpr uint8_t VELOCITY_FRAME_FRD      = 2; // FRD world-fixed frame, arbitrary heading reference
+inline constexpr uint8_t VELOCITY_FRAME_BODY_FRD = 3; // FRD body-fixed frame
 
 namespace lc = rclcpp_lifecycle;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
@@ -90,6 +103,27 @@ private:
     /// Instance of the vehicle_ptr to point to the vehicle state object in
     /// flight_bridge.cpp
     vehicle_states* vehicle_ptr;
+
+    // Declare struct variables to store parsed data and intiialize it 
+    struct mocap_states
+    {
+      double x; 
+      double y;
+      double z;
+      double q0;
+      double q1;
+      double q2;
+      double q3;
+      double vx;
+      double vy;
+      double vz;
+      double rollspeed;
+      double pitchspeed;
+      double yawspeed;
+    } mc;
+
+    // Debugger function to output the mocap data.
+    void debugMocapData2screen();
 };  
 
 }   // namespace _udp_driver_
