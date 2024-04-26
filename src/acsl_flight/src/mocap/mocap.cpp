@@ -37,8 +37,8 @@ UdpReceiverNode::UdpReceiverNode(
 /// \brief Get the parameters for the ip and port to ping
 void UdpReceiverNode::get_params()
 {
-  // m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
-  m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
+  m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
+  // m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
 
   m_port = ODROID_M1S_PORT;
 
@@ -66,7 +66,7 @@ LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
   }
 
   mocap_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
-    "udp_read", rclcpp::QoS(100));
+    "/fmu/in/vehicle_visual_odometry", rclcpp::QoS(100));
 
   try {
     
@@ -162,7 +162,7 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
       >> mc.rollspeed >> comma >> mc.pitchspeed >> comma >> mc.yawspeed;       // Read in the angular speeds
 
   // Debug Mocap parsed data to terminal
-  debugMocapData2screen();
+  // debugMocapData2screen();
 
   // Initilize the Mocap odometry message to publish to the pixhawk
   px4_msgs::msg::VehicleOdometry out;
