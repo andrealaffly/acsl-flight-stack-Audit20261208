@@ -37,8 +37,8 @@ UdpReceiverNode::UdpReceiverNode(
 /// \brief Get the parameters for the ip and port to ping
 void UdpReceiverNode::get_params()
 {
-  m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
-  // m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
+  // m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
+  m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
 
   m_port = ODROID_M1S_PORT;
 
@@ -173,20 +173,20 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   out.timestamp_sample = 0; // Timestamp is automatically set inside PX4
 
   // Position frame is set to NED in the VICON code.
-  out.position[0] = mc.x;
-  out.position[1] = mc.y;
-  out.position[2] = mc.z;  
+  out.position[0] = (float) mc.x;
+  out.position[1] = (float) mc.y;
+  out.position[2] = (float) mc.z;  
   // Orientation frame is set to NED in the VICON code.
-  out.q[0] = mc.q0;
-  out.q[1] = mc.q1;
-  out.q[2] = mc.q2;
-  out.q[3] = mc.q3;
+  out.q[0] = (float) mc.q0;
+  out.q[1] = (float) mc.q1;
+  out.q[2] = (float) mc.q2;
+  out.q[3] = (float) mc.q3;
   out.pose_frame = POSE_FRAME_NED;
 
   // Velocity frame is set to NED in the VICON code. 
-  out.velocity[0] = mc.vx;
-  out.velocity[1] = mc.vy;
-  out.velocity[2] = mc.vz;
+  out.velocity[0] = (float) mc.vx;
+  out.velocity[1] = (float) mc.vy;
+  out.velocity[2] = (float) mc.vz;
   out.velocity_frame = VELOCITY_FRAME_NED;
 
   // Angular speed is set to 0. We need to pass the velocites to EKF2 in the FRD Body-Fixed
