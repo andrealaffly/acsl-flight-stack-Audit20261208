@@ -12,7 +12,7 @@ find_package(std_msgs REQUIRED)
 find_package(px4_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
-find_package(Boost REQUIRED COMPONENTS log log_setup)
+find_package(Boost 1.86.0 REQUIRED COMPONENTS log)    # Most systems have 1.71.0. Change it to that if needed.
 
 # include directories
 include_directories(${Boost_INCLUDE_DIRS}

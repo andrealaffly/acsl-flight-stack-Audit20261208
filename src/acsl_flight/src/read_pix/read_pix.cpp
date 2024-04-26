@@ -72,8 +72,6 @@ namespace _read_pix_
 
         // Compute the Euler angles from DCM
         output[1] = asinf(-dcm20);
-        
-        std::cout << -dcm20 << "," << output[1] << std::endl;
 
         if (fabs(output[1] - M_PI / 2) < 1.0e-3) {
             output[0] = 0.0;
