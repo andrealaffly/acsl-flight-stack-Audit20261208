@@ -21,7 +21,10 @@ namespace _drivers_
 {
 namespace _udp_driver_
 {
-    
+
+/// \brief Constructor which accepts IoContext
+/// \param[in] ctx A shared IoContext
+/// \param[in] pointer to vehicle states in flight_bridge    
 UdpReceiverNode::UdpReceiverNode(
   const IoContext & ctx, vehicle_states* d)
 : lc::LifecycleNode("udp_receiver_node"),
@@ -31,6 +34,19 @@ UdpReceiverNode::UdpReceiverNode(
   get_params();
 }
 
+/// \brief Get the parameters for the ip and port to ping
+void UdpReceiverNode::get_params()
+{
+  // m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
+  m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
+
+  m_port = ODROID_M1S_PORT;
+
+  RCLCPP_INFO(get_logger(), "ip: %s", m_ip.c_str());
+  RCLCPP_INFO(get_logger(), "port: %i", m_port);
+}
+
+/// \brief Destructor - required to manage owned IoContext
 UdpReceiverNode::~UdpReceiverNode()
 {
   if (m_owned_ctx) {
@@ -38,6 +54,8 @@ UdpReceiverNode::~UdpReceiverNode()
   }
 }
 
+/// \brief Callback from transition to "configuring" state.
+/// \param[in] state The current state that the node is in.
 LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
 {
   (void)state;
@@ -69,6 +87,8 @@ LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
   return LNI::CallbackReturn::SUCCESS;
 }
 
+/// \brief Callback from transition to "activating" state.
+/// \param[in] state The current state that the node is in.
 LNI::CallbackReturn UdpReceiverNode::on_activate(const lc::State & state)
 {
   (void)state;
@@ -77,6 +97,9 @@ LNI::CallbackReturn UdpReceiverNode::on_activate(const lc::State & state)
   return LNI::CallbackReturn::SUCCESS;
 }
 
+
+/// \brief Callback from transition to "deactivating" state.
+/// \param[in] state The current state that the node is in.
 LNI::CallbackReturn UdpReceiverNode::on_deactivate(const lc::State & state)
 {
   (void)state;
@@ -85,6 +108,9 @@ LNI::CallbackReturn UdpReceiverNode::on_deactivate(const lc::State & state)
   return LNI::CallbackReturn::SUCCESS;
 }
 
+
+/// \brief Callback from transition to "unconfigured" state.
+/// \param[in] state The current state that the node is in.
 LNI::CallbackReturn UdpReceiverNode::on_cleanup(const lc::State & state)
 {
   (void)state;
@@ -94,6 +120,8 @@ LNI::CallbackReturn UdpReceiverNode::on_cleanup(const lc::State & state)
   return LNI::CallbackReturn::SUCCESS;
 }
 
+/// \brief Callback from transition to "shutdown" state.
+/// \param[in] state The current state that the node is in.
 LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 {
   (void)state;
@@ -101,17 +129,7 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
   return LNI::CallbackReturn::SUCCESS;
 }
 
-void UdpReceiverNode::get_params()
-{
-  // m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
-  m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
-
-  m_port = ODROID_M1S_PORT;
-
-  RCLCPP_INFO(get_logger(), "ip: %s", m_ip.c_str());
-  RCLCPP_INFO(get_logger(), "port: %i", m_port);
-}
-
+/// \brief Debugger function to output the mocap data.
 void UdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
@@ -122,6 +140,7 @@ void UdpReceiverNode::debugMocapData2screen()
   std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << mc.rollspeed << ", " << mc.pitchspeed << ", " << mc.yawspeed << std::endl;  
 }
 
+/// \brief Callback for receiving a UDP datagram
 void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 {
   // Convert the buffer to a string

@@ -92,19 +92,30 @@ public:
     void receiver_callback(const std::vector<uint8_t> & buffer);
 
 private:
+
+    /// \brief Get the parameters for the ip and port to ping
     void get_params();
 
+    /// Pointer to the asio context owned by this node for async communication
     std::unique_ptr<IoContext> m_owned_ctx{};
+    
+    /// String for the ip of the odrioid
     std::string m_ip{};
+        
+    /// String for the port of the odroid
     uint16_t m_port{};
+    
+    /// Pointer for the udp driver which wraps the udp socket
     std::unique_ptr<UdpDriver> m_udp_driver;
+    
+    /// Publisher for publishing the mocap message
     lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr mocap_publisher_;
 
     /// Instance of the vehicle_ptr to point to the vehicle state object in
     /// flight_bridge.cpp
     vehicle_states* vehicle_ptr;
 
-    // Declare struct variables to store parsed data and intiialize it 
+    /// Declare struct variables to store parsed data and intiialize it 
     struct mocap_states
     {
       double x; 
@@ -122,7 +133,7 @@ private:
       double yawspeed;
     } mc;
 
-    // Debugger function to output the mocap data.
+    /// \brief Debugger function to output the mocap data.
     void debugMocapData2screen();
 };  
 
