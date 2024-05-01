@@ -16,8 +16,8 @@ namespace _read_pix_
     /***********************************************************************************************/
     /*                                  NODE CONSTRUCTOR                                           */
     /***********************************************************************************************/
-    read_odometryNode::read_odometryNode(vehicle_states* d)
-    : rclcpp::Node("read_odometry_node"), vehicle_ptr(d)
+    read_odometryNode::read_odometryNode(vehicle_states* d, flight_params* p)
+    : rclcpp::Node("read_odometry_node"), vehicle_ptr(d), flight_params_ptr(p)
     {
         using std::placeholders::_1;
 
@@ -93,32 +93,79 @@ namespace _read_pix_
     /***********************************************************************************************/
     void read_odometryNode::odometry_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg)
     {
-        // Modify the data in the vehicle object in flight_bride atomically
-        vehicle_ptr->set_pixhawktime(msg->timestamp);
-        vehicle_ptr->set_x(msg->position[0]);
-        vehicle_ptr->set_y(msg->position[1]);
-        vehicle_ptr->set_z(msg->position[2]);
-        vehicle_ptr->set_q0(msg->q[0]);
-        vehicle_ptr->set_q1(msg->q[1]);
-        vehicle_ptr->set_q2(msg->q[2]);
-        vehicle_ptr->set_q3(msg->q[3]);
-        vehicle_ptr->set_vx(msg->velocity[0]);
-        vehicle_ptr->set_vy(msg->velocity[1]);
-        vehicle_ptr->set_vz(msg->velocity[2]);
-        vehicle_ptr->set_rollspeed(msg->angular_velocity[0]);
-        vehicle_ptr->set_pitchspeed(msg->angular_velocity[1]);
-        vehicle_ptr->set_yawspeed(msg->angular_velocity[2]);
-        
-        // Convert quaternions to euler
-        std::array<float, 3> EulerRPY = quaternionToEulerAnglesRPY(msg->q[0],
-                                                                   msg->q[1],
-                                                                   msg->q[2],
-                                                                   msg->q[3]);
+        // If lesser than controller start time.
+        if (!initvals.init && vehicle_ptr->get_controltime() < flight_params_ptr->start_time) {
+            
+            // Store the intial values.
+            initvals.x = msg->position[0];
+            initvals.y = msg->position[1];
+            initvals.z = msg->position[2];
+            initvals.q0 = msg->q[0];
+            initvals.q1 = msg->q[1];
+            initvals.q2 = msg->q[2];
+            initvals.q3 = msg->q[3];
 
-        // Set the Euler RPY
-        vehicle_ptr->set_roll(EulerRPY[0]);
-        vehicle_ptr->set_pitch(EulerRPY[1]);
-        vehicle_ptr->set_yaw(EulerRPY[2]);
+            // Get intial oritentation
+            std::array<float, 3> initEuler = quaternionToEulerAnglesRPY(msg->q[0],
+                                                                        msg->q[1],
+                                                                        msg->q[2],
+                                                                        msg->q[3]);
+
+            initvals.roll = initEuler[0];
+            initvals.pitch = initEuler[1];
+            initvals.yaw = initEuler[2];
+
+            // Set the initial values as zero in the vehicle class.
+            vehicle_ptr->set_pixhawktime(msg->timestamp);
+            vehicle_ptr->set_x(0);                      // We zero in the position in x 
+            vehicle_ptr->set_y(0);                      // We zero in the position in y
+            vehicle_ptr->set_z(0);                      // We zero in the position in z
+            vehicle_ptr->set_q0(msg->q[0]);
+            vehicle_ptr->set_q1(msg->q[1]);
+            vehicle_ptr->set_q2(msg->q[2]);
+            vehicle_ptr->set_q3(msg->q[3]);
+            vehicle_ptr->set_vx(0);                     // We zero in the velocity in x
+            vehicle_ptr->set_vy(0);                     // We zero in the velocity in y
+            vehicle_ptr->set_vz(0);                     // We zero in the velocity in z
+            vehicle_ptr->set_rollspeed(0);              // We zero in the rollspeed
+            vehicle_ptr->set_pitchspeed(0);             // We zero in the pitchspeed
+            vehicle_ptr->set_yawspeed(0);               // We zero in the yawspeed
+            vehicle_ptr->set_roll(initEuler[0]);        // We still pass the roll onto the state
+            vehicle_ptr->set_pitch(initEuler[1]);       // We still pass the pitch onto the state
+            vehicle_ptr->set_yaw(0);                    // We zero in the heading. 
+
+        }
+        else {
+            // Set that the desired values have been zeroed in and the controller has started.
+            initvals.init = true;
+
+            // Modify the data in the vehicle object in flight_bride atomically
+            vehicle_ptr->set_pixhawktime(msg->timestamp);
+            vehicle_ptr->set_x(msg->position[0]  - initvals.x); // We zero in the position in x 
+            vehicle_ptr->set_y(msg->position[1]  - initvals.y); // We zero in the position in y
+            vehicle_ptr->set_z(msg->position[2]  - initvals.z); // We zero in the position in z
+            vehicle_ptr->set_q0(msg->q[0]);
+            vehicle_ptr->set_q1(msg->q[1]);
+            vehicle_ptr->set_q2(msg->q[2]);
+            vehicle_ptr->set_q3(msg->q[3]);
+            vehicle_ptr->set_vx(msg->velocity[0]);
+            vehicle_ptr->set_vy(msg->velocity[1]);
+            vehicle_ptr->set_vz(msg->velocity[2]);
+            vehicle_ptr->set_rollspeed(msg->angular_velocity[0]);
+            vehicle_ptr->set_pitchspeed(msg->angular_velocity[1]);
+            vehicle_ptr->set_yawspeed(msg->angular_velocity[2]);
+            
+            // Convert quaternions to euler
+            std::array<float, 3> EulerRPY = quaternionToEulerAnglesRPY(msg->q[0],
+                                                                       msg->q[1],
+                                                                       msg->q[2],
+                                                                       msg->q[3]);
+
+            // Set the Euler RPY
+            vehicle_ptr->set_roll(EulerRPY[0]);
+            vehicle_ptr->set_pitch(EulerRPY[1]);
+            vehicle_ptr->set_yaw(EulerRPY[2] - initvals.yaw);   // We zero in the heading. 
+        }
         
     }
 

@@ -16,24 +16,20 @@ namespace _control_
     /***********************************************************************************************/
     /*                                  NODE CONSTRUCTOR                                           */
     /***********************************************************************************************/
-    controlNode::controlNode(vehicle_states* d)
-    : rclcpp::Node("control_node"), vehicle_ptr(d)
+    controlNode::controlNode(vehicle_states* d, flight_params* p)
+    : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p)
     {
         /// Set offboard flag to 0;
         offboard_flag_ = 0; 
         
         using std::placeholders::_1;
-        
-        /// Declare the parameter for the control period in nanoseconds
-        // -> TODO: Make it a readable from JSON file.  
-        // this->declare_parameter<double>("control_period", CONTROL_RATE);
-        // std::chrono::milliseconds control_period = 
-        //  _flight_bridge_::get_millis_from_secs_parameter(this, "control_period");
 
-        /// Create the timer for the controller and declare it to run at the CONTROL_RATE 
-        /// specified in the control.hpp file.
-        // -> Bind it to the run function
-        control_timer_ = this->create_wall_timer(10ms, std::bind(&controlNode::run, this));
+        /// Declare the parameter for the control period in milliseconds
+        // -> Read in the flight_main.cpp functon and passed to this file throught the flight_bridge.
+        std::chrono::milliseconds duration(flight_params_ptr->controller_rate);
+        /// Create the timer for the controller and declare it to run at the CONTROL_RATE specified in
+        /// flight_main_params.json
+        control_timer_ = this->create_wall_timer(duration, std::bind(&controlNode::run, this));
 
         /// Creation of the actuator motors publisher
         publisher_actuator_motors_ = create_publisher<px4_msgs::msg::ActuatorMotors>(
@@ -68,7 +64,11 @@ namespace _control_
 
     /// Funtion that updates the current timewhen called.
     void controlNode::updateCurrentTime(){
+        // Udpate local time
         time_current_ = this->get_clock()->now().seconds() - timestamp_initial_;
+
+        // Update the time in the vehicle object
+        vehicle_ptr->set_controltime(time_current_);
     }
 
     void controlNode::publish_vehicle_command(uint16_t command, float param1, float param2)
@@ -158,7 +158,7 @@ namespace _control_
         std::cout << "\n\n";
         std::cout << "OUTPUT SAVED DATA"   << std::endl;
         std::cout << "======================="   << std::endl;
-        std::cout << "time:" << time_current_ << std::endl;
+        std::cout << "time:" << vehicle_ptr->get_controltime() << std::endl;
         std::cout << "x: " << vehicle_ptr->get_x()  << std::endl;
         std::cout << "y: " << vehicle_ptr->get_y()  << std::endl;
         std::cout << "z: " << vehicle_ptr->get_z()  << std::endl;
@@ -190,7 +190,7 @@ namespace _control_
         // debug2screen();
 
         /// Arm after 0.5 s once the controlNode starts
-        if (time_current_ > 0.5 && offboard_flag_ == 0) {
+        if (time_current_ > flight_params_ptr->start_time - 0.5 && offboard_flag_ == 0) {
             /// Change to Offboard mode
             this->publish_vehicle_command(px4_msgs::msg::VehicleCommand::VEHICLE_CMD_DO_SET_MODE, 
                                                     ENABLE_CUSTOM_MODE, CUSTOM_MAIN_MODE_OFFBOARD);

@@ -21,6 +21,7 @@
 #include <bit>
 
 #include "flight_bridge.hpp"
+#include "flight_params.hpp"
 
 /// ------------- USER DEFINED ------------- ///
 // -> Controller rate 
@@ -64,7 +65,7 @@ class controlNode : public rclcpp::Node
 public:
   /// rclcpp::Node needs a default constructor. 
   /// Therefore we implement passing of the vehicle states like so
-  controlNode(vehicle_states* d);
+  controlNode(vehicle_states* d, flight_params* p);
 
   virtual ~controlNode() = default;
 
@@ -118,6 +119,10 @@ private:
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp
   vehicle_states* vehicle_ptr;
+
+  /// Instance of the flight_params_ptr to point to the flight_parameter object in
+  /// flight_main.cpp
+  flight_params* flight_params_ptr;
 
   /// Function to debug vehicle states to the screen.
   void debug2screen();

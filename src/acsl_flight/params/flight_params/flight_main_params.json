@@ -1,0 +1,9 @@
+{
+	"FlightMainParams": {
+		"start_time": 5,
+		"end_time": 30,
+		"mocap": true,
+		"controller": 1,
+		"controller_rate": 10
+	}
+}

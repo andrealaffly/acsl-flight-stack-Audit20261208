@@ -25,6 +25,7 @@
 #include "std_msgs/msg/int32.hpp"
 #include "px4_msgs/msg/vehicle_odometry.hpp"
 #include "vehicle_class.hpp"
+#include "flight_params.hpp"
 
 namespace _read_pix_
 {
@@ -37,7 +38,7 @@ class read_odometryNode : public rclcpp::Node
 public:
   /// rclcpp::Node needs a default constructor. 
   /// Therefore we implement passing of the vehicle states like so
-  read_odometryNode(vehicle_states* d);
+  read_odometryNode(vehicle_states* d, flight_params* p);
 
   virtual ~read_odometryNode() = default;
 
@@ -52,9 +53,31 @@ private:
   /// flight_bridge.cpp
   vehicle_states* vehicle_ptr;
 
+  /// Instance of the flight_params_ptr to point to the flight_parameter object in
+  /// flight_main.cpp
+  flight_params* flight_params_ptr;
 
   // Prototype function for calculating the euler angles from quaternions
   std::array<float, 3> quaternionToEulerAnglesRPY(float q0, float q1, float q2, float q3);
+
+  // Private variable for initial vehicle state.
+  struct init_state
+  {
+    bool init = false;
+    
+    // Member variables
+    float x = 0.0;            // position along x-axis in I - NED earth-fixed frame [m]
+    float y = 0.0;            // position along y-axis in I - NED earth-fixed frame [m]
+    float z = 0.0;            // position along z-axis in I - NED earth-fixed frame [m]
+    float q0 = 0.0;           // in I - NED earth-fixed frame [-]
+    float q1 = 0.0;           // in I - NED earth-fixed frame [-]
+    float q2 = 0.0;           // in I - NED earth-fixed frame [-]
+    float q3 = 0.0;           // in I - NED earth-fixed frame [-]
+    float roll = 0.0;         // Euler Roll  [rad]
+    float pitch = 0.0;        // Euler Pitch [rad]
+    float yaw = 0.0;          // Euler Yaw   [rad]
+  } initvals;
+
 };
 
 }  // namespace read_pix

@@ -14,6 +14,8 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "flight_bridge.hpp"
+#include "flight_params.hpp"
 
+using namespace _flight_params_;
 
 #endif  // FLIGHT_MAIN_HPP_

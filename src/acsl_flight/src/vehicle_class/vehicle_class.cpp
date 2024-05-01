@@ -14,6 +14,10 @@
 uint64_t vehicle_states::get_pixhawktime() const { return pixtime.load(std::memory_order_acquire); }
 void vehicle_states::set_pixhawktime(uint64_t value) { pixtime.store(value, std::memory_order_release); }
 
+// Getter and setter functions for control Node time
+double vehicle_states::get_controltime() const { return control_time.load(std::memory_order_acquire); }
+void vehicle_states::set_controltime(double value) { control_time.store(value, std::memory_order_release); }
+
 // Getter and setter functions for x
 float vehicle_states::get_x() const { return x.load(std::memory_order_acquire); }
 void vehicle_states::set_x(float value) { x.store(value, std::memory_order_release); }

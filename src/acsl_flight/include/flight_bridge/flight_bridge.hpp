@@ -39,6 +39,7 @@
 #include "vehicle_class.hpp"
 #include "control.hpp"
 #include "mocap.hpp"
+#include "flight_params.hpp"
 
 
 using namespace std::chrono_literals; // For creating executors
@@ -145,7 +146,7 @@ namespace _flight_bridge_
         public:
 
             /// Constructor
-            flight_bridge();
+            flight_bridge(flight_params* p);
 
             /// Destructor
 
@@ -167,6 +168,10 @@ namespace _flight_bridge_
 
             // Create an instance of vehicle_state as object vehicle
             vehicle_states vehicle;
+
+            /// Instance of the flight_params_ptr to point to the flight_parameter object in
+            /// flight_main.cpp
+            flight_params* flight_params_ptr;
     };
 
 }

@@ -13,15 +13,38 @@
 
 using namespace _flight_bridge_;
 
+
 int main(int argc, char * argv[])
 {
-    // Initialize ROS2
-    rclcpp::init(argc, argv);
 
-     std::cout << "===================== STARTING ACSL FLIGHTSTACK ===================== " << std::endl;
+    std::cout << "===================== STARTING ACSL FLIGHTSTACK ===================== \n" << std::endl;
+
+    // Parse the flight parameter settings for the flight options.
+    // OPTIONS: 
+    // 1. Flight Start time
+    // 2. Flight End time
+    // 3. Type of State Estimation
+    // 4. Type of Controller used in flight
+    
+    // Intialzie the reader object for reading the flight parameters
+    FlightConfigReader reader;  
+    // Read in the flight parameters
+    flight_params run_params = reader.readFlightConfig("./src/acsl_flight/params/flight_params/flight_main_params.json");
+
+    std::cout << "Flying Under Parameters: " << std::endl;
+    std::cout << "Start Time: " << run_params.start_time << std::endl;
+    std::cout << "End Time: " << run_params.end_time << std::endl;
+    std::cout << "Mocap: " << run_params.mocap << std::endl;
+    std::cout << "controller: " << run_params.controller << std::endl;
+    std::cout << "controller_period: " << run_params.controller_rate << "ms" << std::endl;
+    std::cout << "\n" << std::endl;
+
+    // Initialize ROS2
+    std::cout << "Initializing ROS2" << std::endl;
+    rclcpp::init(argc, argv);    
 
     // Initialize flight_bridge
-    flight_bridge flight;
+    flight_bridge flight(&run_params);
 
     // Intialize the nodes
     flight.init();
