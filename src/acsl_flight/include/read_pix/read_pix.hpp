@@ -21,11 +21,15 @@
 #include <functional>
 #include <atomic>
 
+#include <Eigen/Dense>         // For quaternion operation
+
 #include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "std_msgs/msg/int32.hpp"
 #include "px4_msgs/msg/vehicle_odometry.hpp"
 #include "vehicle_class.hpp"
 #include "flight_params.hpp"
+
+using namespace Eigen;
 
 namespace _read_pix_
 {
@@ -66,17 +70,24 @@ private:
     bool init = false;
     
     // Member variables
-    float x = 0.0;            // position along x-axis in I - NED earth-fixed frame [m]
-    float y = 0.0;            // position along y-axis in I - NED earth-fixed frame [m]
-    float z = 0.0;            // position along z-axis in I - NED earth-fixed frame [m]
-    float q0 = 0.0;           // in I - NED earth-fixed frame [-]
-    float q1 = 0.0;           // in I - NED earth-fixed frame [-]
-    float q2 = 0.0;           // in I - NED earth-fixed frame [-]
-    float q3 = 0.0;           // in I - NED earth-fixed frame [-]
-    float roll = 0.0;         // Euler Roll  [rad]
-    float pitch = 0.0;        // Euler Pitch [rad]
-    float yaw = 0.0;          // Euler Yaw   [rad]
-  } initvals;
+    float x = 0.0;                     // position along x-axis in I - NED earth-fixed frame [m]
+    float y = 0.0;                     // position along y-axis in I - NED earth-fixed frame [m]
+    float z = 0.0;                     // position along z-axis in I - NED earth-fixed frame [m]
+    std::array<float, 3> EulerRPY;     // Euler Roll Pitch Yaw for computation
+    float roll = 0.0;                  // Euler Roll  [rad]
+    float pitch = 0.0;                 // Euler Pitch [rad]
+    float yaw = 0.0;                   // Euler Yaw   [rad]
+    Quaternionf yaw_quaternion;        // Quaternion offset in yaw in I - NED earth-fixed frame [-]
+  } initvals; 
+
+  // Raw quaternion data from the  for computation
+  Quaternionf quaternion_pix;
+
+  // Zeroed in yaw quaternion to write to pixhawk
+  Quaternionf zeroed_quaternion;
+
+  // Euler Roll Pitch Yaw for computation
+  std::array<float, 3> EulerRPY;
 
 };
 

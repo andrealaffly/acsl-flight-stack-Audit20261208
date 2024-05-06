@@ -157,7 +157,7 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   std::istringstream iss(buffer_str.substr(2)); // Skip "R," prefix
   char comma;
   iss >> mc.x >> comma >> mc.y >> comma >> mc.z >> comma                       // Read in the position 
-      >> mc.q0 >> comma >> mc.q1 >> comma >> mc.q2 >> comma >> mc.q3 >> comma     // Read in the quaternion
+      >> mc.q0 >> comma >> mc.q1 >> comma >> mc.q2 >> comma >> mc.q3 >> comma  // Read in the quaternion
       >> mc.vx >> comma >> mc.vy >> comma >> mc.vz >> comma                    // Read in the velocities
       >> mc.rollspeed >> comma >> mc.pitchspeed >> comma >> mc.yawspeed;       // Read in the angular speeds
 
