@@ -55,6 +55,8 @@ inline constexpr bool OFFBOARD_ATT_CTRL_BOOL = false;
 inline constexpr bool OFFBOARD_BODY_RATE_CTRL_BOOL = false;
 inline constexpr bool OFFBOARD_THRST_TRQ_CTRL_BOOL = false;
 inline constexpr bool OFFBOARD_DIRECT_ACT_CTRL_BOOL = true;
+// -> Zero Thrust define for motors
+inline constexpr float MOTOR_ZERO_THRUST = 0.0;
 
 
 namespace _control_
@@ -78,9 +80,6 @@ private:
   /// Current time
   std::atomic<double> time_current_; 
 
-  /// Getter function for the inital time stamp  
-  const std::atomic<uint64_t>& getInitialTimestamp() const;
-
   /// Update function for the current time
   void updateCurrentTime();
 
@@ -100,6 +99,9 @@ private:
   /// Function that runs the control loop
   void run();
 
+  /// FUnction that computes the control from the control algorithms and publishes them
+  void compute_and_publish_control(int controller_choice);
+
   /// Function to arm the vehicle
   void arm();
 
@@ -114,7 +116,14 @@ private:
   void publish_vehicle_command(uint16_t command, float param1 = 0.0, float param2 = 0.0);
 
   /// Function to publish motor thrust commands
-  void publish_actuator_motors();
+  void publish_actuator_motors(const float t1,
+                              const float t2,
+                              const float t3,
+                              const float t4,
+                              const float t5,
+                              const float t6,
+                              const float t7,
+                              const float t8);
 
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp

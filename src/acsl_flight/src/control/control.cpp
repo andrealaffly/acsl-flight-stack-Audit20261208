@@ -51,18 +51,13 @@ namespace _control_
         timestamp_initial_ = this->get_clock()->now().seconds(); 
         
         /// Print that control node started at initial timestamp
-         RCLCPP_INFO(this->get_logger(), "Control Node Started at ROS2 Node time: %lu", timestamp_initial_.load());
+        RCLCPP_INFO(this->get_logger(), "Control Node Started at ROS2 Node time: %lu", timestamp_initial_.load());
     }
 
     /***********************************************************************************************/
     /*                                  HELPER FUNCTIONS                                           */
     /***********************************************************************************************/
-    /// Getter for timestamp_initial
-    const std::atomic<uint64_t>& controlNode::getInitialTimestamp() const {
-        return timestamp_initial_;
-    }
-
-    /// Funtion that updates the current timewhen called.
+    /// Funtion that updates the current time when called.
     void controlNode::updateCurrentTime(){
         // Udpate local time
         time_current_ = this->get_clock()->now().seconds() - timestamp_initial_;
@@ -130,22 +125,28 @@ namespace _control_
     }
 
     /// Function to publish motor thrust commands
-    // -> TODO: make it publish actual commands
-    void controlNode::publish_actuator_motors()
+    void controlNode::publish_actuator_motors(const float t1,
+                                              const float t2,
+                                              const float t3,
+                                              const float t4,
+                                              const float t5,
+                                              const float t6,
+                                              const float t7,
+                                              const float t8)
     {
         /// Construct the message
         px4_msgs::msg::ActuatorMotors msg{};
         
         // -> Package the message
         msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;        
-        msg.control[0] = 0.5;
-        msg.control[1] = 0.5;
-        msg.control[2] = 0.5;
-        msg.control[3] = 0.5;
-        msg.control[4] = 0.0;
-        msg.control[5] = 0.0;
-        msg.control[6] = 0.0;
-        msg.control[7] = 0.0;        
+        msg.control[0] = t1;
+        msg.control[1] = t2;
+        msg.control[2] = t3;
+        msg.control[3] = t4;
+        msg.control[4] = t5;
+        msg.control[5] = t6;
+        msg.control[6] = t7;
+        msg.control[7] = t8;        
         msg.reversible_flags = 0;
         
         // -> publish the message   
@@ -189,32 +190,99 @@ namespace _control_
         // Debug to screen function
         // debug2screen();
 
-        /// Arm after 0.5 s once the controlNode starts
-        if (time_current_ > flight_params_ptr->start_time - 0.5 && offboard_flag_ == 0) {
-            /// Change to Offboard mode
-            this->publish_vehicle_command(px4_msgs::msg::VehicleCommand::VEHICLE_CMD_DO_SET_MODE, 
-                                                    ENABLE_CUSTOM_MODE, CUSTOM_MAIN_MODE_OFFBOARD);
+        // Main control loop state machine logic
+        switch (offboard_flag_) 
+        {
+            case 0: // Logic before arm time
+                if (time_current_ > flight_params_ptr->arm_time) {
+                    // Change to Offboard mode
+                    this->publish_vehicle_command(px4_msgs::msg::VehicleCommand::VEHICLE_CMD_DO_SET_MODE, 
+                                                            ENABLE_CUSTOM_MODE, CUSTOM_MAIN_MODE_OFFBOARD);
+                    // Arm the vehicle
+                    this->arm();
 
-            // Arm the vehicle
-            this->arm();
+                    // Change the state machine to state 1
+                    offboard_flag_ = 1;
+                }
+                break;
+            
+            case 1: // Logic after arm time and before start time
+                if (time_current_ > flight_params_ptr->arm_time && time_current_ < flight_params_ptr->start_time - 0.25)
+                {
+                    publish_offboard_control_mode();
+                    // Publish least motor spin for quadcopters
+                    publish_actuator_motors(flight_params_ptr->min_thrust_after_arm,
+                                            flight_params_ptr->min_thrust_after_arm,
+                                            flight_params_ptr->min_thrust_after_arm,
+                                            flight_params_ptr->min_thrust_after_arm,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST);
+                } else if (time_current_ > flight_params_ptr->start_time - 0.25) {
+                    // Change the state machine to state 2
+                    offboard_flag_ = 2;
+                }
+                break;
+            case 2: // Logic after start time
+                // Compute and publish the control command.
+                compute_and_publish_control(flight_params_ptr->controller);
 
-            offboard_flag_ = 1;            
+                // If greater than end time. 
+                if (time_current_ > flight_params_ptr->end_time)
+                {
+                    // Change state machine to state 3
+                    offboard_flag_ = 3;
+                }
+
+                break;
+            case 3: // Logic after end time
+
+                // Disarm the vehicle
+                this->disarm();
+
+                // Reaffrim the offboard_flag_ to 3 and wait there
+                offboard_flag_ = 3;
+                
+                break;
+            
+            default:
+                // Error message for invalid controller choice
+                std::cerr << "Error: Contol State Machine entered an invalid state. RUN!!!!!" << std::endl;
+                // Terminate the program
+                std::exit(EXIT_FAILURE);
+                break;
         }
+    }
 
-        /// TODO: Pick the controll algorithm. GETTER FUNCTIONS FOR THE CONTROL ALGORITHM
-
-        // offboard_control_mode needs to be paired with actuator_motors commands
-        publish_offboard_control_mode();
-        publish_actuator_motors();
-
-        // Disarm after the exeperiment is over. TODO: Pick experiment time from the JSON
-        if (time_current_ > 10 && offboard_flag_ == 1){
-            this->disarm();
-
-            offboard_flag_ = 2;
+    /***********************************************************************************************/
+    /*                                  CONTROL ALGORITHMS                                         */
+    /***********************************************************************************************/
+    void controlNode::compute_and_publish_control(int controller_choice)
+    {
+        switch (controller_choice)
+        {
+            case 1: // Baseline QuadBiplane
+                publish_offboard_control_mode();
+                publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+                break;
+            case 2: // Baseline and Adaptive QuadBiplane
+                publish_offboard_control_mode();
+                publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+                break;
+            case 3: // Baseline and Prescribed Performance Quadbiplane
+                publish_offboard_control_mode();
+                publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+                break;
+            default:
+                // Error message for invalid controller choice
+                std::cerr << "Error: Invalid controller choice. Controller does not exist." << std::endl;
+                // Terminate the program
+                std::exit(EXIT_FAILURE);
+                break;
         }
-
 
     }
+    
 
 }   // namespace _control_

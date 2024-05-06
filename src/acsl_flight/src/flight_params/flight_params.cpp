@@ -22,6 +22,8 @@ namespace _flight_params_
         file >> j;
 
         flight_params read;
+        read.arm_time = j["FlightMainParams"]["arm_time"];
+        read.min_thrust_after_arm = j["FlightMainParams"]["min_thrust_after_arm"];
         read.start_time = j["FlightMainParams"]["start_time"];
         read.end_time = j["FlightMainParams"]["end_time"];
         read.mocap = j["FlightMainParams"]["mocap"];

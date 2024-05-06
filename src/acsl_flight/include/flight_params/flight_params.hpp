@@ -21,20 +21,25 @@ using json = nlohmann::json;
 // If you are adding more parameters to your flight in /src/acsl_flight/params/flight_params.json,
 // please include it here and modify as needed in the flight_main.cpp/hpp.
 struct flight_params {
+    // 1. Flight Arm time
+    double arm_time;
 
-    // 1. Flight Start time
+    // 2. Minimum thrust to motors after arm
+    float min_thrust_after_arm;
+
+    // 3. Flight Start time
     double start_time;
 
-    // 2. Flight End time
+    // 4. Flight End time
     double end_time;
 
-    // 3. Type of State Estimation
+    // 5. Type of State Estimation
     bool mocap;
 
-    // 4. Type of Controller used in flight
+    // 6. Type of Controller used in flight
     int controller;
 
-    // 5. Controller rate - Specified as per loop run value in ms.
+    // 7. Controller rate - Specified as per loop run value in ms.
     int controller_rate;
 };
 
