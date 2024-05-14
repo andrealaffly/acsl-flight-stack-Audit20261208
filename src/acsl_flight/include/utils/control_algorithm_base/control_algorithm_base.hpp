@@ -17,6 +17,7 @@
 #include "vehicle_class.hpp"
 #include <array>        // Include the header for std::array
 #include <Eigen/Dense>  // Include the Eigen library
+#include <nlohmann/json.hpp> // Include the nlohmann JSON library
 #include <boost/array.hpp>
 #include <boost/numeric/odeint.hpp>
 #include <boost/numeric/interval.hpp>
@@ -38,6 +39,22 @@
 
 namespace _control_algorithm_base_
 {
+
+    // Helper function to extract matrices from json files.
+    // Example usage : Eigen::Matrix<double, 3, 3> matrix3x3_double = jsonToMatrix<double, 3, 3>(jsonMatrix);
+    // Example usage : Eigen::Matrix<float, 4, 4> matrix4x4_float = jsonToMatrix<float, 4, 4>(jsonMatrix);
+    template<typename Scalar, int Rows, int Cols>
+    inline Eigen::Matrix<Scalar, Rows, Cols> jsonToMatrix(const nlohmann::json& jsonMatrix) {
+        Eigen::Matrix<Scalar, Rows, Cols> matrix;
+        for (int i = 0; i < Rows; ++i) {
+            for (int j = 0; j < Cols; ++j) {
+                matrix(i, j) = jsonMatrix[i][j];
+            }
+        }
+        return matrix;
+    }
+
+
     class controller_base
     {
         public:
@@ -46,6 +63,9 @@ namespace _control_algorithm_base_
 
             // Virutal Desctuctor
             virtual ~controller_base() {}
+
+            // Read parameters
+            virtual void read_params() = 0;
 
             // Controller run
             virtual void run() = 0;
@@ -66,12 +86,7 @@ namespace _control_algorithm_base_
             
         protected:
             // Thrust values - Control Input from the controller.
-            Eigen::Vector<float, 8> control_input;  
-
-            
-            
-            
-            
+            Eigen::Vector<float, 8> control_input;             
 
     };
 
