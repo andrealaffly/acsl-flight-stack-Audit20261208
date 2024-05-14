@@ -19,9 +19,12 @@ namespace _control_
     controlNode::controlNode(vehicle_states* d, flight_params* p)
     : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p)
     {
-        /// Set offboard flag to 0;
+        /// Set offboard flag to 0.
         offboard_flag_ = 0; 
         
+        /// Create the controller objects
+        create_controller_objects();
+
         using std::placeholders::_1;
 
         /// Declare the parameter for the control period in milliseconds
@@ -258,6 +261,13 @@ namespace _control_
     /***********************************************************************************************/
     /*                                  CONTROL ALGORITHMS                                         */
     /***********************************************************************************************/
+    // Specify your controllers here
+    void controlNode::create_controller_objects()
+    {
+        RCLCPP_INFO(this->get_logger(), "Initated Controllers");
+    }
+
+    // Add your controller to the switch case statement and the controllers can be picked in the flight_main_params.json
     void controlNode::compute_and_publish_control(int controller_choice)
     {
         switch (controller_choice)

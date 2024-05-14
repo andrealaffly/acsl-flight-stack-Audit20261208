@@ -26,8 +26,6 @@
 #include <boost/log/utility/setup/file.hpp>
 #include <boost/log/utility/setup/common_attributes.hpp>
 
-#include <Eigen/Dense>
-
 
 namespace logging = boost::log;
 namespace keywords = boost::log::keywords;
@@ -37,19 +35,16 @@ namespace _flight_log_
     class Blackbox
     {
         public:
+            // Constructor
+            Blackbox();
 
-        // Constructor
-        Blackbox();
+            // Virutal Desctuctor
+            virtual ~Blackbox();
 
-        // Virutal Desctuctor
-        virtual ~Blackbox();
-
-        virtual void logInitHeaders() = 0; 
-        virtual bool logInitLogging() = 0;
-        virtual void logLogData() = 0;
-
-        private: 
-
+            virtual void logInitHeaders() = 0; 
+            virtual bool logInitLogging() = 0;
+            virtual void logLogData() = 0;
+            virtual void logReferences() = 0;
     };
 
 } // namespace _flight_log_

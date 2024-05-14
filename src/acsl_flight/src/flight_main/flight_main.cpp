@@ -21,10 +21,13 @@ int main(int argc, char * argv[])
 
     // Parse the flight parameter settings for the flight options.
     // OPTIONS: 
-    // 1. Flight Start time
-    // 2. Flight End time
-    // 3. Type of State Estimation
-    // 4. Type of Controller used in flight
+    // 1. Arm Time
+    // 2. Minimum Thrust After Arm
+    // 3. Flight Start time
+    // 4. Flight End time
+    // 5. Type of State Estimation
+    // 6. Type of Controller used in flight
+    // 7. Controller Period
     
     // Intialzie the reader object for reading the flight parameters
     FlightConfigReader reader;  

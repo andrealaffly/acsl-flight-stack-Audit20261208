@@ -133,7 +133,7 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 void UdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
-  std::cout << "PixTime: " << vehicle_ptr->get_pixhawktime() << std::endl;
+  std::cout << "PixTime: " << vehicle_ptr->get_controltime() << std::endl;
   std::cout << "Position (x, y, z): " << mc.x << ", " << mc.y << ", " << mc.z << std::endl;
   std::cout << "Quaternion (q0, q1, q2, q3): " << mc.q0 << ", " << mc.q1 << ", " << mc.q2 << ", " << mc.q3 << std::endl;
   std::cout << "Velocity (vx, vy, vz): " << mc.vx << ", " << mc.vy << ", " << mc.vz << std::endl;

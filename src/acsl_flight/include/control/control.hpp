@@ -23,6 +23,9 @@
 #include "flight_bridge.hpp"
 #include "flight_params.hpp"
 
+/// ------- ADD CONTROLLER INCLUDES -------- ///
+
+
 /// ------------- USER DEFINED ------------- ///
 // -> Controller rate 
 // -> TODO: Make it a readable from JSON file. 
@@ -96,6 +99,9 @@ private:
 
   uint offboard_flag_; // Flag for the arm/disarm logic
 
+  /// Function to create the control objects.
+  void create_controller_objects();
+
   /// Function that runs the control loop
   void run();
 
@@ -117,13 +123,13 @@ private:
 
   /// Function to publish motor thrust commands
   void publish_actuator_motors(const float t1,
-                              const float t2,
-                              const float t3,
-                              const float t4,
-                              const float t5,
-                              const float t6,
-                              const float t7,
-                              const float t8);
+                               const float t2,
+                               const float t3,
+                               const float t4,
+                               const float t5,
+                               const float t6,
+                               const float t7,
+                               const float t8);
 
   /// Instance of the vehicle_ptr to point to the vehicle state object in
   /// flight_bridge.cpp

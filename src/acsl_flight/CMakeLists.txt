@@ -28,6 +28,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flight_log/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_params/)
 
 # add source files
