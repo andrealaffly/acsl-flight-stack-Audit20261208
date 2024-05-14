@@ -1,0 +1,21 @@
+{
+    "Lateral_baseline_params": {
+      "Kp_y": 5,
+      "Kd_y": 1.5,
+      "Kp_kin_psi": 2,
+      "Kp_kin_phi": 2,
+      "K_dyn_baseline_quad_p": 0.0,
+      "K_dyn_baseline_quad_r": 0.0,
+      "K_dyn_baseline_biplane_p": 0.0,
+      "K_dyn_baseline_biplane_r": 0.0,
+      "K_p_quadcopter_phi": 0.16,
+      "K_d_quadcopter_phi": -0.01,
+      "K_p_quadcopter_psi": 1.12,
+      "K_d_quadcopter_psi": 0.15,
+      "K_p_biplane_phi": 0.80,
+      "K_d_biplane_phi": -0.10,
+      "K_p_biplane_psi": 1.12,
+      "K_d_biplane_psi": 0.25
+    }
+  }
+  
