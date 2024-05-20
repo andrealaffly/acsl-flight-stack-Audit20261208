@@ -29,7 +29,8 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flight_log/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_params/)
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_params/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/control_algorithms/MRAC/)
 
 # add source files
 set(SOURCES
@@ -43,6 +44,7 @@ set(SOURCES
   src/mocap/udp_socket/udp_socket.cpp
   src/mocap/mocap.cpp
   src/flight_params/flight_params.cpp
+  src/control/control_algorithms/MRAC/MRAC_output_tracking.cpp
   )
 
 # add executable

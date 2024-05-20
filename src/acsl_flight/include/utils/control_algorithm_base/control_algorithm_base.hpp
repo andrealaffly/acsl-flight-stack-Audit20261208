@@ -4,8 +4,8 @@
  * Email:       girimugundan@vt.edu
  * Date:        April 25, 2024
  * 
- * Description: Utilities for logging flight data. Virtual class with fixed
- *              members that needs to be utilized with all the functions
+ * Description: Utilities for Controller Base Definition. Virtual class with
+ *              fixed members that needs to be utilized with all the functions
  *              in each control algorithm.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
@@ -67,11 +67,11 @@ namespace _control_algorithm_base_
             // Read parameters
             virtual void read_params() = 0;
 
-            // Controller run
-            virtual void run() = 0;
-
             // Controller Update state and trajectory
             virtual void update_state_and_trajectory() = 0;
+
+            // Controller run
+            virtual void run() = 0;
 
             // Getter functions for the thrust values
             virtual float get_t1() const { return control_input(0);}

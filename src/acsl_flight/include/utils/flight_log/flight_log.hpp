@@ -32,14 +32,14 @@ namespace keywords = boost::log::keywords;
 
 namespace _flight_log_
 {
-    class Blackbox
+    class blackbox
     {
         public:
             // Constructor
-            Blackbox();
+            blackbox() {}
 
             // Virutal Desctuctor
-            virtual ~Blackbox();
+            virtual ~blackbox() {}
 
             virtual void logInitHeaders() = 0; 
             virtual bool logInitLogging() = 0;

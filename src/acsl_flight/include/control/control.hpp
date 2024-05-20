@@ -24,7 +24,7 @@
 #include "flight_params.hpp"
 
 /// ------- ADD CONTROLLER INCLUDES -------- ///
-
+#include "MRAC_output_tracking.hpp"
 
 /// ------------- USER DEFINED ------------- ///
 // -> Controller rate 
@@ -141,6 +141,10 @@ private:
 
   /// Function to debug vehicle states to the screen.
   void debug2screen();
+
+  /// ------- CREATE CONTROLLER OBJECT -------- ///
+  mrac_output_tracking mrac_output_tracking_controller;
+
 };
 }    // namespace _control_
 
