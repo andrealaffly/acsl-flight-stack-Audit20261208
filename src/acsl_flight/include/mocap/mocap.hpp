@@ -28,6 +28,7 @@
 #include <px4_msgs/msg/vehicle_odometry.hpp>
 
 #include "vehicle_class.hpp"
+#include "flight_log.hpp"
 
 // -> IP of the Odroid M1s
 inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing 
@@ -48,6 +49,7 @@ inline constexpr uint8_t VELOCITY_FRAME_FRD      = 2; // FRD world-fixed frame, 
 inline constexpr uint8_t VELOCITY_FRAME_BODY_FRD = 3; // FRD body-fixed frame
 
 namespace lc = rclcpp_lifecycle;
+namespace fl = _flight_log_;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
 namespace _drivers_
@@ -55,9 +57,27 @@ namespace _drivers_
 namespace _udp_driver_
 {
 
+// Struct for mocap states that come over the udp.
+struct mocap_states
+{
+  double x; 
+  double y;
+  double z;
+  double q0;
+  double q1;
+  double q2;
+  double q3;
+  double vx;
+  double vy;
+  double vz;
+  double rollspeed;
+  double pitchspeed;
+  double yawspeed;
+};
+
 /// \brief UdpReceiverNode class which can receive UDP datagrams
 class UdpReceiverNode final
-  : public lc::LifecycleNode
+  : public lc::LifecycleNode, public fl::blackbox
 {
 public:
     /// \brief Constructor which accepts IoContext
@@ -115,26 +135,19 @@ private:
     /// flight_bridge.cpp
     vehicle_states* vehicle_ptr;
 
-    /// Declare struct variables to store parsed data and intiialize it 
-    struct mocap_states
-    {
-      double x; 
-      double y;
-      double z;
-      double q0;
-      double q1;
-      double q2;
-      double q3;
-      double vx;
-      double vy;
-      double vz;
-      double rollspeed;
-      double pitchspeed;
-      double yawspeed;
-    } mc;
+    /// Declare variables to store parsed data and declare it as interal members "_im"
+    mocap_states mc_im;
 
     /// \brief Debugger function to output the mocap data.
     void debugMocapData2screen();
+
+    /// \brief Implementing virtual functions from blackbox
+    void logInitHeaders() override;
+    bool logInitLogging() override;
+    void logLogData() override;
+    void logReferences() override;
+
+
 };  
 
 }   // namespace _udp_driver_

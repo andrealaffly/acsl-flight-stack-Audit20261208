@@ -103,7 +103,7 @@ public:
 private:
     // Member variables
     std::atomic<uint64_t> pixtime;      // Timestamp of the data coming in.
-    std::atomic<double> control_time; // Time in the control node.
+    std::atomic<double> control_time;   // Time in the control node.
     std::atomic<float> x;               // position along x-axis in I - NED earth-fixed frame [m]
     std::atomic<float> y;               // position along y-axis in I - NED earth-fixed frame [m]
     std::atomic<float> z;               // position along z-axis in I - NED earth-fixed frame [m]

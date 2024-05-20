@@ -22,6 +22,27 @@ namespace _drivers_
 namespace _udp_driver_
 {
 
+
+// Implementing virtual functions from Blackbox
+void UdpReceiverNode::logInitHeaders() {
+    // Implementation here
+}
+
+bool UdpReceiverNode::logInitLogging() {
+    // Implementation here
+    return true; // Placeholder return statement, replace with actual implementation
+}
+
+void UdpReceiverNode::logLogData() {
+    // Implementation here
+}
+
+void UdpReceiverNode::logReferences() {
+    // Implementation here
+}
+
+
+
 /// \brief Constructor which accepts IoContext
 /// \param[in] ctx A shared IoContext
 /// \param[in] pointer to vehicle states in flight_bridge    
@@ -134,10 +155,10 @@ void UdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
   std::cout << "PixTime: " << vehicle_ptr->get_controltime() << std::endl;
-  std::cout << "Position (x, y, z): " << mc.x << ", " << mc.y << ", " << mc.z << std::endl;
-  std::cout << "Quaternion (q0, q1, q2, q3): " << mc.q0 << ", " << mc.q1 << ", " << mc.q2 << ", " << mc.q3 << std::endl;
-  std::cout << "Velocity (vx, vy, vz): " << mc.vx << ", " << mc.vy << ", " << mc.vz << std::endl;
-  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << mc.rollspeed << ", " << mc.pitchspeed << ", " << mc.yawspeed << std::endl;  
+  std::cout << "Position (x, y, z): " << mc_im.x << ", " << mc_im.y << ", " << mc_im.z << std::endl;
+  std::cout << "Quaternion (q0, q1, q2, q3): " << mc_im.q0 << ", " << mc_im.q1 << ", " << mc_im.q2 << ", " << mc_im.q3 << std::endl;
+  std::cout << "Velocity (vx, vy, vz): " << mc_im.vx << ", " << mc_im.vy << ", " << mc_im.vz << std::endl;
+  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << mc_im.rollspeed << ", " << mc_im.pitchspeed << ", " << mc_im.yawspeed << std::endl;  
 }
 
 /// \brief Callback for receiving a UDP datagram
@@ -156,10 +177,10 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   // Parse the data from the string
   std::istringstream iss(buffer_str.substr(2)); // Skip "R," prefix
   char comma;
-  iss >> mc.x >> comma >> mc.y >> comma >> mc.z >> comma                       // Read in the position 
-      >> mc.q0 >> comma >> mc.q1 >> comma >> mc.q2 >> comma >> mc.q3 >> comma  // Read in the quaternion
-      >> mc.vx >> comma >> mc.vy >> comma >> mc.vz >> comma                    // Read in the velocities
-      >> mc.rollspeed >> comma >> mc.pitchspeed >> comma >> mc.yawspeed;       // Read in the angular speeds
+  iss >> mc_im.x >> comma >> mc_im.y >> comma >> mc_im.z >> comma                       // Read in the position 
+      >> mc_im.q0 >> comma >> mc_im.q1 >> comma >> mc_im.q2 >> comma >> mc_im.q3 >> comma  // Read in the quaternion
+      >> mc_im.vx >> comma >> mc_im.vy >> comma >> mc_im.vz >> comma                    // Read in the velocities
+      >> mc_im.rollspeed >> comma >> mc_im.pitchspeed >> comma >> mc_im.yawspeed;       // Read in the angular speeds
 
   // Debug Mocap parsed data to terminal
   // debugMocapData2screen();
@@ -173,20 +194,20 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   out.timestamp_sample = 0; // Timestamp is automatically set inside PX4
 
   // Position frame is set to NED in the VICON code.
-  out.position[0] = (float) mc.x;
-  out.position[1] = (float) mc.y;
-  out.position[2] = (float) mc.z;  
+  out.position[0] = (float) mc_im.x;
+  out.position[1] = (float) mc_im.y;
+  out.position[2] = (float) mc_im.z;  
   // Orientation frame is set to NED in the VICON code.
-  out.q[0] = (float) mc.q0;
-  out.q[1] = (float) mc.q1;
-  out.q[2] = (float) mc.q2;
-  out.q[3] = (float) mc.q3;
+  out.q[0] = (float) mc_im.q0;
+  out.q[1] = (float) mc_im.q1;
+  out.q[2] = (float) mc_im.q2;
+  out.q[3] = (float) mc_im.q3;
   out.pose_frame = POSE_FRAME_NED;
 
   // Velocity frame is set to NED in the VICON code. 
-  out.velocity[0] = (float) mc.vx;
-  out.velocity[1] = (float) mc.vy;
-  out.velocity[2] = (float) mc.vz;
+  out.velocity[0] = (float) mc_im.vx;
+  out.velocity[1] = (float) mc_im.vy;
+  out.velocity[2] = (float) mc_im.vz;
   out.velocity_frame = VELOCITY_FRAME_NED;
 
   // Angular speed is set to 0. We need to pass the velocites to EKF2 in the FRD Body-Fixed
