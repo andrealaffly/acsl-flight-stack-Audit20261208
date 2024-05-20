@@ -24,7 +24,7 @@
 #include "flight_params.hpp"
 
 /// ------- ADD CONTROLLER INCLUDES -------- ///
-#include "MRAC_output_tracking.hpp"
+#include "MRAC_PID.hpp"
 
 /// ------------- USER DEFINED ------------- ///
 // -> Controller rate 
@@ -143,7 +143,7 @@ private:
   void debug2screen();
 
   /// ------- CREATE CONTROLLER OBJECT -------- ///
-  mrac_output_tracking mrac_output_tracking_controller;
+  mrac_pid mrac_pid_controller;
 
 };
 }    // namespace _control_

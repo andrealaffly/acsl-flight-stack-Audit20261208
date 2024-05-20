@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        MRAC_output_tracking.hpp
+ * File:        MRAC_PID.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        May 06, 2024
@@ -22,8 +22,8 @@
                                                
 */
 
-#ifndef CONTROLLERS_MRAC_OUTPUT_TRACKING_HPP_
-#define CONTROLLERS_MRAC_OUTPUT_TRACKING_HPP_
+#ifndef CONTROLLERS_MRAC_PID_HPP_
+#define CONTROLLERS_MRAC_PID_HPP_
 
 #include "flight_log.hpp"             // Include for the virtual class for logging
 #include "control_algorithm_base.hpp" // Include for the virtual class for the basis of control algoritms
@@ -32,14 +32,14 @@ using namespace _control_algorithm_base_;
 using namespace _flight_log_;
 
 
-class mrac_output_tracking : public controller_base, public blackbox 
+class mrac_pid : public controller_base, public blackbox 
 {
   public:
     // Constructor
-    mrac_output_tracking();
+    mrac_pid();
 
     // Destructor
-    ~ mrac_output_tracking();
+    ~ mrac_pid();
 
     // Implementing virtual functions from controller_base
     void run() override;
@@ -68,5 +68,5 @@ class mrac_output_tracking : public controller_base, public blackbox
 };
 
 
-#endif  // CONTROLLERS_MRAC_OUTPUT_TRACKING_HPP_
+#endif  // CONTROLLERS_MRAC_PID_HPP_
 

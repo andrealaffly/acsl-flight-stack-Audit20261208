@@ -44,7 +44,7 @@ set(SOURCES
   src/mocap/udp_socket/udp_socket.cpp
   src/mocap/mocap.cpp
   src/flight_params/flight_params.cpp
-  src/control/control_algorithms/MRAC/MRAC_output_tracking.cpp
+  src/control/control_algorithms/MRAC/MRAC_PID.cpp
   )
 
 # add executable
