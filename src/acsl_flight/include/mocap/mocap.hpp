@@ -60,6 +60,7 @@ namespace _udp_driver_
 // Struct for mocap states that come over the udp.
 struct mocap_states
 {
+  double control_time;
   double x; 
   double y;
   double z;

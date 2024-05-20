@@ -154,7 +154,7 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 void UdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
-  std::cout << "PixTime: " << vehicle_ptr->get_controltime() << std::endl;
+  std::cout << "PixTime: " << mc_im.control_time << std::endl;
   std::cout << "Position (x, y, z): " << mc_im.x << ", " << mc_im.y << ", " << mc_im.z << std::endl;
   std::cout << "Quaternion (q0, q1, q2, q3): " << mc_im.q0 << ", " << mc_im.q1 << ", " << mc_im.q2 << ", " << mc_im.q3 << std::endl;
   std::cout << "Velocity (vx, vy, vz): " << mc_im.vx << ", " << mc_im.vy << ", " << mc_im.vz << std::endl;
@@ -182,6 +182,9 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
       >> mc_im.vx >> comma >> mc_im.vy >> comma >> mc_im.vz >> comma                    // Read in the velocities
       >> mc_im.rollspeed >> comma >> mc_im.pitchspeed >> comma >> mc_im.yawspeed;       // Read in the angular speeds
 
+  // Get the controller time
+  mc_im.control_time = vehicle_ptr->get_controltime();
+
   // Debug Mocap parsed data to terminal
   // debugMocapData2screen();
 
@@ -197,6 +200,7 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   out.position[0] = (float) mc_im.x;
   out.position[1] = (float) mc_im.y;
   out.position[2] = (float) mc_im.z;  
+
   // Orientation frame is set to NED in the VICON code.
   out.q[0] = (float) mc_im.q0;
   out.q[1] = (float) mc_im.q1;
@@ -205,16 +209,17 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   out.pose_frame = POSE_FRAME_NED;
 
   // Velocity frame is set to NED in the VICON code. 
-  out.velocity[0] = (float) mc_im.vx;
-  out.velocity[1] = (float) mc_im.vy;
-  out.velocity[2] = (float) mc_im.vz;
+  // The velocity calculations in the VICON code is not great, once updated - fuse.
+  out.velocity[0] = (float) 0.0; // mc_im.vx;
+  out.velocity[1] = (float) 0.0; // mc_im.vy;
+  out.velocity[2] = (float) 0.0; // mc_im.vz;
   out.velocity_frame = VELOCITY_FRAME_NED;
 
   // Angular speed is set to 0. We need to pass the velocites to EKF2 in the FRD Body-Fixed
   // Frame. We do not have the data in the VICON code therefore we set it to 0.
-  out.angular_velocity[0] = 0;
-  out.angular_velocity[1] = 0;
-  out.angular_velocity[2] = 0;
+  out.angular_velocity[0] = (float) 0.0;
+  out.angular_velocity[1] = (float) 0.0;
+  out.angular_velocity[2] = (float) 0.0;
 
   // Other Parameters
   out.position_variance = {0,0,0};
