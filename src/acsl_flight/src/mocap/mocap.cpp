@@ -66,7 +66,7 @@ bool UdpReceiverNode::logInitLogging() {
 
         // Get the current time in the desired format
         std::stringstream time_ss;
-        time_ss << std::put_time(std::localtime(&now_c), "%H_%M"); // Current time in hours and minutes
+        time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
         std::string current_time = time_ss.str();
 
         // Create the directory path for the flight run logs
@@ -138,7 +138,7 @@ UdpReceiverNode::UdpReceiverNode(
   vehicle_ptr(d)
 {
   // Initilize the logging
-  logInitLogging();
+  if(logInitLogging()) {std::cout << "Mocap Logger Created" << std::endl;};
 
   // Get the parameters
   get_params();  
