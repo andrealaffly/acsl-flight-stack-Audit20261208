@@ -53,7 +53,7 @@ bool UdpReceiverNode::logInitLogging() {
 
         // Get the current date in the desired format
         std::stringstream date_ss;
-        date_ss << std::put_time(std::localtime(&now_c), "%Y%m%d");   // Current date
+        date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
         std::string current_date = date_ss.str();
 
         // Create the directory path for the logs
@@ -61,12 +61,25 @@ bool UdpReceiverNode::logInitLogging() {
 
         // Check if the directory exists, and create it if it doesn't
         if (!std::filesystem::exists(log_directory)) {
-            std::filesystem::create_directories(log_directory);
+          std::filesystem::create_directories(log_directory);
+        }
+
+        // Get the current time in the desired format
+        std::stringstream time_ss;
+        time_ss << std::put_time(std::localtime(&now_c), "%H_%M"); // Current time in hours and minutes
+        std::string current_time = time_ss.str();
+
+        // Create the directory path for the flight run logs
+        std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
+
+        // Check if the directory exits, and create it if it doesn't
+        if (!std::filesystem::exists(flight_run_log_directory)) {
+          std::filesystem::create_directories(flight_run_log_directory);
         }
 
         // Generate the log file name with a timestamp
         std::stringstream log_ss;
-        log_ss << log_directory << "/mocap_log_" << std::put_time(std::localtime(&now_c), "%Y%m%d_%H%M%S") << ".log";
+        log_ss << flight_run_log_directory << "/mocap_log" << ".log";
         std::string log_filename = log_ss.str();
 
         // Initialize logging with the dynamically generated log file name
