@@ -18,6 +18,9 @@
 #include <chrono>
 #include <iomanip>
 #include <sstream>
+#include <filesystem>
+#include <fstream>
+#include <ctime>
 
 /// ------------- Boost Includes ------------- /// 
 #include <boost/log/core.hpp>
@@ -44,7 +47,6 @@ namespace _flight_log_
             virtual void logInitHeaders() = 0; 
             virtual bool logInitLogging() = 0;
             virtual void logLogData() = 0;
-            virtual void logReferences() = 0;
     };
 
 } // namespace _flight_log_

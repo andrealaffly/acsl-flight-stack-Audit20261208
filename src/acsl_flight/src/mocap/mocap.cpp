@@ -22,26 +22,98 @@ namespace _drivers_
 namespace _udp_driver_
 {
 
-
 // Implementing virtual functions from Blackbox
 void UdpReceiverNode::logInitHeaders() {
-    // Implementation here
+  std::ostringstream oss;
+
+  oss << "Controller time [s], "
+      << "Position x [m], "
+      << "Position y [m], "
+      << "Position z [m], "
+      << "Quaternion q0 [-], "
+      << "Quaternion q1 [-], "
+      << "Quaternion q2 [-], "
+      << "Quaternion q3 [-], "
+      << "Velocity x [m/s], "
+      << "Velocity y [m/s], "
+      << "Velocity z [m/s], "
+      << "Angular velocity x [rad/s], "
+      << "Angular velocity y [rad/s], "
+      << "Angular velocity z [rad/s], ";
+
+  BOOST_LOG_TRIVIAL(info) << oss.str();
+
 }
 
 bool UdpReceiverNode::logInitLogging() {
-    // Implementation here
-    return true; // Placeholder return statement, replace with actual implementation
+    try {
+        // Get the current time and date
+        auto now = std::chrono::system_clock::now();
+        std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+
+        // Get the current date in the desired format
+        std::stringstream date_ss;
+        date_ss << std::put_time(std::localtime(&now_c), "%Y%m%d");   // Current date
+        std::string current_date = date_ss.str();
+
+        // Create the directory path for the logs
+        std::string log_directory = "./src/acsl_flight/flight_log/" + current_date;
+
+        // Check if the directory exists, and create it if it doesn't
+        if (!std::filesystem::exists(log_directory)) {
+            std::filesystem::create_directories(log_directory);
+        }
+
+        // Generate the log file name with a timestamp
+        std::stringstream log_ss;
+        log_ss << log_directory << "/mocap_log_" << std::put_time(std::localtime(&now_c), "%Y%m%d_%H%M%S") << ".log";
+        std::string log_filename = log_ss.str();
+
+        // Initialize logging with the dynamically generated log file name
+        logging::register_simple_formatter_factory<logging::trivial::severity_level, char>("Severity");
+        logging::add_file_log(
+            keywords::file_name = log_filename, // Dynamic log file name
+            keywords::format = "[%TimeStamp%] [%ThreadID%] [%Severity%] [%ProcessID%] [%LineID%] %Message%"
+        );
+
+        logging::add_common_attributes(); // Add attributes like timestamp
+
+        // Initilaize the logging headers
+        logInitHeaders();
+
+        // Return true if all successful
+        return true;       
+
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "Filesystem error: " << e.what() << '\n';
+    } catch (const std::exception& e) {
+        std::cerr << "Exception: " << e.what() << '\n';
+    } 
+
+    return false; // IF there are errors
 }
 
 void UdpReceiverNode::logLogData() {
-    // Implementation here
+    // Log the data 
+    std::ostringstream oss;
+
+    oss << mc_im.control_time << ", "
+        << mc_im.x << ", "
+        << mc_im.y << ", "
+        << mc_im.z << ", "
+        << mc_im.q0 << ", "
+        << mc_im.q1 << ", "
+        << mc_im.q2 << ", "
+        << mc_im.q3 << ", "
+        << mc_im.vx << ", "
+        << mc_im.vy << ", "
+        << mc_im.vz << ", "
+        << mc_im.rollspeed << ", "
+        << mc_im.pitchspeed << ", "
+        << mc_im.yawspeed << ", ";
+    
+    BOOST_LOG_TRIVIAL(info) << oss.str();
 }
-
-void UdpReceiverNode::logReferences() {
-    // Implementation here
-}
-
-
 
 /// \brief Constructor which accepts IoContext
 /// \param[in] ctx A shared IoContext
@@ -52,14 +124,18 @@ UdpReceiverNode::UdpReceiverNode(
   m_udp_driver{new UdpDriver(ctx)},
   vehicle_ptr(d)
 {
-  get_params();
+  // Initilize the logging
+  logInitLogging();
+
+  // Get the parameters
+  get_params();  
 }
 
 /// \brief Get the parameters for the ip and port to ping
 void UdpReceiverNode::get_params()
 {
-  // m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
-  m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
+  m_ip = GROUND_STATION_IP; // For testing with internal port on groundstation
+  // m_ip = ODROID_M1S_IP;     // For implementation with VICON and ODroid M1s
 
   m_port = ODROID_M1S_PORT;
 
@@ -228,6 +304,9 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 
   // Publish the message
   mocap_publisher_->publish(out);
+
+  // Log the data
+  logLogData();
 
 }
 

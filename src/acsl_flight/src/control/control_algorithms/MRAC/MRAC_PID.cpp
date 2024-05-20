@@ -48,10 +48,6 @@ void mrac_pid::logLogData() {
     // Implementation here
 }
 
-void mrac_pid::logReferences() {
-    // Implementation here
-}
-
 
 
 

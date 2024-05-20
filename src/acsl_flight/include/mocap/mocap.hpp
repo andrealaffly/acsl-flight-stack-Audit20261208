@@ -146,7 +146,6 @@ private:
     void logInitHeaders() override;
     bool logInitLogging() override;
     void logLogData() override;
-    void logReferences() override;
 
 
 };  

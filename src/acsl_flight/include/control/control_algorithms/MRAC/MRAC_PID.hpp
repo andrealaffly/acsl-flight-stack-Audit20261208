@@ -49,12 +49,10 @@ class mrac_pid : public controller_base, public blackbox
     // Implementing virtual functions from controller_base
     void read_params() override; 
     
-
     // Implementing virtual functions from blackbox
     void logInitHeaders() override;
     bool logInitLogging() override;
     void logLogData() override;
-    void logReferences() override;
 
     // Implementing getter functions from controller_base
     float get_t1() const override;
