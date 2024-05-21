@@ -207,16 +207,27 @@ namespace _control_
                     // Arm the vehicle
                     this->arm();
 
+                    // Publish a control message to keep the pixhawk satisfied for a constant offboard signal
+                    publish_offboard_control_mode();
+                    publish_actuator_motors(MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST,
+                                            MOTOR_ZERO_THRUST);
+
                     // Change the state machine to state 1
-                    offboard_flag_ = 1;
+                    offboard_flag_ = 1;                    
                 }
                 break;
             
             case 1: // Logic after arm time and before start time
-                if (time_current_ > flight_params_ptr->arm_time && time_current_ < flight_params_ptr->start_time - 0.25)
+                if (time_current_ > flight_params_ptr->arm_time && time_current_ < flight_params_ptr->start_time)
                 {
-                    publish_offboard_control_mode();
                     // Publish least motor spin for quadcopters
+                    publish_offboard_control_mode();                    
                     publish_actuator_motors(flight_params_ptr->min_thrust_after_arm,
                                             flight_params_ptr->min_thrust_after_arm,
                                             flight_params_ptr->min_thrust_after_arm,

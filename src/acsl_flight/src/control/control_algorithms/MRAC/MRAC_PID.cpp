@@ -149,7 +149,7 @@ bool mrac_pid::logInitLogging() {
         // Copy the flight parameters over
         std::string source_file = "./src/acsl_flight/params/flight_params/flight_main_params.json";
         std::stringstream target_ss;
-        target_ss << flight_run_controller_specific_parameter_directory << "flight_main_params.json" ;
+        target_ss << flight_run_controller_specific_parameter_directory << "/flight_main_params.json" ;
         std::string target_file = target_ss.str();
 
         if (!std::filesystem::exists(source_file)) {
