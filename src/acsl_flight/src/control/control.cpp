@@ -225,7 +225,7 @@ namespace _control_
                                             MOTOR_ZERO_THRUST,
                                             MOTOR_ZERO_THRUST,
                                             MOTOR_ZERO_THRUST);
-                } else if (time_current_ > flight_params_ptr->start_time - 0.25) {
+                } else if (time_current_ > flight_params_ptr->start_time) {
                     // Change the state machine to state 2
                     offboard_flag_ = 2;
                 }
@@ -276,7 +276,9 @@ namespace _control_
         switch (controller_choice)
         {
             case 1: // MRAC_PID QuadBiplane
-                mrac_pid_controller.update_state_and_trajectory(vehicle_ptr->get_controltime(),
+
+                // Update the states and trajectories and compute some matrices.
+                mrac_pid_controller.update(vehicle_ptr->get_controltime(),
                                                                 vehicle_ptr->get_x(),
                                                                 vehicle_ptr->get_y(),
                                                                 vehicle_ptr->get_z(),
@@ -293,8 +295,11 @@ namespace _control_
                                                                 vehicle_ptr->get_rollspeed(),
                                                                 vehicle_ptr->get_pitchspeed(),
                                                                 vehicle_ptr->get_yawspeed());
+
+                // Process the dynamics and do the integration.
                 mrac_pid_controller.run();
 
+                // Publish the command
                 publish_offboard_control_mode();
                 publish_actuator_motors(mrac_pid_controller.get_t1(), 
                                         mrac_pid_controller.get_t2(), 

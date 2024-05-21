@@ -197,35 +197,23 @@ void mrac_pid::logLogData() {
 }
 
 
-
-
-void mrac_pid::run() {
-    
-    
-    
-    
-    
-    // Log the Data after all the calculataions
-    logLogData();
-}
-
-void mrac_pid::update_state_and_trajectory(double time, 
-                                           float x,
-                                           float y,
-                                           float z,
-                                           float vx,
-                                           float vy,
-                                           float vz,
-                                           float q0,
-                                           float q1,
-                                           float q2,
-                                           float q3,
-                                           float roll,
-                                           float pitch,
-                                           float yaw,
-                                           float w_x,
-                                           float w_y,
-                                           float w_z)                                           
+void mrac_pid::update(double time, 
+                      float x,
+                      float y,
+                      float z,
+                      float vx,
+                      float vy,
+                      float vz,
+                      float q0,
+                      float q1,
+                      float q2,
+                      float q3,
+                      float roll,
+                      float pitch,
+                      float yaw,
+                      float w_x,
+                      float w_y,
+                      float w_z)                                           
 {                                           
 
     // Assign the time
@@ -239,8 +227,15 @@ void mrac_pid::update_state_and_trajectory(double time,
     eta_rot_p << roll, pitch, yaw; 
 }
 
-
-
+void mrac_pid::run() {
+    
+    // Process the dynamics 
+   
+    
+    
+    // Log the Data after all the calculataions
+    logLogData();
+}
 
 // Implementing getter functions from controller_base
 float mrac_pid::get_t1() const {

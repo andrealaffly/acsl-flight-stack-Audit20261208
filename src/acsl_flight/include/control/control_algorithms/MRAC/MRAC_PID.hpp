@@ -44,23 +44,23 @@ class mrac_pid : public controller_base, public blackbox
 
     // Implementing virtual functions from controller_base
     void run() override;
-    void update_state_and_trajectory(double time, 
-                                     float x,
-                                     float y,
-                                     float z,
-                                     float vx,
-                                     float vy,
-                                     float vz,
-                                     float q0,
-                                     float q1,
-                                     float q2,
-                                     float q3,
-                                     float roll,
-                                     float pitch,
-                                     float yaw,
-                                     float w_x,
-                                     float w_y,
-                                     float w_z) override;
+    void update(double time, 
+                float x,
+                float y,
+                float z,
+                float vx,
+                float vy,
+                float vz,
+                float q0,
+                float q1,
+                float q2,
+                float q3,
+                float roll,
+                float pitch,
+                float yaw,
+                float w_x,
+                float w_y,
+                float w_z) override;
 
     // Implementing getter functions from controller_base
     float get_t1() const override;
