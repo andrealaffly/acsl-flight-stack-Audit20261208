@@ -112,8 +112,7 @@ public:
     /// \brief Callback for receiving a UDP datagram
     void receiver_callback(const std::vector<uint8_t> & buffer);
 
-private:
-
+private: 
     /// \brief Get the parameters for the ip and port to ping
     void get_params();
 

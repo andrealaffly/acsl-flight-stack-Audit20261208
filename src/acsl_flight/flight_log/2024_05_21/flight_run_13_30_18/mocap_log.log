@@ -1,0 +1,3 @@
+[2024-05-21 13:30:18.091544] [0x00007f7ee3708400] [MocapTag] [0x0000a2fd] [2] Controller time [s], Mocap Position x [m], Mocap Position y [m], Mocap Position z [m], Mocap Quaternion q0 [-], Mocap Quaternion q1 [-], Mocap Quaternion q2 [-], Mocap Quaternion q3 [-], Mocap Velocity x [m/s], Mocap Velocity y [m/s], Mocap Velocity z [m/s], Mocap Angular velocity x [rad/s], Mocap Angular velocity y [rad/s], Mocap Angular velocity z [rad/s], 
+[2024-05-21 13:30:18.967965] [0x00007f7eda7fc700] [MocapTag] [0x0000a2fd] [3] 0.959945, 1.13, 2.12, 3.11, 4.1, 5.9, 6.8, 7.7, 8.6, 9.5, 10.4, 11.3, 12.2, 13.1, 
+[2024-05-21 13:30:19.968269] [0x00007f7eda7fc700] [MocapTag] [0x0000a2fd] [4] 1.96002, 1.13, 2.12, 3.11, 4.1, 5.9, 6.8, 7.7, 8.6, 9.5, 10.4, 11.3, 12.2, 13.1, 

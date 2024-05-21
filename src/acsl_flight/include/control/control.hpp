@@ -143,7 +143,7 @@ private:
   void debug2screen();
 
   /// ------- CREATE CONTROLLER OBJECT -------- ///
-  mrac_pid mrac_pid_controller;
+  _mrac_pid_::mrac_pid mrac_pid_controller;
 
 };
 }    // namespace _control_

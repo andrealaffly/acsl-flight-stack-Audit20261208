@@ -68,7 +68,23 @@ namespace _control_algorithm_base_
             virtual void read_params() = 0;
 
             // Controller Update state and trajectory
-            virtual void update_state_and_trajectory() = 0;
+            virtual void update_state_and_trajectory(double time, 
+                                                     float x,
+                                                     float y,
+                                                     float z,
+                                                     float vx,
+                                                     float vy,
+                                                     float vz,
+                                                     float q0,
+                                                     float q1,
+                                                     float q2,
+                                                     float q3,
+                                                     float roll,
+                                                     float pitch,
+                                                     float yaw,
+                                                     float w_x,
+                                                     float w_y,
+                                                     float w_z) = 0;
 
             // Controller run
             virtual void run() = 0;

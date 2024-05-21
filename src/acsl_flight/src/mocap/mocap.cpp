@@ -27,24 +27,24 @@ void UdpReceiverNode::logInitHeaders() {
   std::ostringstream oss;
 
   oss << "Controller time [s], "
-      << "Position x [m], "
-      << "Position y [m], "
-      << "Position z [m], "
-      << "Quaternion q0 [-], "
-      << "Quaternion q1 [-], "
-      << "Quaternion q2 [-], "
-      << "Quaternion q3 [-], "
-      << "Velocity x [m/s], "
-      << "Velocity y [m/s], "
-      << "Velocity z [m/s], "
-      << "Angular velocity x [rad/s], "
-      << "Angular velocity y [rad/s], "
-      << "Angular velocity z [rad/s], ";
+      << "Mocap Position x [m], "
+      << "Mocap Position y [m], "
+      << "Mocap Position z [m], "
+      << "Mocap Quaternion q0 [-], "
+      << "Mocap Quaternion q1 [-], "
+      << "Mocap Quaternion q2 [-], "
+      << "Mocap Quaternion q3 [-], "
+      << "Mocap Velocity x [m/s], "
+      << "Mocap Velocity y [m/s], "
+      << "Mocap Velocity z [m/s], "
+      << "Mocap Angular velocity x [rad/s], "
+      << "Mocap Angular velocity y [rad/s], "
+      << "Mocap Angular velocity z [rad/s], ";
 
-  BOOST_LOG_TRIVIAL(info) << oss.str();
-
+  BOOST_LOG(logger_mocapdata) << oss.str();
 }
 
+// Implementing virtual functions from Blackbox
 bool UdpReceiverNode::logInitLogging() {
     try {
         // Get the current time and date
@@ -80,14 +80,34 @@ bool UdpReceiverNode::logInitLogging() {
         // Generate the log file name with a timestamp
         std::stringstream log_ss;
         log_ss << flight_run_log_directory << "/mocap_log" << ".log";
-        std::string log_filename = log_ss.str();
+        std::string mocap_log_filename = log_ss.str();
 
-        // Initialize logging with the dynamically generated log file name
-        logging::register_simple_formatter_factory<logging::trivial::severity_level, char>("Severity");
-        logging::add_file_log(
-            keywords::file_name = log_filename, // Dynamic log file name
-            keywords::format = "[%TimeStamp%] [%ThreadID%] [%Severity%] [%ProcessID%] [%LineID%] %Message%"
+        // Add the "Tag" attribute with a constant value of "LogDataTag" to the logger
+        logger_mocapdata.add_attribute("Tag", attrs::constant< std::string >("MocapTag"));
+
+        // Define a synchronous sink with a text ostream backend
+        typedef sinks::synchronous_sink<sinks::text_ostream_backend> text_sink;
+        boost::shared_ptr<text_sink> mocap_sink = boost::make_shared<text_sink>();
+
+        // Add a stream to the backend (in this case, a file stream)
+        mocap_sink->locked_backend()->add_stream(boost::make_shared<std::ofstream>(mocap_log_filename));
+
+        // Set the formatter for the sink
+        mocap_sink->set_formatter(
+          expr::stream
+          << "[" << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << "] " // Format date and time
+          << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] " // Current thread ID
+          << "[" << expr::attr<std::string>("Tag") << "] " // Tag attribute value
+          << "[" << expr::attr<boost::log::attributes::current_process_id::value_type>("ProcessID") << "] " // Current process ID
+          << "[" << expr::attr<unsigned int>("LineID") << "] " // Line ID
+          << expr::smessage // Log message
         );
+
+        // Add the sink to the logging core
+        logging::core::get()->add_sink(mocap_sink);
+
+        // Set a filter for the sink
+        mocap_sink->set_filter(expr::has_attr("Tag") && expr::attr<std::string>("Tag") == "MocapTag");
 
         logging::add_common_attributes(); // Add attributes like timestamp
 
@@ -106,6 +126,7 @@ bool UdpReceiverNode::logInitLogging() {
     return false; // IF there are errors
 }
 
+// Implementing virtual functions from Blackbox
 void UdpReceiverNode::logLogData() {
     // Log the data 
     std::ostringstream oss;
@@ -125,7 +146,7 @@ void UdpReceiverNode::logLogData() {
         << mc_im.pitchspeed << ", "
         << mc_im.yawspeed << ", ";
     
-    BOOST_LOG_TRIVIAL(info) << oss.str();
+    BOOST_LOG(logger_mocapdata) << oss.str();
 }
 
 /// \brief Constructor which accepts IoContext
@@ -320,7 +341,6 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 
   // Log the data
   logLogData();
-
 }
 
 

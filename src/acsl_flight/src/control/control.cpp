@@ -272,15 +272,37 @@ namespace _control_
     {
         switch (controller_choice)
         {
-            case 1: // Baseline QuadBiplane
+            case 1: // MRAC_PID QuadBiplane
+                mrac_pid_controller.update_state_and_trajectory(vehicle_ptr->get_controltime(),
+                                                                vehicle_ptr->get_x(),
+                                                                vehicle_ptr->get_y(),
+                                                                vehicle_ptr->get_z(),
+                                                                vehicle_ptr->get_vx(),
+                                                                vehicle_ptr->get_vy(),
+                                                                vehicle_ptr->get_vz(),
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                0,
+                                                                vehicle_ptr->get_roll(),
+                                                                vehicle_ptr->get_pitch(),
+                                                                vehicle_ptr->get_yaw(),
+                                                                vehicle_ptr->get_rollspeed(),
+                                                                vehicle_ptr->get_pitchspeed(),
+                                                                vehicle_ptr->get_yawspeed());
+                mrac_pid_controller.run();
+
                 publish_offboard_control_mode();
-                publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+                publish_actuator_motors(mrac_pid_controller.get_t1(), 
+                                        mrac_pid_controller.get_t2(), 
+                                        mrac_pid_controller.get_t3(), 
+                                        mrac_pid_controller.get_t4(), 
+                                        MOTOR_ZERO_THRUST, 
+                                        MOTOR_ZERO_THRUST, 
+                                        MOTOR_ZERO_THRUST, 
+                                        MOTOR_ZERO_THRUST);
                 break;
-            case 2: // Baseline and Adaptive QuadBiplane
-                publish_offboard_control_mode();
-                publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-                break;
-            case 3: // Baseline and Prescribed Performance Quadbiplane
+            case 2: // MRAC_PID_PP QuadBiplane
                 publish_offboard_control_mode();
                 publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
                 break;
