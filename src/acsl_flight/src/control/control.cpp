@@ -67,6 +67,9 @@ namespace _control_
 
         // Update the time in the vehicle object
         vehicle_ptr->set_controltime(time_current_);
+
+        // Output the time to the screen
+        std::cout << time_current_ << std::endl;
     }
 
     void controlNode::publish_vehicle_command(uint16_t command, float param1, float param2)

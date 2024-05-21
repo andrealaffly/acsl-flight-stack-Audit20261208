@@ -177,13 +177,36 @@ bool mrac_pid::logInitLogging() {
 // Implementing virtual functions from Blackbox
 void mrac_pid::logLogData() {
     // Log the data
+    std::ostringstream oss;
+
+    oss << t << ", "
+        << x_tran_p(0) << ", "
+        << x_tran_p(1) << ", "
+        << x_tran_p(2) << ", "
+        << x_tran_p(3) << ", "
+        << x_tran_p(4) << ", "
+        << x_tran_p(5) << ", "
+        << eta_rot_p(0) << ", "
+        << eta_rot_p(1) << ", "
+        << eta_rot_p(2) << ", "
+        << omega_rot_p(0) << ", "
+        << omega_rot_p(0) << ", "
+        << omega_rot_p(0) << ", ";
+
+    BOOST_LOG(logger_logdata) << oss.str();
 }
 
 
 
 
 void mrac_pid::run() {
-    // Implementation here
+    
+    
+    
+    
+    
+    // Log the Data after all the calculataions
+    logLogData();
 }
 
 void mrac_pid::update_state_and_trajectory(double time, 
