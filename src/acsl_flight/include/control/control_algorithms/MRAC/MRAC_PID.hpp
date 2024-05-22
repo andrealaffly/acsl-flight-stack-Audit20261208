@@ -34,7 +34,7 @@ using namespace _flight_log_;
 namespace _mrac_pid_{
 
 
-// Defines
+// Vehicle and Environment Defines
 inline constexpr float LX = 1;
 inline constexpr float LY = 1;
 inline constexpr float RHO_HAT = 1;
@@ -182,6 +182,12 @@ struct controller_interal_members
   Eigen::Matrix<float, 3,3> Jacobain = Eigen::Matrix<float, 3,3>::Zero();
   Eigen::Matrix<float, 3,3> Jacobain_inv = Eigen::Matrix<float, 3,3>::Zero();
   Eigen::Matrix<float, 3,3> Jacobain_inv_dot = Eigen::Matrix<float, 3,3>::Zero();
+
+  // Aerodynamic Forces
+  Eigen::Matrix<float, 3,1> F_aero = Eigen::Matrix<float, 3,1>::Zero();
+
+  // Aerodynamic Moments
+  Eigen::Matrix<float, 3,1> M_aero = Eigen::Matrix<float, 3,1>::Zero();
   
   // Translational States
   Eigen::Matrix<float, 6, 1> x_tran_p = Eigen::Matrix<float, 6, 1>::Zero();

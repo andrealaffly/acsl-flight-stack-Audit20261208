@@ -222,7 +222,7 @@ namespace _control_
                     offboard_flag_ = 1;                    
                 }
                 break;
-            
+            // -------------------------------------------------------------
             case 1: // Logic after arm time and before start time
                 if (time_current_ > flight_params_ptr->arm_time && time_current_ < flight_params_ptr->start_time)
                 {
@@ -241,6 +241,7 @@ namespace _control_
                     offboard_flag_ = 2;
                 }
                 break;
+            // -------------------------------------------------------------
             case 2: // Logic after start time
                 // Compute and publish the control command.
                 compute_and_publish_control(flight_params_ptr->controller);
@@ -253,6 +254,7 @@ namespace _control_
                 }
 
                 break;
+            // -------------------------------------------------------------
             case 3: // Logic after end time
 
                 // Disarm the vehicle
@@ -261,8 +263,8 @@ namespace _control_
                 // Reaffrim the offboard_flag_ to 3 and wait there
                 offboard_flag_ = 3;
                 
-                break;
-            
+                break;            
+            // -------------------------------------------------------------
             default:
                 // Error message for invalid controller choice
                 std::cerr << "Error: Contol State Machine entered an invalid state. RUN!!!!!" << std::endl;

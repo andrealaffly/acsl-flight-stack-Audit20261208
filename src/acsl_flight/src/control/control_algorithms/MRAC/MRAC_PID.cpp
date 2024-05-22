@@ -565,7 +565,12 @@ void mrac_pid::compute_aero_coefficients()
 
 void mrac_pid::compute_aerodynamic_forces()
 {
+    float dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.v_norm_sq;
+    float dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.v_norm_sq;
 
+    cim.F_aero(0) =  dynamic_pressure_wings*(cim.Cl_up + cim.Cl_lw);
+    cim.F_aero(1) = dynamic_pressure_wings*(cim.Cd_up + cim.Cd_lw) + dynamic_pressure_stabs*(cim.Cd_lt  +cim.Cd_rt);
+    cim.F_aero(2) = dynamic_pressure_stabs*(cim.Cl_lt + cim.Cl_rt);
 }
 
 void mrac_pid::compute_aerodynamic_moments()
@@ -657,6 +662,13 @@ void mrac_pid::run(const double time_step_rk4_) {
     // Compute the aerodynamic moments in the body frame
     compute_aerodynamic_moments();
 
+    // Compute the translational control input
+
+    // Compute the thrust needed and the desired angles
+
+    // Compute the rotational contorl input
+
+    // Compute the normalized thrust - Final Step
 
     // Do the integration
     rk4.do_step(std::bind(&mrac_pid::model, this, _1, _2, _3), y, cim.t, time_step_rk4_);
