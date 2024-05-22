@@ -74,7 +74,7 @@ namespace _control_algorithm_base_
             virtual ~controller_base() {}
 
             // Read parameters
-            virtual void read_params() = 0;
+            virtual void read_params(const std::string& jsonFile) = 0;
 
             // Initialize intial conditions
             virtual void init() = 0;

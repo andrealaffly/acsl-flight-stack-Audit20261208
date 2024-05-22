@@ -113,6 +113,27 @@ struct controller_interal_members
   // Aerodynamic moment coefficient for right stabilizer
   float Cm_rt;
 
+  // Proportional Gains for translational
+  Eigen::Matrix<float, 3, 3> Kp_tran = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Differential Gains for translational
+  Eigen::Matrix<float, 3, 3> Kd_tran = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Integral Gains for translational
+  Eigen::Matrix<float, 3, 3> Ki_tran = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Proportional Gains for rotational
+  Eigen::Matrix<float, 3, 3> Kp_rot = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Integral Gains for rotational
+  Eigen::Matrix<float, 3, 3> Ki_rot = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Adaptive rates for translational
+  Eigen::Matrix<float, 7, 7> Gamma_tran = Eigen::Matrix<float, 7, 7>::Zero();
+
+  // Adaptive rates for rotational
+  Eigen::Matrix<float, 12, 12> Gamma_rot = Eigen::Matrix<float, 12, 12>::Zero();
+
   // Translational States
   Eigen::Matrix<float, 6, 1> x_tran_p = Eigen::Matrix<float, 6, 1>::Zero();
 
@@ -192,7 +213,7 @@ class mrac_pid : public controller_base, public blackbox
     
   private:     
     // Implementing virtual functions from controller_base
-    void read_params() override; 
+    void read_params(const std::string& jsonFile) override; 
     void init() override;
     
     // Implementing virtual functions from blackbox

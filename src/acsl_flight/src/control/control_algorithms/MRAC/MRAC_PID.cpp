@@ -20,7 +20,7 @@ namespace _mrac_pid_{
 mrac_pid::mrac_pid() {
     
     // Reading in the parameters
-    read_params();
+    read_params("./src/acsl_flight/params/control_algorithms/gains_MRAC_PID.json");
 
     // Initial Conditions
     init();
@@ -36,8 +36,21 @@ mrac_pid::~mrac_pid() {
 }
 
 // Implementing virtual functions from controller_base
-void mrac_pid::read_params() {
+void mrac_pid::read_params(const std::string& jsonFile) {
     // Implementation here
+    
+    std::ifstream file(jsonFile);
+	nlohmann::json j;
+	file >> j;
+
+    cim.Kp_tran = jsonToMatrix<float, 3, 3>(j["KP_translational"]);
+    cim.Kd_tran = jsonToMatrix<float, 3, 3>(j["KD_translational"]);
+    cim.Ki_tran = jsonToMatrix<float, 3, 3>(j["KI_translational"]);
+    cim.Kp_rot = jsonToMatrix<float, 3, 3>(j["KP_rotational"]);
+    cim.Ki_rot = jsonToMatrix<float, 3, 3>(j["KI_rotational"]);
+    cim.Gamma_tran = jsonToMatrix<float, 7, 7>(j["Gamma_translational"]);
+    cim.Gamma_rot = jsonToMatrix<float, 12, 12>(j["Gamma_rotational"]);
+
 }
 
 // Implementing virtual functions from controller_base
