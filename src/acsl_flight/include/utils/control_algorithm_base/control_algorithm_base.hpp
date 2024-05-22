@@ -36,6 +36,10 @@
 #include <string>
 #include <vector>
 #include <chrono>
+#include <functional>
+
+using namespace boost::numeric::odeint;
+using namespace std::placeholders;
 
 namespace _control_algorithm_base_
 {
@@ -54,6 +58,11 @@ namespace _control_algorithm_base_
         return matrix;
     }
 
+    // Define the state vector as a template
+    // Example usage : state_int<double, 78> state_vector_double;
+    // Example usage : state_int<float, 100> state_vector_float;
+    template<typename T, std::size_t N>
+    using rk4_array = boost::array<T, N>;
 
     class controller_base
     {
@@ -66,6 +75,9 @@ namespace _control_algorithm_base_
 
             // Read parameters
             virtual void read_params() = 0;
+
+            // Initialize intial conditions
+            virtual void init() = 0;
 
             // Controller Update state and trajectory
             virtual void update(double time, 
@@ -87,7 +99,7 @@ namespace _control_algorithm_base_
                                 float w_z) = 0;
 
             // Controller run
-            virtual void run() = 0;
+            virtual void run(const double time_step_rk4_) = 0;
 
             // Getter functions for the thrust values
             virtual float get_t1() const { return control_input(0);}

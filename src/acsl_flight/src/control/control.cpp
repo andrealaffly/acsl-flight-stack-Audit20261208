@@ -308,7 +308,7 @@ namespace _control_
                                                                 vehicle_ptr->get_yawspeed());
 
                 // Process the dynamics and do the integration.
-                mrac_pid_controller.run();
+                mrac_pid_controller.run((double) flight_params_ptr->controller_rate);
 
                 // Publish the command
                 publish_offboard_control_mode();

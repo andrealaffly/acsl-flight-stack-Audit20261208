@@ -33,6 +33,124 @@ using namespace _flight_log_;
 
 namespace _mrac_pid_{
 
+
+// Defines
+inline constexpr float LX = 1;
+inline constexpr float LY = 1;
+inline constexpr float RHO_HAT = 1;
+inline constexpr float S = 1;
+inline constexpr float C = 1;
+inline constexpr float S_s = 1;
+inline constexpr float C_s = 1;
+inline constexpr float DYN_PRESS_COEFF_W = 0.5*RHO_HAT*S;
+inline constexpr float DYN_PRESS_COEFF_S = 0.5*RHO_HAT*S_s;
+inline constexpr float PI = 3.1415;
+inline constexpr float PIHALF = (PI/2);
+inline constexpr float DEG2RAD = (PI/180);
+inline constexpr float RAD2DEG = (180/PI);
+
+
+// Structure for the interal members of the controller
+struct controller_interal_members
+{
+  // Time
+  double t; 
+
+  // Square of the norm of velocity
+  float v_norm_sq;
+
+  // Angle of attack at the c.o.m
+  float alpha;
+
+  // Angle of atatck of the upper wing
+  float alpha_up;
+
+  // Angle of attack of the lower wing
+  float alpha_lw;
+
+  // Sideslip angle at the c.o.m
+  float beta;
+
+  // Sideslip angle of the left stabilizer
+  float beta_lt;
+
+  // Sideslip angle of the right stabilizer
+  float beta_rt;
+
+  // Aerodynamic lift coefficient for upper wing
+  float Cl_up;
+
+  // Aerodynamic lift coefficient for lower wing
+  float Cl_lw;
+
+  // Aerodynamic lift coefficeint for left stabilizer
+  float Cl_lt;
+
+  // Aerodynamic lift coefficient for right stabilizer
+  float Cl_rt;
+
+  // Aerodynamic drag coefficient for upper wing
+  float Cd_up;
+
+  // Aerodynamic drag coefficient for lower wing
+  float Cd_lw;
+
+  // Aerodynamic drag coefficeint for left stabilizer
+  float Cd_lt;
+
+  // Aerodynamic drag coefficient for right stabilizer
+  float Cd_rt;
+
+  // Aerodynamic moment coefficient for upper wing
+  float Cm_up;
+
+  // Aerodynamic moment coefficient for lower wing
+  float Cm_lw;
+
+  // Aerodynamic moment coefficeint for left stabilizer
+  float Cm_lt;
+
+  // Aerodynamic moment coefficient for right stabilizer
+  float Cm_rt;
+
+  // Translational States
+  Eigen::Matrix<float, 6, 1> x_tran_p = Eigen::Matrix<float, 6, 1>::Zero();
+
+  // Translational Reference
+  Eigen::Matrix<float, 6, 1> x_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> r_tran_ref = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 6, 1> x_dot_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
+
+  // Translational User Commands
+  Eigen::Matrix<float, 3, 1> r_user = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> r_dot_user = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> r_ddot_user = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Translational Error
+  Eigen::Matrix<float, 6, 1> e_tran = Eigen::Matrix<float, 6, 1>::Zero();
+
+  // Baseline Translational Virtual Control Input in I
+  Eigen::Matrix<float, 3, 1> mu_I_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Baseline Translational Virtual Control Input in J
+  Eigen::Matrix<float, 3, 1> mu_J_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Rotational States
+  Eigen::Matrix<float, 3, 1> omega_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> eta_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Command for rotational omega
+  Eigen::Matrix<float, 3, 1> omega_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> omega_dot_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Reference for rotational omega
+  Eigen::Matrix<float, 3, 1> omega_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> omega_dot_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Final Control Input
+  Eigen::Matrix<float, 4, 1> u = Eigen::Matrix<float, 4, 1>::Zero();
+};
+
 class mrac_pid : public controller_base, public blackbox 
 {
   public:
@@ -43,7 +161,7 @@ class mrac_pid : public controller_base, public blackbox
     ~ mrac_pid();
 
     // Implementing virtual functions from controller_base
-    void run() override;
+    void run(const double time_step_rk4_) override;
     void update(double time, 
                 float x,
                 float y,
@@ -75,6 +193,7 @@ class mrac_pid : public controller_base, public blackbox
   private:     
     // Implementing virtual functions from controller_base
     void read_params() override; 
+    void init() override;
     
     // Implementing virtual functions from blackbox
     void logInitHeaders() override;
@@ -82,46 +201,42 @@ class mrac_pid : public controller_base, public blackbox
     void logLogData() override;  
 
   private:
-    // Time
-    double t; 
+    // Define the state vector
+    rk4_array<float, 20> y;
+    rk4_array<float, 20> dy;
 
-    // Translational States
-    Eigen::Matrix<float, 6, 1> x_tran_p = Eigen::Matrix<float, 6, 1>::Zero();
+    // Define the internal members of the controller
+    controller_interal_members cim;
 
-    // Translational Reference
-    Eigen::Matrix<float, 6, 1> x_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
-    Eigen::Matrix<float, 3, 1> r_tran_ref = Eigen::Matrix<float, 3, 1>::Zero();
-    Eigen::Matrix<float, 6, 1> x_dot_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
+    // Define the model
+    void model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, double t);
 
-    // Translational User Commands
-    Eigen::Matrix<float, 3, 1> r_user = Eigen::Matrix<float, 3, 1>::Zero();
-    Eigen::Matrix<float, 3, 1> r_dot_user = Eigen::Matrix<float, 3, 1>::Zero();
-    Eigen::Matrix<float, 3, 1> r_ddot_user = Eigen::Matrix<float, 3, 1>::Zero();
+    // Create a RungeKutta object.
+    runge_kutta4<rk4_array<float, 20>> rk4;
 
-    // Translational Error
-    Eigen::Matrix<float, 6, 1> e_tran = Eigen::Matrix<float, 6, 1>::Zero();
+  private: 
+    // Function to compute the aerodynamic angles of the qrbp
+    void compute_aero_angles(float vx, float vy, float vz, float w_x, float w_y, float w_z);
 
-    // Baseline Translational Virtual Control Input in I
-    Eigen::Matrix<float, 3, 1> mu_I_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+    // Functions to estimate the aerodynamic coefficients
+    float compute_cl(float angle);
+    float compute_cd(float angle);
+    float compute_cm(float angle);
 
-    // Baseline Translational Virtual Control Input in J
-    Eigen::Matrix<float, 3, 1> mu_J_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+    // Function to compute the aerodynamic coeffiecients 
+    void compute_aero_coefficients();
 
-    // Rotational States
-    Eigen::Matrix<float, 3, 1> omega_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
-    Eigen::Matrix<float, 3, 1> eta_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
+    // Function to compute the aerodynamic forces in the wind frame
+    void compute_aerodynamic_forces();
 
-    // Command for rotational omega
-    Eigen::Matrix<float, 3, 1> omega_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
-    Eigen::Matrix<float, 3, 1> omega_dot_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
+    // FUnction to compute the aerodynamic moments in the body frame
+    void compute_aerodynamic_moments();
 
-    // Reference for rotational omega
-    Eigen::Matrix<float, 3, 1> omega_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
-    Eigen::Matrix<float, 3, 1> omega_dot_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
+    // Compute the rotation matrices
+    void compute_rotation_matrices(float phi, float theta, float psi, float alpha, float beta);
 
-    // Final Control Input
-    Eigen::Matrix<float, 3, 1> u = Eigen::Matrix<float, 3, 1>::Zero();
-
+    // Assign the values from rk4 to controller internal members
+    void assign_from_rk4();
 
 };
 
