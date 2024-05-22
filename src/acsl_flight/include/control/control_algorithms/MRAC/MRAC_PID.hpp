@@ -292,10 +292,10 @@ class mrac_pid : public controller_base, public blackbox
     void compute_rotation_matrices(float phi, float theta, float psi);
 
     // Function to compute the Jacobian, inverse Jacobian, first derivative of the inverse Jacobian
-    void compute_jacobians(float phi, float theta, float psi);
+    void compute_jacobians(float phi, float theta);
 
     // Function to compute the first derivative of the inverse Jacobain
-    void compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot);
+    void compute_jacobian_inv_d(float phi, float theta, float phi_dot, float theta_dot);
 
     // Function to compute the aerodynamic angles of the qrbp
     void compute_aero_angles(float u, float v, float w, float w_x, float w_y, float w_z);

@@ -327,20 +327,20 @@ void mrac_pid::compute_rotation_matrix_aero(float alpha, float beta)
     float sbeta = sin(beta);
     
     // Rotation matrix for wind to body frame
-    cim.R_W_J(0,0) = calpha*cbeta;
-    cim.R_W_J(0,1) = sbeta;
-    cim.R_W_J(0,2) = -cbeta*salpha;
+    cim.R_W_J(0,0) = -cbeta*salpha;
+    cim.R_W_J(0,1) = salpha*sbeta;
+    cim.R_W_J(0,2) = -calpha;
 
-    cim.R_W_J(1,0) = -calpha*sbeta;
+    cim.R_W_J(1,0) = sbeta;
     cim.R_W_J(1,1) = cbeta;
-    cim.R_W_J(1,2) = salpha*sbeta;
+    cim.R_W_J(1,2) = 0;
 
-    cim.R_W_J(2,0) = salpha;
-    cim.R_W_J(2,1) = 0;
-    cim.R_W_J(2,2) = calpha;       
+    cim.R_W_J(2,0) = calpha*cbeta;
+    cim.R_W_J(2,1) = -calpha*sbeta;
+    cim.R_W_J(2,2) = -salpha;
 }
 
-void mrac_pid::compute_jacobians(float phi, float theta, float psi)
+void mrac_pid::compute_jacobians(float phi, float theta)
 {
     float cphi = cos(phi);
     float sphi = sin(phi);
@@ -375,7 +375,7 @@ void mrac_pid::compute_jacobians(float phi, float theta, float psi)
     cim.Jacobain_inv(2,2) = cphi/ctheta;
 }
 
-void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot)
+void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float phi_dot, float theta_dot)
 {
     float cphi = cos(phi);
     float sphi = sin(phi);
@@ -600,7 +600,7 @@ void mrac_pid::update(double time,
     compute_rotation_matrices(roll, pitch, yaw);
 
     // Compute the jacobian
-    compute_jacobians(roll, pitch, yaw);
+    compute_jacobians(roll, pitch);
 
     // Compute the angular rates from the angular velocities
     cim.phi_dot = cim.Jacobain_inv(0,0)*w_x + cim.Jacobain_inv(0,1)*w_y + cim.Jacobain_inv(0,2)*w_z;
@@ -608,7 +608,7 @@ void mrac_pid::update(double time,
     cim.psi_dot = cim.Jacobain_inv(2,0)*w_x + cim.Jacobain_inv(2,1)*w_y + cim.Jacobain_inv(2,2)*w_z;;
 
     // Compute the first derivative of the inverse of Jacobian
-    compute_jacobian_inv_d(roll, pitch, yaw, cim.phi_dot, cim.theta_dot);
+    compute_jacobian_inv_d(roll, pitch, cim.phi_dot, cim.theta_dot);
 
     // Compute the body velocities from the inertial velocities
     cim.vx_J = cim.R_I_J(0,0)*vx + cim.R_I_J(0,1)*vy + cim.R_I_J(0,2)*vz;
