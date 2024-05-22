@@ -12,6 +12,16 @@
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/
 
+/*
+  ______      .______      .______   .______   
+ /  __  \     |   _  \     |   _  \  |   _  \  
+|  |  |  |    |  |_)  |    |  |_)  | |  |_)  | 
+|  |  |  |    |      /     |   _  <  |   ___/  
+|  `--'  '--. |  |\  \----.|  |_)  | |  |      
+ \_____\_____\| _| `._____||______/  | _|      
+                                               
+*/
+
 #include "MRAC_PID.hpp"
 
 namespace _mrac_pid_{
@@ -20,7 +30,7 @@ namespace _mrac_pid_{
 mrac_pid::mrac_pid() {
     
     // Reading in the parameters
-    read_params("./src/acsl_flight/params/control_algorithms/gains_MRAC_PID.json");
+    read_params("./src/acsl_flight/params/control_algorithms/MRAC_PID/gains_MRAC_PID.json");
 
     // Initial Conditions
     init();
@@ -191,7 +201,7 @@ bool mrac_pid::logInitLogging() {
         }
 
         // Copy the gains parameters over
-        std::string gains_source_file = "./src/acsl_flight/params/control_algorithms/gains_MRAC_PID.json";
+        std::string gains_source_file = "./src/acsl_flight/params/control_algorithms/MRAC_PID/gains_MRAC_PID.json";
         std::stringstream gains_target_ss;
         gains_target_ss << flight_run_controller_specific_parameter_directory << "/gains_MRAC_PID.json" ;
         std::string gains_target_file = gains_target_ss.str();
