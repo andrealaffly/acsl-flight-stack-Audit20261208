@@ -34,20 +34,30 @@ using namespace _flight_log_;
 namespace _mrac_pid_{
 
 
-// Vehicle and Environment Defines
-inline constexpr float LX = 1;
-inline constexpr float LY = 1;
-inline constexpr float RHO_HAT = 1;
-inline constexpr float S = 1;
-inline constexpr float C = 1;
-inline constexpr float S_s = 1;
-inline constexpr float C_s = 1;
-inline constexpr float DYN_PRESS_COEFF_W = 0.5*RHO_HAT*S;
-inline constexpr float DYN_PRESS_COEFF_S = 0.5*RHO_HAT*S_s;
+// Constants
+inline constexpr float G = 9.81;
+inline constexpr float RHO_HAT = 1.225;
 inline constexpr float PI = 3.1415;
 inline constexpr float PIHALF = (PI/2);
 inline constexpr float DEG2RAD = (PI/180);
 inline constexpr float RAD2DEG = (180/PI);
+
+
+// Vehicle and Environment Defines
+inline constexpr float MASS = 1;                                                  // mass of vehicle                [Kg]                                      
+inline constexpr float LX = 1;                                                    // dist to motor along x^J         [m]
+inline constexpr float LY = 1;                                                    // dist to motor along y^J         [m]
+inline constexpr float LZ_S = 1;                                                  // dist to aero center of stabs    [m]
+inline constexpr float SPAN_W = 1;                                                // span of wings                   [m]
+inline constexpr float CHORD_W = 1;                                               // chord of wings                  [m]
+inline constexpr float SPAN_S = 1;                                                // span of stabs                   [m]
+inline constexpr float CHORD_S = 1;                                               // chord of stabs                  [m]
+inline constexpr float PLANFORM_AREA_W = (2 * SPAN_W * CHORD_S);                  // planform area of wings        [m^2]
+inline constexpr float PLANFORM_AREA_S = (2 * SPAN_S * CHORD_S);                  // planform area of stabs        [m^2]
+inline constexpr float DYN_PRESS_COEFF_W = (0.5 * RHO_HAT * PLANFORM_AREA_W);     
+inline constexpr float DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
+inline constexpr float CT_MOTOR = 1;                                              // motor torque coeff              [-]
+inline constexpr float MAX_NORMALIZED_THRUST = 0.95;                              // max allowed normalized thrust   [-]
 
 
 // Structure for all parameter members of the controller
@@ -321,7 +331,7 @@ class mrac_pid : public controller_base, public blackbox
     void compute_aerodynamic_forces();
 
     // FUnction to compute the aerodynamic moments in the body frame
-    void compute_aerodynamic_moments();
+    void compute_aerodynamic_moments(float alpha, float beta);
 
     // Assign the values from rk4 to controller internal members
     void assign_from_rk4();

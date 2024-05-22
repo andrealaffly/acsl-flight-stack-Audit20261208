@@ -568,13 +568,27 @@ void mrac_pid::compute_aerodynamic_forces()
     float dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.v_norm_sq;
     float dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.v_norm_sq;
 
-    cim.F_aero(0) =  dynamic_pressure_wings*(cim.Cl_up + cim.Cl_lw);
-    cim.F_aero(1) = dynamic_pressure_wings*(cim.Cd_up + cim.Cd_lw) + dynamic_pressure_stabs*(cim.Cd_lt  +cim.Cd_rt);
-    cim.F_aero(2) = dynamic_pressure_stabs*(cim.Cl_lt + cim.Cl_rt);
+    cim.F_aero(0) =  -1*(dynamic_pressure_wings*(cim.Cl_up + cim.Cl_lw));
+    cim.F_aero(1) = -1*(dynamic_pressure_wings*(cim.Cd_up + cim.Cd_lw)
+                        + dynamic_pressure_stabs*(cim.Cd_lt  +cim.Cd_rt));
+    cim.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.Cl_lt + cim.Cl_rt));
 }
 
-void mrac_pid::compute_aerodynamic_moments()
+void mrac_pid::compute_aerodynamic_moments(float alpha, float beta)
 {
+    float dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.v_norm_sq;
+    float dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.v_norm_sq;
+
+    float calpha = cos(alpha);
+    float salpha = sin(alpha);
+
+    float cbeta = cos(beta);
+    float sbeta = sin(beta);
+
+    cim.M_aero(0) = dynamic_pressure_mom_stabs*(cim.Cm_lt + cim.Cm_rt) 
+                    - 2*LZ_S*(cim.F_aero(2)*cbeta + cim.F_aero(1)*sbeta);
+    cim.M_aero(1) = dynamic_pressure_mom_wings*(cim.Cm_lw + cim.Cm_up)
+                    - 2*LZ_S*(cim.F_aero(3)*calpha + cim.F_aero(1)*cbeta*salpha - cim.F_aero(2)*salpha*sbeta);
 
 }
 
@@ -601,35 +615,35 @@ void mrac_pid::update(double time,
                       float w_y,
                       float w_z)                                           
 {                                           
-    // Compute the rotation matrices
+    // 1. Compute the rotation matrices
     compute_rotation_matrices(roll, pitch, yaw);
 
-    // Compute the jacobian
+    // 2. Compute the jacobian
     compute_jacobians(roll, pitch);
 
-    // Compute the angular rates from the angular velocities
+    // 3. Compute the angular rates from the angular velocities
     cim.phi_dot = cim.Jacobain_inv(0,0)*w_x + cim.Jacobain_inv(0,1)*w_y + cim.Jacobain_inv(0,2)*w_z;
     cim.theta_dot = cim.Jacobain_inv(1,0)*w_x + cim.Jacobain_inv(1,1)*w_y + cim.Jacobain_inv(1,2)*w_z;
     cim.psi_dot = cim.Jacobain_inv(2,0)*w_x + cim.Jacobain_inv(2,1)*w_y + cim.Jacobain_inv(2,2)*w_z;;
 
-    // Compute the first derivative of the inverse of Jacobian
+    // 4. Compute the first derivative of the inverse of Jacobian
     compute_jacobian_inv_d(roll, pitch, cim.phi_dot, cim.theta_dot);
 
-    // Compute the body velocities from the inertial velocities
+    // 5. Compute the body velocities from the inertial velocities
     cim.vx_J = cim.R_I_J(0,0)*vx + cim.R_I_J(0,1)*vy + cim.R_I_J(0,2)*vz;
     cim.vy_J = cim.R_I_J(1,0)*vx + cim.R_I_J(1,1)*vy + cim.R_I_J(1,2)*vz;
     cim.vz_J = cim.R_I_J(2,0)*vx + cim.R_I_J(2,1)*vy + cim.R_I_J(2,2)*vz;
 
-    // Compute the square of the norm of velocity
+    // 6. Compute the square of the norm of velocity
     cim.v_norm_sq = fabs(cim.vx_J * cim.vx_J + cim.vy_J * cim.vy_J + cim.vz_J * cim.vz_J);
 
-    // Compute the aerodynamic angles
+    // 7. Compute the aerodynamic angles
     compute_aero_angles(cim.vx_J, cim.vy_J, cim.vz_J, w_x, w_y, w_z);
 
-    // Compute the aerodynamic coefficeints
+    // 8. Compute the aerodynamic coefficeints
     compute_aero_coefficients();
 
-    // Assign all the state matrices ------------------------------------------
+    // 9. Assign all the state matrices ------------------------------------------
 
     // Assign the time
     cim.t = time;
@@ -641,9 +655,9 @@ void mrac_pid::update(double time,
     cim.omega_rot_p << w_x, w_y, w_z;
     cim.eta_rot_p << roll, pitch, yaw; 
 
-    // Get the reference trajectory -------------------------------------------
+    // 10. Get the reference trajectory ------------------------------------------
 
-    // Assign the values from the integrator ----------------------------------
+    // 11. Assign the values from the integrator ---------------------------------
     assign_from_rk4();
 }
 
@@ -655,25 +669,25 @@ void mrac_pid::model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, do
 
 void mrac_pid::run(const double time_step_rk4_) {
     
-    // Process the dynamics 
-    // Compute the aerodynamic forces in the wind frame
+    // Process the dynamics --------------------------------------------------------
+    // 1. Compute the aerodynamic forces in the wind frame
     compute_aerodynamic_forces();
 
-    // Compute the aerodynamic moments in the body frame
-    compute_aerodynamic_moments();
+    // 2. Compute the translational control input
 
-    // Compute the translational control input
+    // 3. Compute the thrust needed and the desired angles
 
-    // Compute the thrust needed and the desired angles
+    // 4. Compute the aerodynamic moments in the body frame
+    compute_aerodynamic_moments(cim.alpha, cim.beta);
+   
+    // 5. Compute the rotational contorl input
 
-    // Compute the rotational contorl input
+    // 6. Compute the normalized thrust - Final Step
 
-    // Compute the normalized thrust - Final Step
-
-    // Do the integration
+    // 7. Do the integration
     rk4.do_step(std::bind(&mrac_pid::model, this, _1, _2, _3), y, cim.t, time_step_rk4_);
     
-    // Log the Data after all the calculataions
+    // 8. Log the Data after all the calculataions
     logLogData();
 }
 
