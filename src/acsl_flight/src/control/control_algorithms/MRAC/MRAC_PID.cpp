@@ -60,6 +60,14 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cim.Ki_rot = jsonToMatrix<float, 3, 3>(j["KI_rotational"]);
     cim.Gamma_tran = jsonToMatrix<float, 7, 7>(j["Gamma_translational"]);
     cim.Gamma_rot = jsonToMatrix<float, 12, 12>(j["Gamma_rotational"]);
+    cim.A_filter_roll_ref =jsonToMatrix<float, 2,2>(j["A_filter_roll_ref"]);
+    cim.B_filter_roll_ref =jsonToMatrix<float, 2,1>(j["A_filter_roll_ref"]);
+    cim.C_filter_roll_ref =jsonToMatrix<float, 2,1>(j["A_filter_roll_ref"]);
+    cim.D_filter_roll_ref =jsonToMatrix<float, 1,1>(j["A_filter_roll_ref"]);
+    cim.A_filter_pitch_ref =jsonToMatrix<float, 2,2>(j["A_filter_pitch_ref"]);
+    cim.B_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["A_filter_pitch_ref"]);
+    cim.C_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["A_filter_pitch_ref"]);
+    cim.D_filter_pitch_ref =jsonToMatrix<float, 1,1>(j["A_filter_pitch_ref"]);
 
 }
 
@@ -81,12 +89,18 @@ void mrac_pid::logInitHeaders() {
         << "Velocity x [m/s], "
         << "Velocity y [m/s], "
         << "Velocity z [m/s], "
+        << "Body Velocity x [m/s], "
+        << "Body Velocity y [m/s], "
+        << "Body Velocity z [m/s], "
         << "Angle roll [rad], "
         << "Angle pitch [rad], "
         << "Angle yaw [rad], "
         << "Angular velocity x [rad/s], "
         << "Angular velocity y [rad/s], "
         << "Angular velocity z [rad/s], "
+        << "Angular rates x [rad/s], "
+        << "Angular rates y [rad/s], "
+        << "Angular rates z [rad/s], "
         << "Alpha [rad], "
         << "Alpha upper wing [rad], "
         << "Alpha lower wing [rad], "
@@ -240,12 +254,18 @@ void mrac_pid::logLogData() {
         << cim.x_tran_p(3) << ", "
         << cim.x_tran_p(4) << ", "
         << cim.x_tran_p(5) << ", "
+        << cim.vx_J << ", "
+        << cim.vy_J << ", "
+        << cim.vz_J << ", "
         << cim.eta_rot_p(0) << ", "
         << cim.eta_rot_p(1) << ", "
         << cim.eta_rot_p(2) << ", "
         << cim.omega_rot_p(0) << ", "
         << cim.omega_rot_p(0) << ", "
         << cim.omega_rot_p(0) << ", "
+        << cim.phi_dot << ", "
+        << cim.theta_dot << ", "
+        << cim.psi_dot << ", "
         << cim.alpha << ", "
         << cim.alpha_up << ", "
         << cim.alpha_lw << ", "
@@ -257,25 +277,142 @@ void mrac_pid::logLogData() {
 }
 
 
-void mrac_pid::compute_aero_angles(float vx, float vy, float vz, float w_x, float w_y, float w_z)
+void mrac_pid::compute_rotation_matrices(float phi, float theta, float psi)
+{
+    float cphi = cos(phi);
+    float sphi = sin(phi);
+
+    float ctheta = cos(theta);
+    float stheta = sin(theta);
+
+    float cpsi = cos(psi);
+    float spsi = sin(phi);
+
+    // Rotation matrix for inertial to body frame
+    cim.R_I_J(0,0) = cpsi*ctheta;
+    cim.R_I_J(0,1) = ctheta*spsi;
+    cim.R_I_J(0,2) = -stheta;
+
+    cim.R_I_J(1,0) = cpsi*sphi*stheta - cphi*spsi;
+    cim.R_I_J(1,1) = cphi*cpsi + sphi*spsi*stheta;
+    cim.R_I_J(1,2) = ctheta*sphi;
+
+    cim.R_I_J(2,0) = sphi*spsi + cphi*cpsi*stheta;
+    cim.R_I_J(2,1) = cphi*spsi*stheta - cpsi*sphi;
+    cim.R_I_J(2,2) = cphi*ctheta;
+
+    // Rotation matrix for body to inertial frame
+    cim.R_J_I(0,0) = cpsi*ctheta;
+    cim.R_J_I(0,1) = cpsi*sphi*stheta;
+    cim.R_J_I(0,2) = sphi*spsi + cphi*cpsi*stheta;
+
+    cim.R_J_I(1,0) = ctheta*spsi;
+    cim.R_J_I(1,1) = cphi*cpsi + sphi*spsi*stheta;
+    cim.R_J_I(1,2) = cphi*spsi*stheta - cpsi*sphi;
+
+    cim.R_J_I(2,0) = -stheta;
+    cim.R_J_I(2,1) = ctheta*sphi;
+    cim.R_J_I(2,2) = cphi*ctheta;
+}
+
+void mrac_pid::compute_rotation_matrix_aero(float alpha, float beta)
+{
+    float calpha = cos(alpha);
+    float salpha = sin(alpha);
+
+    float cbeta = cos(beta);
+    float sbeta = sin(beta);
+    
+    // Rotation matrix for wind to body frame
+    cim.R_W_J(0,0) = calpha*cbeta;
+    cim.R_W_J(0,1) = sbeta;
+    cim.R_W_J(0,2) = -cbeta*salpha;
+
+    cim.R_W_J(1,0) = -calpha*sbeta;
+    cim.R_W_J(1,1) = cbeta;
+    cim.R_W_J(1,2) = salpha*sbeta;
+
+    cim.R_W_J(2,0) = salpha;
+    cim.R_W_J(2,1) = 0;
+    cim.R_W_J(2,2) = calpha;       
+}
+
+void mrac_pid::compute_jacobians(float phi, float theta, float psi)
+{
+    float cphi = cos(phi);
+    float sphi = sin(phi);
+
+    float ctheta = cos(theta);
+    float stheta = sin(theta);
+    
+    // Jacobian
+    cim.Jacobain(0,0) = 1;
+    cim.Jacobain(0,1) = 0;
+    cim.Jacobain(0,2) = -stheta;
+
+    cim.Jacobain(1,0) = 0;
+    cim.Jacobain(1,1) = cphi;
+    cim.Jacobain(1,2) = ctheta*sphi;
+
+    cim.Jacobain(2,0) = 0;
+    cim.Jacobain(2,1) = -sphi;
+    cim.Jacobain(2,2) = ctheta*cphi;
+
+    // Inverse Jacobian
+    cim.Jacobain_inv(0,0) = 1;
+    cim.Jacobain_inv(0,1) = (sphi*stheta)/ctheta;
+    cim.Jacobain_inv(0,2) = (cphi*stheta)/ctheta;
+
+    cim.Jacobain_inv(1,0) = 0;
+    cim.Jacobain_inv(1,1) = cphi;
+    cim.Jacobain_inv(1,2) = -sphi;
+
+    cim.Jacobain_inv(2,0) = 0;
+    cim.Jacobain_inv(2,1) = sphi/ctheta;
+    cim.Jacobain_inv(2,2) = cphi/ctheta;
+}
+
+void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot, float psi_dot)
+{
+    float cphi = cos(phi);
+    float sphi = sin(phi);
+
+    float ctheta = cos(theta);
+    float stheta = sin(theta);
+
+    // First derivative of Inverse Jacobian
+    cim.Jacobain_inv_dot(0,0) = 0;
+    cim.Jacobain_inv_dot(0,1) = 0;
+    cim.Jacobain_inv_dot(0,2) = 0;
+
+    cim.Jacobain_inv_dot(1,0) = 0;
+    cim.Jacobain_inv_dot(1,1) = 0;
+    cim.Jacobain_inv_dot(1,2) = 0;
+
+    cim.Jacobain_inv_dot(1,0) = 0;
+    cim.Jacobain_inv_dot(1,1) = 0;
+    cim.Jacobain_inv_dot(1,2) = 0;
+}
+
+void mrac_pid::compute_aero_angles(float u, float v, float w, float w_x, float w_y, float w_z)
 {
     // Compute the angle of attack at the center of mass
-    cim.alpha = atan2(vx, -vz);
+    cim.alpha = atan2(u, -w);
 
     // Compute the angle of attact of the upper wing
-    cim.alpha_up = atan2(vx, -(vz - LX*w_y));
+    cim.alpha_up = atan2(u, -(w - LX*w_y));
 
     // Compute the angle of attack of the lower wing
-    cim.alpha_lw = atan2(vx, -(vz + LX*w_y));
+    cim.alpha_lw = atan2(u, -(w + LX*w_y));
 
     // Compute the side slip angle at the center of mass
-    cim.beta = atan2(vy, sqrt(vx * vx + vz * vz));
+    cim.beta = atan2(v, sqrt(u * u + w * w));
 
     // Compute the side slip angle for the left stabilizer
-    cim.beta_lt = atan2(vy, sqrt( (vx + LY*w_z)*(vx + LY*w_z) + (vz - LY*w_x)*(vz - LY*w_x) ));
+    cim.beta_lt = atan2(v, sqrt( (u + LY*w_z)*(u + LY*w_z) + (w - LY*w_x)*(w - LY*w_x) ));
 
     // Compute the side slip angle for the right stabilizer
-    cim.beta_rt = atan2(vy, sqrt( (vx - LY*w_z)*(vx - LY*w_z) + (vz + LY*w_x)*(vz + LY*w_x) ));
+    cim.beta_rt = atan2(v, sqrt( (u - LY*w_z)*(w - LY*w_z) + (w + LY*w_x)*(w + LY*w_x) ));
 }
 
 float mrac_pid::compute_cl(float angle)
@@ -433,11 +570,6 @@ void mrac_pid::compute_aerodynamic_moments()
 
 }
 
-void mrac_pid::compute_rotation_matrices(float phi, float theta, float psi, float alpha, float beta)
-{
-
-}
-
 void mrac_pid::assign_from_rk4()
 {
 
@@ -461,22 +593,30 @@ void mrac_pid::update(double time,
                       float w_y,
                       float w_z)                                           
 {                                           
+    // Compute the rotation matrices
+    compute_rotation_matrices(roll, pitch, yaw);
 
-    // Assign the time
-    cim.t = time;
+    // Compute the jacobian
+    compute_jacobians(roll, pitch, yaw);
 
-    // Assign the Translational States
-    cim.x_tran_p << x,y,z,vx,vy,vz;
+    // Compute the angular rates from the angular velocities
+    cim.phi_dot = cim.Jacobain_inv(0,0)*w_x + cim.Jacobain_inv(0,1)*w_y + cim.Jacobain_inv(0,2)*w_z;
+    cim.theta_dot = cim.Jacobain_inv(1,0)*w_x + cim.Jacobain_inv(1,1)*w_y + cim.Jacobain_inv(1,2)*w_z;
+    cim.psi_dot = cim.Jacobain_inv(2,0)*w_x + cim.Jacobain_inv(2,1)*w_y + cim.Jacobain_inv(2,2)*w_z;;
 
-    // Assign the Rotational States
-    cim.omega_rot_p << w_x, w_y, w_z;
-    cim.eta_rot_p << roll, pitch, yaw; 
+    // Compute the first derivative of the inverse of Jacobian
+    compute_jacobian_inv_d(roll, pitch, yaw, cim.phi_dot, cim.theta_dot, cim.psi_dot);
+
+    // Compute the body velocities from the inertial velocities
+    cim.vx_J = cim.R_I_J(0,0)*vx + cim.R_I_J(0,1)*vy + cim.R_I_J(0,2)*vz;
+    cim.vy_J = cim.R_I_J(1,0)*vx + cim.R_I_J(1,1)*vy + cim.R_I_J(1,2)*vz;
+    cim.vz_J = cim.R_I_J(2,0)*vx + cim.R_I_J(2,1)*vy + cim.R_I_J(2,2)*vz;
 
     // Compute the square of the norm of velocity
-    cim.v_norm_sq = fabs(vx * vx + vy * vy + vz * vz);
+    cim.v_norm_sq = fabs(cim.vx_J * cim.vx_J + cim.vy_J * cim.vy_J + cim.vz_J * cim.vz_J);
 
     // Compute the aerodynamic angles
-    compute_aero_angles(vx, vy, vz, w_x, w_y, w_z);
+    compute_aero_angles(cim.vx_J, cim.vy_J, cim.vz_J, w_x, w_y, w_z);
 
     // Compute the aerodynamic coefficeints
     compute_aero_coefficients();
@@ -487,12 +627,21 @@ void mrac_pid::update(double time,
     // Compute the aerodynamic moments in the body frame
     compute_aerodynamic_moments();
 
-    // Compute the rotation matrices
-    compute_rotation_matrices(roll, pitch, yaw, cim.alpha, cim.beta);
+    // Assign all the state matrices ------------------------------------------
 
-    // Get the reference trajectory
+    // Assign the time
+    cim.t = time;
 
-    // Assign the values from the integrator
+    // Assign the Translational States 
+    cim.x_tran_p << x,y,z,vx,vy,vz;
+
+    // Assign the Rotational States
+    cim.omega_rot_p << w_x, w_y, w_z;
+    cim.eta_rot_p << roll, pitch, yaw; 
+
+    // Get the reference trajectory -------------------------------------------
+
+    // Assign the values from the integrator ----------------------------------
     assign_from_rk4();
 }
 

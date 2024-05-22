@@ -56,6 +56,16 @@ struct controller_interal_members
   // Time
   double t; 
 
+  // Angular rates 
+  float phi_dot;
+  float theta_dot;
+  float psi_dot;
+
+  // Translational velocities in J
+  float vx_J;
+  float vy_J;
+  float vz_J;
+
   // Square of the norm of velocity
   float v_norm_sq;
 
@@ -134,6 +144,28 @@ struct controller_interal_members
   // Adaptive rates for rotational
   Eigen::Matrix<float, 12, 12> Gamma_rot = Eigen::Matrix<float, 12, 12>::Zero();
 
+  // Filter Matrcies for roll
+  Eigen::Matrix<float, 2, 2> A_filter_roll_ref = Eigen::Matrix<float, 2, 2>::Zero();
+  Eigen::Matrix<float, 2, 1> B_filter_roll_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 2, 1> C_filter_roll_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 1, 1> D_filter_roll_ref = Eigen::Matrix<float, 1, 1>::Zero();
+
+  // Filter Matrices for pitch  
+  Eigen::Matrix<float, 2, 2> A_filter_pitch_ref = Eigen::Matrix<float, 2, 2>::Zero();
+  Eigen::Matrix<float, 2, 1> B_filter_pitch_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 2, 1> C_filter_pitch_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 1, 1> D_filter_pitch_ref = Eigen::Matrix<float, 1, 1>::Zero();
+
+  // Rotation matrices
+  Eigen::Matrix<float, 3,3> R_J_I = Eigen::Matrix<float, 3,3>::Zero();
+  Eigen::Matrix<float, 3,3> R_I_J = Eigen::Matrix<float, 3,3>::Zero();
+  Eigen::Matrix<float, 3,3> R_W_J = Eigen::Matrix<float, 3,3>::Zero();
+
+  // Jacobian matrices
+  Eigen::Matrix<float, 3,3> Jacobain = Eigen::Matrix<float, 3,3>::Zero();
+  Eigen::Matrix<float, 3,3> Jacobain_inv = Eigen::Matrix<float, 3,3>::Zero();
+  Eigen::Matrix<float, 3,3> Jacobain_inv_dot = Eigen::Matrix<float, 3,3>::Zero();
+  
   // Translational States
   Eigen::Matrix<float, 6, 1> x_tran_p = Eigen::Matrix<float, 6, 1>::Zero();
 
@@ -236,8 +268,20 @@ class mrac_pid : public controller_base, public blackbox
     runge_kutta4<rk4_array<float, 20>> rk4;
 
   private: 
+    // Function to compute R_J_I and R_I_J
+    void compute_rotation_matrices(float phi, float theta, float psi);
+
+    // Function to compute the Jacobian, inverse Jacobian, first derivative of the inverse Jacobian
+    void compute_jacobians(float phi, float theta, float psi);
+
+    // Function to compute the first derivative of the inverse Jacobain
+    void compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot, float psi_dot);
+
     // Function to compute the aerodynamic angles of the qrbp
-    void compute_aero_angles(float vx, float vy, float vz, float w_x, float w_y, float w_z);
+    void compute_aero_angles(float u, float v, float w, float w_x, float w_y, float w_z);
+
+    // Function to compute the aerodynamic rotation matrix
+    void compute_rotation_matrix_aero(float alpha, float beta);
 
     // Functions to estimate the aerodynamic coefficients
     float compute_cl(float angle);
@@ -252,9 +296,6 @@ class mrac_pid : public controller_base, public blackbox
 
     // FUnction to compute the aerodynamic moments in the body frame
     void compute_aerodynamic_moments();
-
-    // Compute the rotation matrices
-    void compute_rotation_matrices(float phi, float theta, float psi, float alpha, float beta);
 
     // Assign the values from rk4 to controller internal members
     void assign_from_rk4();
