@@ -50,6 +50,56 @@ inline constexpr float DEG2RAD = (PI/180);
 inline constexpr float RAD2DEG = (180/PI);
 
 
+// Structure for all parameter members of the controller
+struct controller_interal_parameters
+{
+  // Proportional Gains for translational
+  Eigen::Matrix<float, 3, 3> Kp_tran = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Differential Gains for translational
+  Eigen::Matrix<float, 3, 3> Kd_tran = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Integral Gains for translational
+  Eigen::Matrix<float, 3, 3> Ki_tran = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Proportional Gains for rotational
+  Eigen::Matrix<float, 3, 3> Kp_rot = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Integral Gains for rotational
+  Eigen::Matrix<float, 3, 3> Ki_rot = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Adaptive rates for translational
+  Eigen::Matrix<float, 7, 7> Gamma_tran = Eigen::Matrix<float, 7, 7>::Zero();
+
+  // Adaptive rates for rotational
+  Eigen::Matrix<float, 12, 12> Gamma_rot = Eigen::Matrix<float, 12, 12>::Zero();
+
+  // Filter Matrcies for roll
+  Eigen::Matrix<float, 2, 2> A_filter_roll_ref = Eigen::Matrix<float, 2, 2>::Zero();
+  Eigen::Matrix<float, 2, 1> B_filter_roll_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 2, 1> C_filter_roll_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 1, 1> D_filter_roll_ref = Eigen::Matrix<float, 1, 1>::Zero();
+
+  // Filter Matrices for pitch  
+  Eigen::Matrix<float, 2, 2> A_filter_pitch_ref = Eigen::Matrix<float, 2, 2>::Zero();
+  Eigen::Matrix<float, 2, 1> B_filter_pitch_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 2, 1> C_filter_pitch_ref = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 1, 1> D_filter_pitch_ref = Eigen::Matrix<float, 1, 1>::Zero();
+
+
+  // B_tran
+  Eigen::Matrix<float, 6, 3> B_tran = Eigen::Matrix<float, 6, 3>::Zero();
+
+  // B_rot
+  Eigen::Matrix<float, 3, 3> B_rot = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // P_tran
+  Eigen::Matrix<float, 6, 6> P_tran = Eigen::Matrix<float, 6, 6>::Zero();
+
+  // P_rot
+  Eigen::Matrix<float, 3, 3> P_rot = Eigen::Matrix<float, 3, 3>::Zero();
+};
+
 // Structure for the interal members of the controller
 struct controller_interal_members
 {
@@ -123,39 +173,6 @@ struct controller_interal_members
   // Aerodynamic moment coefficient for right stabilizer
   float Cm_rt;
 
-  // Proportional Gains for translational
-  Eigen::Matrix<float, 3, 3> Kp_tran = Eigen::Matrix<float, 3, 3>::Zero();
-
-  // Differential Gains for translational
-  Eigen::Matrix<float, 3, 3> Kd_tran = Eigen::Matrix<float, 3, 3>::Zero();
-
-  // Integral Gains for translational
-  Eigen::Matrix<float, 3, 3> Ki_tran = Eigen::Matrix<float, 3, 3>::Zero();
-
-  // Proportional Gains for rotational
-  Eigen::Matrix<float, 3, 3> Kp_rot = Eigen::Matrix<float, 3, 3>::Zero();
-
-  // Integral Gains for rotational
-  Eigen::Matrix<float, 3, 3> Ki_rot = Eigen::Matrix<float, 3, 3>::Zero();
-
-  // Adaptive rates for translational
-  Eigen::Matrix<float, 7, 7> Gamma_tran = Eigen::Matrix<float, 7, 7>::Zero();
-
-  // Adaptive rates for rotational
-  Eigen::Matrix<float, 12, 12> Gamma_rot = Eigen::Matrix<float, 12, 12>::Zero();
-
-  // Filter Matrcies for roll
-  Eigen::Matrix<float, 2, 2> A_filter_roll_ref = Eigen::Matrix<float, 2, 2>::Zero();
-  Eigen::Matrix<float, 2, 1> B_filter_roll_ref = Eigen::Matrix<float, 2, 1>::Zero();
-  Eigen::Matrix<float, 2, 1> C_filter_roll_ref = Eigen::Matrix<float, 2, 1>::Zero();
-  Eigen::Matrix<float, 1, 1> D_filter_roll_ref = Eigen::Matrix<float, 1, 1>::Zero();
-
-  // Filter Matrices for pitch  
-  Eigen::Matrix<float, 2, 2> A_filter_pitch_ref = Eigen::Matrix<float, 2, 2>::Zero();
-  Eigen::Matrix<float, 2, 1> B_filter_pitch_ref = Eigen::Matrix<float, 2, 1>::Zero();
-  Eigen::Matrix<float, 2, 1> C_filter_pitch_ref = Eigen::Matrix<float, 2, 1>::Zero();
-  Eigen::Matrix<float, 1, 1> D_filter_pitch_ref = Eigen::Matrix<float, 1, 1>::Zero();
-
   // Rotation matrices
   Eigen::Matrix<float, 3,3> R_J_I = Eigen::Matrix<float, 3,3>::Zero();
   Eigen::Matrix<float, 3,3> R_I_J = Eigen::Matrix<float, 3,3>::Zero();
@@ -183,10 +200,10 @@ struct controller_interal_members
   Eigen::Matrix<float, 6, 1> e_tran = Eigen::Matrix<float, 6, 1>::Zero();
 
   // Baseline Translational Virtual Control Input in I
-  Eigen::Matrix<float, 3, 1> mu_I_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> mu_I_tran = Eigen::Matrix<float, 3, 1>::Zero();
 
   // Baseline Translational Virtual Control Input in J
-  Eigen::Matrix<float, 3, 1> mu_J_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> mu_J_tran = Eigen::Matrix<float, 3, 1>::Zero();
 
   // Rotational States
   Eigen::Matrix<float, 3, 1> omega_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
@@ -258,6 +275,9 @@ class mrac_pid : public controller_base, public blackbox
     rk4_array<float, 20> y;
     rk4_array<float, 20> dy;
 
+    // Define the internal parameter members of the controller 
+    controller_interal_parameters cip;
+
     // Define the internal members of the controller
     controller_interal_members cim;
 
@@ -275,7 +295,7 @@ class mrac_pid : public controller_base, public blackbox
     void compute_jacobians(float phi, float theta, float psi);
 
     // Function to compute the first derivative of the inverse Jacobain
-    void compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot, float psi_dot);
+    void compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot);
 
     // Function to compute the aerodynamic angles of the qrbp
     void compute_aero_angles(float u, float v, float w, float w_x, float w_y, float w_z);

@@ -53,22 +53,25 @@ void mrac_pid::read_params(const std::string& jsonFile) {
 	nlohmann::json j;
 	file >> j;
 
-    cim.Kp_tran = jsonToMatrix<float, 3, 3>(j["KP_translational"]);
-    cim.Kd_tran = jsonToMatrix<float, 3, 3>(j["KD_translational"]);
-    cim.Ki_tran = jsonToMatrix<float, 3, 3>(j["KI_translational"]);
-    cim.Kp_rot = jsonToMatrix<float, 3, 3>(j["KP_rotational"]);
-    cim.Ki_rot = jsonToMatrix<float, 3, 3>(j["KI_rotational"]);
-    cim.Gamma_tran = jsonToMatrix<float, 7, 7>(j["Gamma_translational"]);
-    cim.Gamma_rot = jsonToMatrix<float, 12, 12>(j["Gamma_rotational"]);
-    cim.A_filter_roll_ref =jsonToMatrix<float, 2,2>(j["A_filter_roll_ref"]);
-    cim.B_filter_roll_ref =jsonToMatrix<float, 2,1>(j["A_filter_roll_ref"]);
-    cim.C_filter_roll_ref =jsonToMatrix<float, 2,1>(j["A_filter_roll_ref"]);
-    cim.D_filter_roll_ref =jsonToMatrix<float, 1,1>(j["A_filter_roll_ref"]);
-    cim.A_filter_pitch_ref =jsonToMatrix<float, 2,2>(j["A_filter_pitch_ref"]);
-    cim.B_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["A_filter_pitch_ref"]);
-    cim.C_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["A_filter_pitch_ref"]);
-    cim.D_filter_pitch_ref =jsonToMatrix<float, 1,1>(j["A_filter_pitch_ref"]);
-
+    cip.Kp_tran = jsonToMatrix<float, 3, 3>(j["KP_translational"]);
+    cip.Kd_tran = jsonToMatrix<float, 3, 3>(j["KD_translational"]);
+    cip.Ki_tran = jsonToMatrix<float, 3, 3>(j["KI_translational"]);
+    cip.Kp_rot = jsonToMatrix<float, 3, 3>(j["KP_rotational"]);
+    cip.Ki_rot = jsonToMatrix<float, 3, 3>(j["KI_rotational"]);
+    cip.Gamma_tran = jsonToMatrix<float, 7, 7>(j["Gamma_translational"]);
+    cip.Gamma_rot = jsonToMatrix<float, 12, 12>(j["Gamma_rotational"]);
+    cip.A_filter_roll_ref =jsonToMatrix<float, 2,2>(j["A_filter_roll_ref"]);
+    cip.B_filter_roll_ref =jsonToMatrix<float, 2,1>(j["B_filter_roll_ref"]);
+    cip.C_filter_roll_ref =jsonToMatrix<float, 2,1>(j["C_filter_roll_ref"]);
+    cip.D_filter_roll_ref =jsonToMatrix<float, 1,1>(j["D_filter_roll_ref"]);
+    cip.A_filter_pitch_ref =jsonToMatrix<float, 2,2>(j["A_filter_pitch_ref"]);
+    cip.B_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["B_filter_pitch_ref"]);
+    cip.C_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["C_filter_pitch_ref"]);
+    cip.D_filter_pitch_ref =jsonToMatrix<float, 1,1>(j["D_filter_pitch_ref"]);
+    cip.B_tran = jsonToMatrix<float, 6,3>(j["B_tran"]);
+    cip.B_rot = jsonToMatrix<float, 3,3>(j["B_rot"]);
+    cip.P_tran = jsonToMatrix<float, 6,6>(j["P_tran"]);
+    cip.P_rot = jsonToMatrix<float, 3,3>(j["P_rot"]);
 }
 
 // Implementing virtual functions from controller_base
@@ -372,7 +375,7 @@ void mrac_pid::compute_jacobians(float phi, float theta, float psi)
     cim.Jacobain_inv(2,2) = cphi/ctheta;
 }
 
-void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot, float psi_dot)
+void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float psi, float phi_dot, float theta_dot)
 {
     float cphi = cos(phi);
     float sphi = sin(phi);
@@ -383,15 +386,15 @@ void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float psi, float p
     // First derivative of Inverse Jacobian
     cim.Jacobain_inv_dot(0,0) = 0;
     cim.Jacobain_inv_dot(0,1) = 0;
-    cim.Jacobain_inv_dot(0,2) = 0;
+    cim.Jacobain_inv_dot(0,2) = -ctheta*theta_dot;
 
     cim.Jacobain_inv_dot(1,0) = 0;
-    cim.Jacobain_inv_dot(1,1) = 0;
-    cim.Jacobain_inv_dot(1,2) = 0;
+    cim.Jacobain_inv_dot(1,1) = -sphi*phi_dot;
+    cim.Jacobain_inv_dot(1,2) = cphi*ctheta*phi_dot - sphi*stheta*theta_dot;
 
     cim.Jacobain_inv_dot(1,0) = 0;
-    cim.Jacobain_inv_dot(1,1) = 0;
-    cim.Jacobain_inv_dot(1,2) = 0;
+    cim.Jacobain_inv_dot(1,1) = -cphi*phi_dot;
+    cim.Jacobain_inv_dot(1,2) = -ctheta*sphi*phi_dot - cphi*stheta*theta_dot;
 }
 
 void mrac_pid::compute_aero_angles(float u, float v, float w, float w_x, float w_y, float w_z)
@@ -605,7 +608,7 @@ void mrac_pid::update(double time,
     cim.psi_dot = cim.Jacobain_inv(2,0)*w_x + cim.Jacobain_inv(2,1)*w_y + cim.Jacobain_inv(2,2)*w_z;;
 
     // Compute the first derivative of the inverse of Jacobian
-    compute_jacobian_inv_d(roll, pitch, yaw, cim.phi_dot, cim.theta_dot, cim.psi_dot);
+    compute_jacobian_inv_d(roll, pitch, yaw, cim.phi_dot, cim.theta_dot);
 
     // Compute the body velocities from the inertial velocities
     cim.vx_J = cim.R_I_J(0,0)*vx + cim.R_I_J(0,1)*vy + cim.R_I_J(0,2)*vz;
@@ -620,12 +623,6 @@ void mrac_pid::update(double time,
 
     // Compute the aerodynamic coefficeints
     compute_aero_coefficients();
-
-    // Compute the aerodynamic forces in the wind frame
-    compute_aerodynamic_forces();
-
-    // Compute the aerodynamic moments in the body frame
-    compute_aerodynamic_moments();
 
     // Assign all the state matrices ------------------------------------------
 
@@ -654,6 +651,12 @@ void mrac_pid::model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, do
 void mrac_pid::run(const double time_step_rk4_) {
     
     // Process the dynamics 
+    // Compute the aerodynamic forces in the wind frame
+    compute_aerodynamic_forces();
+
+    // Compute the aerodynamic moments in the body frame
+    compute_aerodynamic_moments();
+
 
     // Do the integration
     rk4.do_step(std::bind(&mrac_pid::model, this, _1, _2, _3), y, cim.t, time_step_rk4_);
