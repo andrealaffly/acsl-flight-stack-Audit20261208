@@ -212,12 +212,16 @@ struct controller_interal_members
   Eigen::Matrix<float, 3, 1> r_user = Eigen::Matrix<float, 3, 1>::Zero();
   Eigen::Matrix<float, 3, 1> r_dot_user = Eigen::Matrix<float, 3, 1>::Zero();
   Eigen::Matrix<float, 3, 1> r_ddot_user = Eigen::Matrix<float, 3, 1>::Zero();
+  float psi_user = 0.0;
 
   // Final Control Input
   Eigen::Matrix<float, 4, 1> u = Eigen::Matrix<float, 4, 1>::Zero();
 
   // Translational control input in the inertial frame
   Eigen::Matrix<float, 3, 1> mu_tran_I = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Translational control input in the body frame
+  Eigen::Matrix<float, 3, 1> mu_tran_J = Eigen::Matrix<float, 3, 1>::Zero();
 
   // Translational baseline control input 
   Eigen::Matrix<float, 3, 1> mu_tran_baseline = Eigen::Matrix<float, 3, 1>::Zero();
@@ -262,14 +266,14 @@ struct controller_interal_members
   // Rho tran ref
   Eigen::Matrix<float, 3, 1> rho_tran_ref = Eigen::Matrix<float, 3, 1>::Zero();
 
-
-
-
   // Euler Angles
   Eigen::Matrix<float, 3, 1> eta_rot = Eigen::Matrix<float, 3, 1>::Zero();
 
   // Angular velocities
   Eigen::Matrix<float, 3, 1> omega_rot = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Desired Euler Angles
+  Eigen::Matrix<float, 3, 1> eta_rot_d = Eigen::Matrix<float, 3, 1>::Zero();
 
 };
 

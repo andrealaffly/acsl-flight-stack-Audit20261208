@@ -83,9 +83,9 @@ void mrac_pid::init(){
     dy.fill(0.0);
 
     // Weight vector
-    cip.weight_vect(0) = 0;
-    cip.weight_vect(1) = 0;
-    cip.weight_vect(2) = MASS*G;
+    cip.weight_vect << 0, 
+                       0, 
+                       MASS*G;
 }
 
 // Implementing virtual functions from Blackbox
@@ -768,14 +768,14 @@ void mrac_pid::compute_phi_tran()
 void mrac_pid::compute_translational_control_in_I()
 { 
     // Compute the error between the reference model and the user command
-    cim.e_tran_rho = cim.x_tran_pos_ref - cim.r_user;
+    cim.e_tran_rho << cim.x_tran_pos_ref - cim.r_user;
 
     // Compute rho_tran_ref
-    cim.rho_tran_ref = cip.Kp_tran*cim.r_user + cip.Kd_tran*cim.r_dot_user
+    cim.rho_tran_ref << cip.Kp_tran*cim.r_user + cip.Kd_tran*cim.r_dot_user
                        -cip.Ki_tran*cim.e_tran_rho_I + cim.r_ddot_user;
 
     // Compute the reference model to be itegrated
-    cim.x_tran_ref_dot = cip.A_tran_ref*cim.x_tran_ref + cip.B_tran_ref*cim.rho_tran_ref;
+    cim.x_tran_ref_dot << cip.A_tran_ref*cim.x_tran_ref + cip.B_tran_ref*cim.rho_tran_ref;
 
     // Compute the reference position and velocity
     cim.x_tran_pos_ref << cim.x_tran_ref(0),
@@ -786,13 +786,13 @@ void mrac_pid::compute_translational_control_in_I()
                           cim.x_tran_ref(5);
 
     // Compute the error in translational
-    cim.e_tran_pos = cim.x_tran_pos - cim.x_tran_pos_ref;
-    cim.e_tran_vel = cim.x_tran_vel - cim.x_tran_vel_ref;
+    cim.e_tran_pos << cim.x_tran_pos - cim.x_tran_pos_ref;
+    cim.e_tran_vel << cim.x_tran_vel - cim.x_tran_vel_ref;
     cim.e_tran << cim.e_tran_pos,
                   cim.e_tran_vel;
 
     // Compute the baseline control input
-    cim.mu_tran_baseline = -cip.Kp_tran*cim.e_tran_pos - cip.Kd_tran*cim.e_tran_vel
+    cim.mu_tran_baseline << -cip.Kp_tran*cim.e_tran_pos - cip.Kd_tran*cim.e_tran_vel
                            -cip.Ki_tran*cim.e_tran_pos_I - cip.weight_vect
                            -cim.R_J_I*cim.R_W_J*cim.F_aero;
     
@@ -804,18 +804,40 @@ void mrac_pid::compute_translational_control_in_I()
                    -cim.phi_tran;
 
     // Compute the adaptive law
-    cim.K_hat_tran_dot = -cip.Gamma_tran*cim.pi_tran*cim.e_tran.transpose()*cip.P_tran*cip.B_tran;
+    cim.K_hat_tran_dot << -cip.Gamma_tran*cim.pi_tran*cim.e_tran.transpose()*cip.P_tran*cip.B_tran;
     
     // Compute the adaptive control input
-    cim.mu_tran_adaptive = cim.K_hat_tran.transpose()*cim.pi_tran;
+    cim.mu_tran_adaptive << cim.K_hat_tran.transpose()*cim.pi_tran;
 
     // Compute the translational control input in the inertial frame
-    cim.mu_tran_I = cim.mu_tran_baseline + cim.mu_tran_adaptive;
+    cim.mu_tran_I << cim.mu_tran_baseline + cim.mu_tran_adaptive;
 }
 
 void mrac_pid::compute_u1_eta_d()
 {
+    // Rotate the forces from I to J
+    cim.mu_tran_J << cim.R_I_J*cim.mu_tran_I; 
 
+    // Compute u1
+    cim.u(0) = sqrt(cim.mu_tran_J(0)*cim.mu_tran_J(0) 
+                    + cim.mu_tran_J(1)*cim.mu_tran_J(1) 
+                    + cim.mu_tran_J(2)*cim.mu_tran_J(2) );
+
+    float cpsiu = cos(cim.psi_user);
+    float spsiu = cos(cim.psi_user);
+
+    float p1 = (-cim.mu_tran_J(0)*spsiu + cim.mu_tran_J(1)*cpsiu )/(cim.u(0));
+    float p2 = sqrt(1 - p1*p1);
+    float phi_d = atan2(p1,p2);
+
+    float t1 = (-cim.mu_tran_J(0)*cpsiu - cim.mu_tran_J(1)*spsiu);
+    float t2 = -cim.mu_tran_J(2);
+    float theta_d = atan2(t1,t2);    
+
+    // Compute the desired angles - WE always want 0 yaw, therefore 
+    cim.eta_rot_d << phi_d,
+                     theta_d,
+                     cim.psi_user;
 }
 
 void mrac_pid::compute_rotational_control()
