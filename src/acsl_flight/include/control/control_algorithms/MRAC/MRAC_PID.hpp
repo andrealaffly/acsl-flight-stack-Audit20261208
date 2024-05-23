@@ -63,6 +63,9 @@ inline constexpr float MAX_NORMALIZED_THRUST = 0.95;                            
 // Structure for all parameter members of the controller
 struct controller_interal_parameters
 {
+  // Weight vector
+  Eigen::Matrix<float, 3, 1> weight_vect = Eigen::Matrix<float, 3, 1>::Zero();
+
   // Proportional Gains for translational
   Eigen::Matrix<float, 3, 3> Kp_tran = Eigen::Matrix<float, 3, 3>::Zero();
 
@@ -108,6 +111,12 @@ struct controller_interal_parameters
 
   // P_rot
   Eigen::Matrix<float, 3, 3> P_rot = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // A_tran_ref
+  Eigen::Matrix<float, 6, 6> A_tran_ref = Eigen::Matrix<float, 6, 6>::Zero();
+
+  // B_tran_ref
+  Eigen::Matrix<float, 6, 3> B_tran_ref = Eigen::Matrix<float, 6, 3>::Zero();
 };
 
 // Structure for the interal members of the controller
@@ -199,42 +208,69 @@ struct controller_interal_members
   // Aerodynamic Moments
   Eigen::Matrix<float, 3,1> M_aero = Eigen::Matrix<float, 3,1>::Zero();
   
-  // Translational States
-  Eigen::Matrix<float, 6, 1> x_tran_p = Eigen::Matrix<float, 6, 1>::Zero();
-
-  // Translational Reference
-  Eigen::Matrix<float, 6, 1> x_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
-  Eigen::Matrix<float, 3, 1> r_tran_ref = Eigen::Matrix<float, 3, 1>::Zero();
-  Eigen::Matrix<float, 6, 1> x_dot_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
-
   // Translational User Commands
   Eigen::Matrix<float, 3, 1> r_user = Eigen::Matrix<float, 3, 1>::Zero();
   Eigen::Matrix<float, 3, 1> r_dot_user = Eigen::Matrix<float, 3, 1>::Zero();
   Eigen::Matrix<float, 3, 1> r_ddot_user = Eigen::Matrix<float, 3, 1>::Zero();
 
-  // Translational Error
-  Eigen::Matrix<float, 6, 1> e_tran = Eigen::Matrix<float, 6, 1>::Zero();
-
-  // Baseline Translational Virtual Control Input in I
-  Eigen::Matrix<float, 3, 1> mu_I_tran = Eigen::Matrix<float, 3, 1>::Zero();
-
-  // Baseline Translational Virtual Control Input in J
-  Eigen::Matrix<float, 3, 1> mu_J_tran = Eigen::Matrix<float, 3, 1>::Zero();
-
-  // Rotational States
-  Eigen::Matrix<float, 3, 1> omega_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
-  Eigen::Matrix<float, 3, 1> eta_rot_p = Eigen::Matrix<float, 3, 1>::Zero();
-
-  // Command for rotational omega
-  Eigen::Matrix<float, 3, 1> omega_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
-  Eigen::Matrix<float, 3, 1> omega_dot_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
-
-  // Reference for rotational omega
-  Eigen::Matrix<float, 3, 1> omega_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
-  Eigen::Matrix<float, 3, 1> omega_dot_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
-
   // Final Control Input
   Eigen::Matrix<float, 4, 1> u = Eigen::Matrix<float, 4, 1>::Zero();
+
+  // Translational control input in the inertial frame
+  Eigen::Matrix<float, 3, 1> mu_tran_I = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Translational baseline control input 
+  Eigen::Matrix<float, 3, 1> mu_tran_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Translational adaptive control input 
+  Eigen::Matrix<float, 3, 1> mu_tran_adaptive = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Translational adaptive pi
+  Eigen::Matrix<float, 7, 1> pi_tran = Eigen::Matrix<float, 7, 1>::Zero();
+
+  // Adaptive gain matrix 
+  Eigen::Matrix<float, 7, 3> K_hat_tran = Eigen::Matrix<float, 7, 3>::Zero();
+  Eigen::Matrix<float, 7, 3> K_hat_tran_dot = Eigen::Matrix<float, 7, 3>::Zero();
+
+  // Regressor vector
+  Eigen::Matrix<float, 4, 1> phi_tran = Eigen::Matrix<float, 4, 1>::Zero();
+
+  // Translational error
+  Eigen::Matrix<float, 6, 1> e_tran = Eigen::Matrix<float, 6, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> e_tran_pos = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> e_tran_pos_I = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> e_tran_vel = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> e_tran_rho = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> e_tran_rho_I = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Position in I
+  Eigen::Matrix<float, 3, 1> x_tran_pos = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Velocity in I
+  Eigen::Matrix<float, 3, 1> x_tran_vel = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Reference model
+  Eigen::Matrix<float, 6, 1> x_tran_ref = Eigen::Matrix<float, 6, 1>::Zero();
+  Eigen::Matrix<float, 6, 1> x_tran_ref_dot = Eigen::Matrix<float, 6, 1>::Zero();
+
+  // Reference position in I
+  Eigen::Matrix<float, 3, 1> x_tran_pos_ref = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Reference velocity in I
+  Eigen::Matrix<float, 3, 1> x_tran_vel_ref = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Rho tran ref
+  Eigen::Matrix<float, 3, 1> rho_tran_ref = Eigen::Matrix<float, 3, 1>::Zero();
+
+
+
+
+  // Euler Angles
+  Eigen::Matrix<float, 3, 1> eta_rot = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Angular velocities
+  Eigen::Matrix<float, 3, 1> omega_rot = Eigen::Matrix<float, 3, 1>::Zero();
+
 };
 
 class mrac_pid : public controller_base, public blackbox 
@@ -330,8 +366,23 @@ class mrac_pid : public controller_base, public blackbox
     // Function to compute the aerodynamic forces in the wind frame
     void compute_aerodynamic_forces();
 
-    // FUnction to compute the aerodynamic moments in the body frame
+    // Function to compute the aerodynamic moments in the body frame
     void compute_aerodynamic_moments(float alpha, float beta);
+
+    // Function to compute the translational regressor vector
+    void compute_phi_tran();
+
+    // Function to compute the translational control in the inertial frame
+    void compute_translational_control_in_I();
+
+    // Function to compute the thrust (u1) and the desired angles
+    void compute_u1_eta_d();
+
+    // Function to compute the rotational control input
+    void compute_rotational_control();
+
+    // Function to compute the normalized thrust
+    void compute_normalized_thrusts();
 
     // Assign the values from rk4 to controller internal members
     void assign_from_rk4();

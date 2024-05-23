@@ -72,6 +72,8 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cip.B_rot = jsonToMatrix<float, 3,3>(j["B_rot"]);
     cip.P_tran = jsonToMatrix<float, 6,6>(j["P_tran"]);
     cip.P_rot = jsonToMatrix<float, 3,3>(j["P_rot"]);
+    cip.A_tran_ref = jsonToMatrix<float, 6,6>(j["A_tran_ref"]);
+    cip.B_tran_ref = jsonToMatrix<float, 6,3>(j["B_tran_ref"]);
 }
 
 // Implementing virtual functions from controller_base
@@ -79,6 +81,11 @@ void mrac_pid::init(){
     // Implementation here
     y.fill(0.0);
     dy.fill(0.0);
+
+    // Weight vector
+    cip.weight_vect(0) = 0;
+    cip.weight_vect(1) = 0;
+    cip.weight_vect(2) = MASS*G;
 }
 
 // Implementing virtual functions from Blackbox
@@ -251,21 +258,21 @@ void mrac_pid::logLogData() {
     std::ostringstream oss;
 
     oss << cim.t << ", "
-        << cim.x_tran_p(0) << ", "
-        << cim.x_tran_p(1) << ", "
-        << cim.x_tran_p(2) << ", "
-        << cim.x_tran_p(3) << ", "
-        << cim.x_tran_p(4) << ", "
-        << cim.x_tran_p(5) << ", "
+        << cim.x_tran_pos(0) << ", "
+        << cim.x_tran_pos(1) << ", "
+        << cim.x_tran_pos(2) << ", "
+        << cim.x_tran_vel(0) << ", "
+        << cim.x_tran_vel(1) << ", "
+        << cim.x_tran_vel(2) << ", "
         << cim.vx_J << ", "
         << cim.vy_J << ", "
         << cim.vz_J << ", "
-        << cim.eta_rot_p(0) << ", "
-        << cim.eta_rot_p(1) << ", "
-        << cim.eta_rot_p(2) << ", "
-        << cim.omega_rot_p(0) << ", "
-        << cim.omega_rot_p(0) << ", "
-        << cim.omega_rot_p(0) << ", "
+        << cim.eta_rot(0) << ", "
+        << cim.eta_rot(1) << ", "
+        << cim.eta_rot(2) << ", "
+        << cim.omega_rot(0) << ", "
+        << cim.omega_rot(1) << ", "
+        << cim.omega_rot(2) << ", "
         << cim.phi_dot << ", "
         << cim.theta_dot << ", "
         << cim.psi_dot << ", "
@@ -592,11 +599,6 @@ void mrac_pid::compute_aerodynamic_moments(float alpha, float beta)
 
 }
 
-void mrac_pid::assign_from_rk4()
-{
-
-}
-
 void mrac_pid::update(double time, 
                       float x,
                       float y,
@@ -644,16 +646,16 @@ void mrac_pid::update(double time,
     compute_aero_coefficients();
 
     // 9. Assign all the state matrices ------------------------------------------
-
     // Assign the time
     cim.t = time;
 
     // Assign the Translational States 
-    cim.x_tran_p << x,y,z,vx,vy,vz;
+    cim.x_tran_pos << x,y,z;
+    cim.x_tran_vel << vx,vy,vz;
 
     // Assign the Rotational States
-    cim.omega_rot_p << w_x, w_y, w_z;
-    cim.eta_rot_p << roll, pitch, yaw; 
+    cim.eta_rot << roll,pitch,yaw;
+    cim.omega_rot << w_x,w_y,w_z;
 
     // 10. Get the reference trajectory ------------------------------------------
 
@@ -661,9 +663,168 @@ void mrac_pid::update(double time,
     assign_from_rk4();
 }
 
+void mrac_pid::assign_from_rk4()
+{
+    // Assign the variables from rk4
+    // Integral error translational
+    cim.e_tran_pos_I << y[0],
+                        y[1],
+                        y[2];
+
+    // Integral error user and reference translatiaionl
+    cim.e_tran_rho_I << y[3],
+                        y[4],
+                        y[5];
+
+    // Translatiaionl Reference model
+    cim.x_tran_ref << y[6],
+                      y[7],
+                      y[8],
+                      y[9],
+                      y[10],
+                      y[11];
+
+    // Translational Adaptive Gains
+    cim.K_hat_tran << y[12], y[19], y[26],
+                      y[13], y[20], y[27],
+                      y[14], y[21], y[28],
+                      y[15], y[22], y[29],
+                      y[16], y[23], y[30],
+                      y[17], y[24], y[31],
+                      y[18], y[25], y[32];
+}
+
 void mrac_pid::model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, double t)
 {
     //------------ Fill up the dy for integration  ------------//
+    // Integral error translational
+    dy[0] = cim.e_tran_pos(0);
+    dy[1] = cim.e_tran_pos(1);
+    dy[2] = cim.e_tran_pos(2);
+
+    // Integral error user and reference translatiaionl
+    dy[3] = cim.e_tran_rho(0);
+    dy[4] = cim.e_tran_rho(0);
+    dy[5] = cim.e_tran_rho(0);
+
+    // Reference model
+    dy[6] = cim.x_tran_ref_dot(0);
+    dy[7] = cim.x_tran_ref_dot(1);
+    dy[8] = cim.x_tran_ref_dot(2);
+    dy[9] = cim.x_tran_ref_dot(3);
+    dy[10] = cim.x_tran_ref_dot(4);
+    dy[11] = cim.x_tran_ref_dot(5);
+
+    // Translational Adaptive Gains
+    dy[12] = cim.K_hat_tran_dot(0,0);
+    dy[13] = cim.K_hat_tran_dot(1,0);
+    dy[14] = cim.K_hat_tran_dot(2,0);
+    dy[15] = cim.K_hat_tran_dot(3,0);
+    dy[16] = cim.K_hat_tran_dot(4,0);
+    dy[17] = cim.K_hat_tran_dot(5,0);
+    dy[18] = cim.K_hat_tran_dot(6,0);
+
+    dy[19] = cim.K_hat_tran_dot(0,1);
+    dy[20] = cim.K_hat_tran_dot(1,1);
+    dy[21] = cim.K_hat_tran_dot(2,1);
+    dy[22] = cim.K_hat_tran_dot(3,1);
+    dy[23] = cim.K_hat_tran_dot(4,1);
+    dy[24] = cim.K_hat_tran_dot(5,1);
+    dy[25] = cim.K_hat_tran_dot(6,1);
+
+    dy[26] = cim.K_hat_tran_dot(0,2);
+    dy[27] = cim.K_hat_tran_dot(1,2);
+    dy[28] = cim.K_hat_tran_dot(2,2);
+    dy[29] = cim.K_hat_tran_dot(3,2);
+    dy[30] = cim.K_hat_tran_dot(4,2);
+    dy[31] = cim.K_hat_tran_dot(5,2);
+    dy[32] = cim.K_hat_tran_dot(6,2);
+    
+}
+
+
+void mrac_pid::compute_phi_tran()
+{
+    float rs1 = 0;
+    float rs2 = 0;
+    float rs3 = 0;
+
+    for (int j = 0; j < 3; ++j) {
+        for (int i = 0; i < 3; ++i) {
+            rs1 += cim.R_J_I(i,j)*cim.R_W_J(j,1);
+            rs2 += cim.R_J_I(i,j)*cim.R_W_J(j,3);
+            rs3 += cim.R_J_I(i,j)*cim.R_W_J(j,2);
+        }
+    }
+
+    cim.phi_tran(0) = cim.v_norm_sq*(rs1);
+    cim.phi_tran(1) = cim.v_norm_sq*(rs2);
+    cim.phi_tran(2) = cim.v_norm_sq*(rs3);
+    cim.phi_tran(3) = G;
+
+}
+
+
+void mrac_pid::compute_translational_control_in_I()
+{ 
+    // Compute the error between the reference model and the user command
+    cim.e_tran_rho = cim.x_tran_pos_ref - cim.r_user;
+
+    // Compute rho_tran_ref
+    cim.rho_tran_ref = cip.Kp_tran*cim.r_user + cip.Kd_tran*cim.r_dot_user
+                       -cip.Ki_tran*cim.e_tran_rho_I + cim.r_ddot_user;
+
+    // Compute the reference model to be itegrated
+    cim.x_tran_ref_dot = cip.A_tran_ref*cim.x_tran_ref + cip.B_tran_ref*cim.rho_tran_ref;
+
+    // Compute the reference position and velocity
+    cim.x_tran_pos_ref << cim.x_tran_ref(0),
+                          cim.x_tran_ref(1),
+                          cim.x_tran_ref(2);
+    cim.x_tran_vel_ref << cim.x_tran_ref(3),
+                          cim.x_tran_ref(4),
+                          cim.x_tran_ref(5);
+
+    // Compute the error in translational
+    cim.e_tran_pos = cim.x_tran_pos - cim.x_tran_pos_ref;
+    cim.e_tran_vel = cim.x_tran_vel - cim.x_tran_vel_ref;
+    cim.e_tran << cim.e_tran_pos,
+                  cim.e_tran_vel;
+
+    // Compute the baseline control input
+    cim.mu_tran_baseline = -cip.Kp_tran*cim.e_tran_pos - cip.Kd_tran*cim.e_tran_vel
+                           -cip.Ki_tran*cim.e_tran_pos_I - cip.weight_vect
+                           -cim.R_J_I*cim.R_W_J*cim.F_aero;
+    
+    // Compute the translational regressor vector
+    compute_phi_tran();
+
+    // Compute the adaptive state vector
+    cim.pi_tran << cim.mu_tran_baseline,
+                   -cim.phi_tran;
+
+    // Compute the adaptive law
+    cim.K_hat_tran_dot = -cip.Gamma_tran*cim.pi_tran*cim.e_tran.transpose()*cip.P_tran*cip.B_tran;
+    
+    // Compute the adaptive control input
+    cim.mu_tran_adaptive = cim.K_hat_tran.transpose()*cim.pi_tran;
+
+    // Compute the translational control input in the inertial frame
+    cim.mu_tran_I = cim.mu_tran_baseline + cim.mu_tran_adaptive;
+}
+
+void mrac_pid::compute_u1_eta_d()
+{
+
+}
+
+void mrac_pid::compute_rotational_control()
+{
+
+}
+
+void mrac_pid::compute_normalized_thrusts()
+{
 
 }
 
@@ -674,15 +835,19 @@ void mrac_pid::run(const double time_step_rk4_) {
     compute_aerodynamic_forces();
 
     // 2. Compute the translational control input
+    compute_translational_control_in_I();
 
     // 3. Compute the thrust needed and the desired angles
+    compute_u1_eta_d();
 
     // 4. Compute the aerodynamic moments in the body frame
     compute_aerodynamic_moments(cim.alpha, cim.beta);
    
-    // 5. Compute the rotational contorl input
+    // 5. Compute the rotational control input
+    compute_rotational_control();
 
     // 6. Compute the normalized thrust - Final Step
+    compute_normalized_thrusts();
 
     // 7. Do the integration
     rk4.do_step(std::bind(&mrac_pid::model, this, _1, _2, _3), y, cim.t, time_step_rk4_);
