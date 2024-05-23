@@ -117,6 +117,16 @@ struct controller_interal_parameters
 
   // B_tran_ref
   Eigen::Matrix<float, 6, 3> B_tran_ref = Eigen::Matrix<float, 6, 3>::Zero();
+
+  // Inertia matrix
+  Eigen::Matrix<float, 3, 3> I = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // A_rot_ref
+  Eigen::Matrix<float, 3, 3> A_rot_ref = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // B_rot_ref
+  Eigen::Matrix<float, 3, 3> B_rot_ref = Eigen::Matrix<float, 3, 3>::Zero();
+  
 };
 
 // Structure for the interal members of the controller
@@ -213,6 +223,8 @@ struct controller_interal_members
   Eigen::Matrix<float, 3, 1> r_dot_user = Eigen::Matrix<float, 3, 1>::Zero();
   Eigen::Matrix<float, 3, 1> r_ddot_user = Eigen::Matrix<float, 3, 1>::Zero();
   float psi_user = 0.0;
+  float psi_user_dot = 0.0;
+  float psi_user_ddot = 0.0;
 
   // Final Control Input
   Eigen::Matrix<float, 4, 1> u = Eigen::Matrix<float, 4, 1>::Zero();
@@ -272,8 +284,63 @@ struct controller_interal_members
   // Angular velocities
   Eigen::Matrix<float, 3, 1> omega_rot = Eigen::Matrix<float, 3, 1>::Zero();
 
+  // Angular rates
+  Eigen::Matrix<float, 3, 1> eta_rot_rate = Eigen::Matrix<float, 3, 1>::Zero();
+
   // Desired Euler Angles
   Eigen::Matrix<float, 3, 1> eta_rot_d = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Desired Euler Rates
+  Eigen::Matrix<float, 3, 1> eta_rot_rate_d = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Desired Euler Accelration
+  Eigen::Matrix<float, 3, 1> eta_rot_acceleration_d = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Internal States for filter
+  Eigen::Matrix<float, 2, 1> internal_state_roll_d_filter = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 2, 1> internal_state_pitch_d_filter = Eigen::Matrix<float, 2, 1>::Zero();
+
+  // States for filter
+  Eigen::Matrix<float, 2, 1> state_roll_d_filter = Eigen::Matrix<float, 2, 1>::Zero();
+  Eigen::Matrix<float, 2, 1> state_pitch_d_filter = Eigen::Matrix<float, 2, 1>::Zero();
+
+  // Error in angluar velocity
+  Eigen::Matrix<float, 3, 1> e_omega_rot = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> e_omega_rot_I = Eigen::Matrix<float, 3, 1>::Zero();
+
+
+  // Error in Euler angles
+  Eigen::Matrix<float, 3, 1> e_eta = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Error in angular rates
+  Eigen::Matrix<float, 3, 1> e_eta_rate = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Angular velocity reference
+  Eigen::Matrix<float, 3, 1> omega_rot_ref = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> omega_rot_ref_dot = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Angular velocity command
+  Eigen::Matrix<float, 3, 1> omega_rot_cmd = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Angular acceleration command
+  Eigen::Matrix<float, 3, 1> omega_rot_cmd_dot = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Rotational control input
+  Eigen::Matrix<float, 3, 1> tau_rot = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> tau_rot_baseline = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> tau_rot_adaptive = Eigen::Matrix<float, 3, 1>::Zero();
+
+  // Rotational regressor vector
+  Eigen::Matrix<float, 9, 1> phi_rot = Eigen::Matrix<float, 9, 1>::Zero();
+
+  // Rotational adaptive state vector
+  Eigen::Matrix<float, 12, 1> pi_rot = Eigen::Matrix<float, 12, 1>::Zero();
+
+  // Rotational adaptive gain matrix 
+  Eigen::Matrix<float, 12, 3> K_hat_rot = Eigen::Matrix<float, 12, 3>::Zero();
+  Eigen::Matrix<float, 12, 3> K_hat_rot_dot = Eigen::Matrix<float, 12, 3>::Zero();
+
+
 
 };
 
@@ -328,20 +395,20 @@ class mrac_pid : public controller_base, public blackbox
 
   private:
     // Define the state vector
-    rk4_array<float, 20> y;
-    rk4_array<float, 20> dy;
+    rk4_array<float, 79> y;
+    rk4_array<float, 79> dy;
+
+    // Define the model
+    void model(const rk4_array<float, 79> &y, rk4_array<float, 79> &dy, double t);
+
+    // Create a RungeKutta object.
+    runge_kutta4<rk4_array<float, 79>> rk4;
 
     // Define the internal parameter members of the controller 
     controller_interal_parameters cip;
 
     // Define the internal members of the controller
-    controller_interal_members cim;
-
-    // Define the model
-    void model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, double t);
-
-    // Create a RungeKutta object.
-    runge_kutta4<rk4_array<float, 20>> rk4;
+    controller_interal_members cim;    
 
   private: 
     // Function to compute R_J_I and R_I_J
@@ -384,6 +451,9 @@ class mrac_pid : public controller_base, public blackbox
 
     // Function to compute the rotational control input
     void compute_rotational_control();
+
+    // Function to compute the rotational regressor vector
+    void compute_phi_rot(float alpha, float beta);
 
     // Function to compute the normalized thrust
     void compute_normalized_thrusts();

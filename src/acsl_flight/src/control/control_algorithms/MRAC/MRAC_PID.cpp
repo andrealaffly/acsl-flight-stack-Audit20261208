@@ -60,6 +60,7 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cip.Ki_rot = jsonToMatrix<float, 3, 3>(j["KI_rotational"]);
     cip.Gamma_tran = jsonToMatrix<float, 7, 7>(j["Gamma_translational"]);
     cip.Gamma_rot = jsonToMatrix<float, 12, 12>(j["Gamma_rotational"]);
+    
     cip.A_filter_roll_ref =jsonToMatrix<float, 2,2>(j["A_filter_roll_ref"]);
     cip.B_filter_roll_ref =jsonToMatrix<float, 2,1>(j["B_filter_roll_ref"]);
     cip.C_filter_roll_ref =jsonToMatrix<float, 2,1>(j["C_filter_roll_ref"]);
@@ -68,12 +69,18 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cip.B_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["B_filter_pitch_ref"]);
     cip.C_filter_pitch_ref =jsonToMatrix<float, 2,1>(j["C_filter_pitch_ref"]);
     cip.D_filter_pitch_ref =jsonToMatrix<float, 1,1>(j["D_filter_pitch_ref"]);
+
     cip.B_tran = jsonToMatrix<float, 6,3>(j["B_tran"]);
     cip.B_rot = jsonToMatrix<float, 3,3>(j["B_rot"]);
     cip.P_tran = jsonToMatrix<float, 6,6>(j["P_tran"]);
     cip.P_rot = jsonToMatrix<float, 3,3>(j["P_rot"]);
+    
     cip.A_tran_ref = jsonToMatrix<float, 6,6>(j["A_tran_ref"]);
     cip.B_tran_ref = jsonToMatrix<float, 6,3>(j["B_tran_ref"]);
+
+    cip.A_rot_ref = jsonToMatrix<float, 3,3>(j["A_rot_ref"]);
+    cip.B_rot_ref = jsonToMatrix<float, 3,3>(j["B_rot_ref"]);
+
 }
 
 // Implementing virtual functions from controller_base
@@ -86,6 +93,9 @@ void mrac_pid::init(){
     cip.weight_vect << 0, 
                        0, 
                        MASS*G;
+
+    // Inertia matrix of the QRBP
+    // cip.I << 
 }
 
 // Implementing virtual functions from Blackbox
@@ -593,9 +603,9 @@ void mrac_pid::compute_aerodynamic_moments(float alpha, float beta)
     float sbeta = sin(beta);
 
     cim.M_aero(0) = dynamic_pressure_mom_stabs*(cim.Cm_lt + cim.Cm_rt) 
-                    - 2*LZ_S*(cim.F_aero(2)*cbeta + cim.F_aero(1)*sbeta);
+                    - 2*LZ_S*(cim.F_aero(1)*cbeta + cim.F_aero(0)*sbeta);
     cim.M_aero(1) = dynamic_pressure_mom_wings*(cim.Cm_lw + cim.Cm_up)
-                    - 2*LZ_S*(cim.F_aero(3)*calpha + cim.F_aero(1)*cbeta*salpha - cim.F_aero(2)*salpha*sbeta);
+                    - 2*LZ_S*(cim.F_aero(2)*calpha + cim.F_aero(0)*cbeta*salpha - cim.F_aero(1)*salpha*sbeta);
 
 }
 
@@ -656,6 +666,9 @@ void mrac_pid::update(double time,
     // Assign the Rotational States
     cim.eta_rot << roll,pitch,yaw;
     cim.omega_rot << w_x,w_y,w_z;
+    cim.eta_rot_rate << cim.phi_dot,
+                        cim.theta_dot,
+                        cim.psi_dot;
 
     // 10. Get the reference trajectory ------------------------------------------
 
@@ -692,11 +705,45 @@ void mrac_pid::assign_from_rk4()
                       y[16], y[23], y[30],
                       y[17], y[24], y[31],
                       y[18], y[25], y[32];
+
+    // States of rotational refrence filter
+    cim.state_roll_d_filter << y[33],
+                               y[34];
+
+    cim.state_pitch_d_filter << y[35],
+                                y[36];
+
+
+    // Angular velocity reference model
+    cim.omega_rot_ref << y[37],
+                         y[38],
+                         y[39];
+
+
+    // Integral error in the angular velocities
+    cim.e_omega_rot_I << y[40],
+                         y[41],
+                         y[42];
+
+    // Translational Adaptive Gains
+    cim.K_hat_rot << y[43], y[55], y[67],
+                     y[44], y[56], y[68],
+                     y[45], y[57], y[69],
+                     y[46], y[58], y[70],
+                     y[47], y[59], y[71],
+                     y[48], y[60], y[72],
+                     y[49], y[61], y[73];
+                     y[50], y[62], y[74],
+                     y[51], y[63], y[75],
+                     y[52], y[64], y[76],
+                     y[53], y[65], y[77],
+                     y[54], y[66], y[78];
 }
 
-void mrac_pid::model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, double t)
+void mrac_pid::model(const rk4_array<float, 79> &y, rk4_array<float, 79> &dy, double t)
 {
     //------------ Fill up the dy for integration  ------------//
+
     // Integral error translational
     dy[0] = cim.e_tran_pos(0);
     dy[1] = cim.e_tran_pos(1);
@@ -704,8 +751,8 @@ void mrac_pid::model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, do
 
     // Integral error user and reference translatiaionl
     dy[3] = cim.e_tran_rho(0);
-    dy[4] = cim.e_tran_rho(0);
-    dy[5] = cim.e_tran_rho(0);
+    dy[4] = cim.e_tran_rho(1);
+    dy[5] = cim.e_tran_rho(2);
 
     // Reference model
     dy[6] = cim.x_tran_ref_dot(0);
@@ -739,7 +786,59 @@ void mrac_pid::model(const rk4_array<float, 20> &y, rk4_array<float, 20> &dy, do
     dy[30] = cim.K_hat_tran_dot(4,2);
     dy[31] = cim.K_hat_tran_dot(5,2);
     dy[32] = cim.K_hat_tran_dot(6,2);
+
+    dy[33] = cim.internal_state_roll_d_filter(0);
+    dy[34] = cim.internal_state_roll_d_filter(1);
+
+    dy[35] = cim.internal_state_pitch_d_filter(0);
+    dy[36] = cim.internal_state_pitch_d_filter(1);
+
+    dy[37] = cim.omega_rot_ref_dot(0);
+    dy[38] = cim.omega_rot_ref_dot(1);
+    dy[39] = cim.omega_rot_ref_dot(2);
+
+    dy[40] = cim.e_omega_rot(0);
+    dy[41] = cim.e_omega_rot(1);
+    dy[42] = cim.e_omega_rot(2);
+
+    dy[43] = cim.K_hat_rot_dot(0,0);
+    dy[44] = cim.K_hat_rot_dot(1,0);
+    dy[45] = cim.K_hat_rot_dot(2,0);
+    dy[46] = cim.K_hat_rot_dot(3,0);
+    dy[47] = cim.K_hat_rot_dot(4,0);
+    dy[48] = cim.K_hat_rot_dot(5,0);
+    dy[49] = cim.K_hat_rot_dot(6,0);
+    dy[50] = cim.K_hat_rot_dot(7,0);
+    dy[51] = cim.K_hat_rot_dot(8,0);
+    dy[52] = cim.K_hat_rot_dot(9,0);
+    dy[53] = cim.K_hat_rot_dot(10,0);
+    dy[54] = cim.K_hat_rot_dot(11,0);
     
+    dy[55] = cim.K_hat_rot_dot(0,1);
+    dy[56] = cim.K_hat_rot_dot(1,1);
+    dy[57] = cim.K_hat_rot_dot(2,1);
+    dy[58] = cim.K_hat_rot_dot(3,1);
+    dy[59] = cim.K_hat_rot_dot(4,1);
+    dy[60] = cim.K_hat_rot_dot(5,1);
+    dy[61] = cim.K_hat_rot_dot(6,1);
+    dy[62] = cim.K_hat_rot_dot(7,1);
+    dy[63] = cim.K_hat_rot_dot(8,1);
+    dy[64] = cim.K_hat_rot_dot(9,1);
+    dy[65] = cim.K_hat_rot_dot(10,1);
+    dy[66] = cim.K_hat_rot_dot(11,1);
+    
+    dy[67] = cim.K_hat_rot_dot(0,2);
+    dy[68] = cim.K_hat_rot_dot(1,2);
+    dy[69] = cim.K_hat_rot_dot(2,2);
+    dy[70] = cim.K_hat_rot_dot(3,2);
+    dy[71] = cim.K_hat_rot_dot(4,2);
+    dy[72] = cim.K_hat_rot_dot(5,2);
+    dy[73] = cim.K_hat_rot_dot(6,2);
+    dy[74] = cim.K_hat_rot_dot(7,2);
+    dy[75] = cim.K_hat_rot_dot(8,2);
+    dy[76] = cim.K_hat_rot_dot(9,2);
+    dy[77] = cim.K_hat_rot_dot(10,2);
+    dy[78] = cim.K_hat_rot_dot(11,2);
 }
 
 
@@ -751,9 +850,9 @@ void mrac_pid::compute_phi_tran()
 
     for (int j = 0; j < 3; ++j) {
         for (int i = 0; i < 3; ++i) {
-            rs1 += cim.R_J_I(i,j)*cim.R_W_J(j,1);
-            rs2 += cim.R_J_I(i,j)*cim.R_W_J(j,3);
-            rs3 += cim.R_J_I(i,j)*cim.R_W_J(j,2);
+            rs1 += cim.R_J_I(i,j)*cim.R_W_J(j,0);
+            rs2 += cim.R_J_I(i,j)*cim.R_W_J(j,2);
+            rs3 += cim.R_J_I(i,j)*cim.R_W_J(j,1);
         }
     }
 
@@ -764,6 +863,27 @@ void mrac_pid::compute_phi_tran()
 
 }
 
+
+void mrac_pid::compute_phi_rot(float alpha, float beta)
+{
+    float calpha = cos(alpha);
+    float salpha = sin(alpha);
+
+    float cbeta = cos(beta);
+    float sbeta = sin(beta);
+
+    cim.phi_rot(0) = cim.omega_rot(2)*cim.omega_rot(1);
+    cim.phi_rot(1) = cim.omega_rot(2)*cim.omega_rot(0);
+    cim.phi_rot(2) = cim.omega_rot(1)*cim.omega_rot(0);
+    cim.phi_rot(3) = cim.v_norm_sq;
+    cim.phi_rot(4) = cim.v_norm_sq*calpha;
+    cim.phi_rot(5) = cim.v_norm_sq*sbeta;
+    cim.phi_rot(6) = cim.v_norm_sq*cbeta;
+    cim.phi_rot(7) = cim.v_norm_sq*salpha*sbeta;
+    cim.phi_rot(8) = cim.v_norm_sq*salpha*cbeta;
+
+
+}
 
 void mrac_pid::compute_translational_control_in_I()
 { 
@@ -778,12 +898,12 @@ void mrac_pid::compute_translational_control_in_I()
     cim.x_tran_ref_dot << cip.A_tran_ref*cim.x_tran_ref + cip.B_tran_ref*cim.rho_tran_ref;
 
     // Compute the reference position and velocity
-    cim.x_tran_pos_ref << cim.x_tran_ref(0),
-                          cim.x_tran_ref(1),
-                          cim.x_tran_ref(2);
-    cim.x_tran_vel_ref << cim.x_tran_ref(3),
-                          cim.x_tran_ref(4),
-                          cim.x_tran_ref(5);
+    cim.x_tran_pos_ref << cim.x_tran_ref(0,0),
+                          cim.x_tran_ref(1,0),
+                          cim.x_tran_ref(2,0);
+    cim.x_tran_vel_ref << cim.x_tran_ref(3,0),
+                          cim.x_tran_ref(4,0),
+                          cim.x_tran_ref(5,0);
 
     // Compute the error in translational
     cim.e_tran_pos << cim.x_tran_pos - cim.x_tran_pos_ref;
@@ -805,7 +925,7 @@ void mrac_pid::compute_translational_control_in_I()
 
     // Compute the adaptive law
     cim.K_hat_tran_dot << -cip.Gamma_tran*cim.pi_tran*cim.e_tran.transpose()*cip.P_tran*cip.B_tran;
-    
+
     // Compute the adaptive control input
     cim.mu_tran_adaptive << cim.K_hat_tran.transpose()*cim.pi_tran;
 
@@ -838,11 +958,72 @@ void mrac_pid::compute_u1_eta_d()
     cim.eta_rot_d << phi_d,
                      theta_d,
                      cim.psi_user;
+
+
+    // Compute the internal states of the filters
+    cim.internal_state_roll_d_filter << cip.A_filter_roll_ref*cim.state_roll_d_filter 
+                                      + cip.B_filter_roll_ref*cim.eta_rot_d(0);
+
+    cim.internal_state_pitch_d_filter << cip.A_filter_pitch_ref*cim.state_pitch_d_filter
+                                          + cip.B_filter_pitch_ref*cim.eta_rot_d(1);
+
+    // Compute the desired euler rate
+    cim.eta_rot_rate_d << cip.C_filter_roll_ref.transpose()*cim.state_roll_d_filter,
+                          cip.C_filter_pitch_ref.transpose()*cim.state_pitch_d_filter,
+                          cim.psi_user_dot;
+    
+    // Compute the desired euler acceleration
+    cim.eta_rot_acceleration_d << cip.C_filter_roll_ref.transpose()*cim.internal_state_roll_d_filter,
+                                  cip.C_filter_pitch_ref.transpose()*cim.internal_state_pitch_d_filter,
+                                  cim.psi_user_ddot;
 }
 
 void mrac_pid::compute_rotational_control()
 {
+    // Compute error in angular velocity
+    cim.e_omega_rot << cim.omega_rot - cim.omega_rot_ref;
 
+    // Compute the error in angular rate
+    cim.e_eta = cim.eta_rot - cim.eta_rot_d;
+    cim.e_eta_rate = cim.eta_rot_rate - cim.eta_rot_rate_d;
+
+    // Compute omega_cmd
+    cim.omega_rot_cmd << cim.Jacobain_inv*(-cip.Kp_rot*cim.e_eta + cim.e_eta_rate);
+
+    cim.omega_rot_cmd_dot << cim.Jacobain_inv_dot*(-cip.Kp_rot*cim.e_eta + cim.eta_rot_rate_d) 
+                             + cim.Jacobain_inv*(-cip.Kp_rot*cim.e_eta_rate + cim.eta_rot_acceleration_d);
+
+    // Compute the reference model
+    cim.omega_rot_ref_dot << cip.A_rot_ref*cim.omega_rot_ref 
+                             + cip.B_rot_ref*cip.Kp_rot*cim.omega_rot_cmd 
+                             + cim.omega_rot_cmd_dot;
+
+    // Compute the rotational control input Tau
+    cim.tau_rot_baseline << -cip.I*( cip.Kp_rot*cim.e_omega_rot 
+                                    + cip.Ki_rot*cim.e_omega_rot_I 
+                                    - cim.omega_rot_ref_dot 
+                                    - cim.M_aero ) + cim.omega_rot.cross(cip.I * cim.omega_rot); 
+
+    // Compute the rotational regressor vector
+    compute_phi_rot(cim.alpha, cim.beta);
+
+    // Compute the adaptive state vector
+    cim.pi_rot << cim.tau_rot_baseline,
+                  -cim.phi_rot;
+
+    // Compute the adaptive law
+    cim.K_hat_rot_dot << -cip.Gamma_rot*cim.pi_rot*cim.e_omega_rot.transpose()*cip.P_rot*cip.B_rot;
+
+    // Compute the adaptive control input
+    cim.tau_rot_adaptive << cim.K_hat_rot.transpose()*cim.pi_rot;
+
+    // Compute the rotational control input in the body frame
+    cim.tau_rot << cim.tau_rot_baseline + cim.tau_rot_adaptive;
+
+    // Assign the final control input
+    cim.u(1) = cim.tau_rot(0);
+    cim.u(2) = cim.tau_rot(1);
+    cim.u(3) = cim.tau_rot(2);
 }
 
 void mrac_pid::compute_normalized_thrusts()
