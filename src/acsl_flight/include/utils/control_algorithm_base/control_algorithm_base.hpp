@@ -24,6 +24,7 @@
 #include <boost/numeric/odeint/stepper/runge_kutta4.hpp>
 #include <boost/numeric/ublas/matrix.hpp>
 #include <boost/numeric/ublas/io.hpp>
+#include <boost/math/tools/polynomial.hpp>
 #include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,7 +81,9 @@ namespace _control_algorithm_base_
             virtual void init() = 0;
 
             // Controller Update state and trajectory
-            virtual void update(double time, 
+            virtual void update(double time,
+                                double star_time,
+                                double end_time, 
                                 float x,
                                 float y,
                                 float z,

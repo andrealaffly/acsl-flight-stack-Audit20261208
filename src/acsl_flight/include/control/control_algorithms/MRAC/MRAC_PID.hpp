@@ -59,12 +59,22 @@ inline constexpr float DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
 inline constexpr float CT_MOTOR = 1;                                              // motor torque coeff              [-]
 inline constexpr float MAX_NORMALIZED_THRUST = 0.95;                              // max allowed normalized thrust   [-]
 
+// Thrust Normalizeing polynomials are hardcoded!
+inline constexpr double p0 = 0.000000030316084940690649384320061064321;
+inline constexpr double p1 = -0.000001814468657920738862350290739045;
+inline constexpr double p2 = 0.000042434512948142268497307011410058;
+inline constexpr double p3 = -0.00050487431926448940282259325584846;
+inline constexpr double p4 = 0.0035249290604740459061094970394379;
+inline constexpr double p5 = -0.017552333963129614080589391278409;
+inline constexpr double p6 =  0.1149654034760465154407782506496;
+inline constexpr double p7 = 0.011001286689392602777259888569006;
+constexpr double motor_coeff[] = {p0,p1,p2,p3,p4,p5,p6,p7};
 
 // Structure for all parameter members of the controller
 struct controller_interal_parameters
 {
   // Weight vector
-  Eigen::Matrix<float, 3, 1> weight_vect = Eigen::Matrix<float, 3, 1>::Zero();
+  Eigen::Matrix<float, 3, 1> weight_vect = Eigen::Matrix<float, 3, 1>::Zero(); 
 
   // Proportional Gains for translational
   Eigen::Matrix<float, 3, 3> Kp_tran = Eigen::Matrix<float, 3, 3>::Zero();
@@ -126,6 +136,9 @@ struct controller_interal_parameters
 
   // B_rot_ref
   Eigen::Matrix<float, 3, 3> B_rot_ref = Eigen::Matrix<float, 3, 3>::Zero();
+
+  // Mixer Matrix
+  Eigen::Matrix<float, 4, 4> Mixer = Eigen::Matrix<float, 4, 4>::Zero();
   
 };
 
@@ -340,7 +353,8 @@ struct controller_interal_members
   Eigen::Matrix<float, 12, 3> K_hat_rot = Eigen::Matrix<float, 12, 3>::Zero();
   Eigen::Matrix<float, 12, 3> K_hat_rot_dot = Eigen::Matrix<float, 12, 3>::Zero();
 
-
+  // Thrust 
+  Eigen::Matrix<float, 4,1> Thrust = Eigen::Matrix<float, 4, 1>::Zero();
 
 };
 
@@ -356,6 +370,8 @@ class mrac_pid : public controller_base, public blackbox
     // Implementing virtual functions from controller_base
     void run(const double time_step_rk4_) override;
     void update(double time, 
+                double start_time,
+                double end_time,
                 float x,
                 float y,
                 float z,
@@ -454,6 +470,9 @@ class mrac_pid : public controller_base, public blackbox
 
     // Function to compute the rotational regressor vector
     void compute_phi_rot(float alpha, float beta);
+
+    // Function to normalize the thrust to 2 decimal places
+    float normalize(float N);
 
     // Function to compute the normalized thrust
     void compute_normalized_thrusts();

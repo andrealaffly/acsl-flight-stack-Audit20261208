@@ -95,7 +95,16 @@ void mrac_pid::init(){
                        MASS*G;
 
     // Inertia matrix of the QRBP
-    // cip.I << 
+    cip.I << 0,0,0,
+             0,0,0,
+             0,0,0;
+
+
+    // Mixer Matrix
+    cip.Mixer << 1, -1/LY,  1/LX,  1/CT_MOTOR,
+                 1,  1/LY,  1/LX, -1/CT_MOTOR,
+                 1,  1/LY, -1/LX,  1/CT_MOTOR,
+                 1, -1/LY, -1/LX, -1/CT_MOTOR;
 }
 
 // Implementing virtual functions from Blackbox
@@ -610,6 +619,8 @@ void mrac_pid::compute_aerodynamic_moments(float alpha, float beta)
 }
 
 void mrac_pid::update(double time, 
+                      double start_time,
+                      double end_time,
                       float x,
                       float y,
                       float z,
@@ -671,6 +682,60 @@ void mrac_pid::update(double time,
                         cim.psi_dot;
 
     // 10. Get the reference trajectory ------------------------------------------
+    if (cim.t <= start_time)
+    {
+        cim.r_user << 0,0,0;
+        cim.r_dot_user << 0,0,0;
+        cim.r_ddot_user << 0,0,0;
+        cim.psi_user = 0.0;
+        cim.psi_user_dot = 0.0;
+        cim.psi_user_ddot = 0.0;
+    }
+    else if (cim.t > start_time && cim.t <= start_time + 5)
+    {
+        cim.r_user << 0,0,-0.04*(cim.t - start_time)*(cim.t - start_time);
+        cim.r_dot_user << 0,0,-0.08*(cim.t - start_time);
+        cim.r_ddot_user << 0,0,-0.08;
+        cim.psi_user = 0.0;
+        cim.psi_user_dot = 0.0;
+        cim.psi_user_ddot = 0.0;
+    }
+    else if (cim.t > start_time + 5 && cim.t <= start_time + 20)
+    {
+        cim.r_user << 0,0,-1;
+        cim.r_dot_user << 0,0,0;
+        cim.r_ddot_user << 0,0,0;
+        cim.psi_user = 0.0;
+        cim.psi_user_dot = 0.0;
+        cim.psi_user_ddot = 0.0;
+    }
+    else if (cim.t > start_time + 20 && cim.t <= start_time + 30)
+    {
+        cim.r_user << 0,0, -1 + 0.01*(cim.t - start_time - 20)*(cim.t - start_time - 20);
+        cim.r_dot_user << 0,0,0.02*(cim.t - start_time - 20);
+        cim.r_ddot_user << 0,0,0.02;
+        cim.psi_user = 0.0;
+        cim.psi_user_dot = 0.0;
+        cim.psi_user_ddot = 0.0;
+    }
+    else if (cim.t > start_time + 30 && cim.t <= start_time + 40)
+    {
+        cim.r_user << 0,0,0;
+        cim.r_dot_user << 0,0,0;
+        cim.r_ddot_user << 0,0,0;
+        cim.psi_user = 0.0;
+        cim.psi_user_dot = 0.0;
+        cim.psi_user_ddot = 0.0;
+    }
+    else 
+    {
+        cim.r_user << 0,0,0;
+        cim.r_dot_user << 0,0,0;
+        cim.r_ddot_user << 0,0,0;
+        cim.psi_user = 0.0;
+        cim.psi_user_dot = 0.0;
+        cim.psi_user_ddot = 0.0;
+    }
 
     // 11. Assign the values from the integrator ---------------------------------
     assign_from_rk4();
@@ -719,7 +784,6 @@ void mrac_pid::assign_from_rk4()
                          y[38],
                          y[39];
 
-
     // Integral error in the angular velocities
     cim.e_omega_rot_I << y[40],
                          y[41],
@@ -732,7 +796,7 @@ void mrac_pid::assign_from_rk4()
                      y[46], y[58], y[70],
                      y[47], y[59], y[71],
                      y[48], y[60], y[72],
-                     y[49], y[61], y[73];
+                     y[49], y[61], y[73],
                      y[50], y[62], y[74],
                      y[51], y[63], y[75],
                      y[52], y[64], y[76],
@@ -881,8 +945,6 @@ void mrac_pid::compute_phi_rot(float alpha, float beta)
     cim.phi_rot(6) = cim.v_norm_sq*cbeta;
     cim.phi_rot(7) = cim.v_norm_sq*salpha*sbeta;
     cim.phi_rot(8) = cim.v_norm_sq*salpha*cbeta;
-
-
 }
 
 void mrac_pid::compute_translational_control_in_I()
@@ -1024,11 +1086,24 @@ void mrac_pid::compute_rotational_control()
     cim.u(1) = cim.tau_rot(0);
     cim.u(2) = cim.tau_rot(1);
     cim.u(3) = cim.tau_rot(2);
+    
+}
+
+float mrac_pid::normalize(float N)
+{
+    float output = 0.0;
+    output = boost::math::tools::evaluate_polynomial(motor_coeff, N, 8);
+    return ceil(output * 100.0) / 100.0;;
 }
 
 void mrac_pid::compute_normalized_thrusts()
 {
+    cim.Thrust << cip.Mixer*cim.u;
 
+    control_input(0) = normalize(cim.Thrust(0));
+    control_input(1) = normalize(cim.Thrust(1));
+    control_input(2) = normalize(cim.Thrust(2));
+    control_input(3) = normalize(cim.Thrust(3));
 }
 
 void mrac_pid::run(const double time_step_rk4_) {

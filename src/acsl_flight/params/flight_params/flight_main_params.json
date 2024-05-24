@@ -1,8 +1,8 @@
 {
 	"FlightMainParams": {
-		"arm_time": 15,
+		"arm_time": 1,
 		"min_thrust_after_arm": 0.05,
-		"start_time": 20,
+		"start_time": 2,
 		"end_time": 60,
 		"mocap": true,
 		"controller": 1,

@@ -292,22 +292,24 @@ namespace _control_
 
                 // Update the states and trajectories and compute some matrices.
                 mrac_pid_controller.update(vehicle_ptr->get_controltime(),
-                                                                vehicle_ptr->get_x(),
-                                                                vehicle_ptr->get_y(),
-                                                                vehicle_ptr->get_z(),
-                                                                vehicle_ptr->get_vx(),
-                                                                vehicle_ptr->get_vy(),
-                                                                vehicle_ptr->get_vz(),
-                                                                0,
-                                                                0,
-                                                                0,
-                                                                0,
-                                                                vehicle_ptr->get_roll(),
-                                                                vehicle_ptr->get_pitch(),
-                                                                vehicle_ptr->get_yaw(),
-                                                                vehicle_ptr->get_rollspeed(),
-                                                                vehicle_ptr->get_pitchspeed(),
-                                                                vehicle_ptr->get_yawspeed());
+                                           flight_params_ptr->start_time,
+                                           flight_params_ptr->end_time,
+                                            vehicle_ptr->get_x(),
+                                            vehicle_ptr->get_y(),
+                                            vehicle_ptr->get_z(),
+                                            vehicle_ptr->get_vx(),
+                                            vehicle_ptr->get_vy(),
+                                            vehicle_ptr->get_vz(),
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            vehicle_ptr->get_roll(),
+                                            vehicle_ptr->get_pitch(),
+                                            vehicle_ptr->get_yaw(),
+                                            vehicle_ptr->get_rollspeed(),
+                                            vehicle_ptr->get_pitchspeed(),
+                                            vehicle_ptr->get_yawspeed());
 
                 // Process the dynamics and do the integration.
                 mrac_pid_controller.run((double) flight_params_ptr->controller_rate);
