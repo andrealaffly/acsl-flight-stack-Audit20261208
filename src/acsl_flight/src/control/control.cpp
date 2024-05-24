@@ -197,6 +197,11 @@ namespace _control_
         return rk4_step;
     }
 
+    float controlNode::get_min_thrust()
+    {
+        return flight_params_ptr->min_thrust_after_arm;
+    }
+
 
     /***********************************************************************************************/
     /*                                  MAIN CONTROL LOOP                                          */
@@ -242,10 +247,10 @@ namespace _control_
                 {
                     // Publish least motor spin for quadcopters
                     publish_offboard_control_mode();                    
-                    publish_actuator_motors((float) flight_params_ptr->min_thrust_after_arm,
-                                            (float) flight_params_ptr->min_thrust_after_arm,
-                                            (float) flight_params_ptr->min_thrust_after_arm,
-                                            (float) flight_params_ptr->min_thrust_after_arm,
+                    publish_actuator_motors(get_min_thrust(),
+                                            get_min_thrust(),
+                                            get_min_thrust(),
+                                            get_min_thrust(),
                                             MOTOR_ZERO_THRUST,
                                             MOTOR_ZERO_THRUST,
                                             MOTOR_ZERO_THRUST,
@@ -330,10 +335,10 @@ namespace _control_
 
                 // Publish the command
                 publish_offboard_control_mode();
-                publish_actuator_motors((float) mrac_pid_controller.get_t1(), 
-                                        (float) mrac_pid_controller.get_t2(), 
-                                        (float) mrac_pid_controller.get_t3(), 
-                                        (float) mrac_pid_controller.get_t4(), 
+                publish_actuator_motors(mrac_pid_controller.get_t1(), 
+                                        mrac_pid_controller.get_t2(), 
+                                        mrac_pid_controller.get_t3(), 
+                                        mrac_pid_controller.get_t4(), 
                                         MOTOR_ZERO_THRUST, 
                                         MOTOR_ZERO_THRUST, 
                                         MOTOR_ZERO_THRUST, 

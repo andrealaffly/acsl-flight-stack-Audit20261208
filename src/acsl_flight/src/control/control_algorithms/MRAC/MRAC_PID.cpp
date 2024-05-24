@@ -135,7 +135,107 @@ void mrac_pid::logInitHeaders() {
         << "Alpha lower wing [rad], "
         << "Beta [rad], "
         << "Beta left stabilizer [rad], "
-        << "Beta right stabilizer [rad], ";
+        << "Beta right stabilizer [rad], "
+        << "Square Norm of Body Velocity [m^2/s^4], " 
+        << "Cl upper wing [-], "
+        << "Cl lower wing [-], "
+        << "Cl left stabilizer [-], "
+        << "Cl right stabilizer [-], "
+        << "Cd upper wing [-], "
+        << "Cd lower wing [-], "
+        << "Cd left stabilizer [-], "
+        << "Cd right stabilizer [-], "
+        << "Cm upper wing [-], "
+        << "Cm lower wing [-], "
+        << "Cm left stabilizer [-], "
+        << "Cm right stabilizer [-], "
+        << "User Position x [m], "
+        << "User Position y [m], "
+        << "User Position z [m], "
+        << "User Velocity x [m/s], "
+        << "User Velocity y [m/s], "
+        << "User Velocity z [m/s], "
+        << "User Acceleration x [m/s^2], "
+        << "User Acceleration y [m/s^2], "
+        << "User Acceleration z [m/s^2], "
+        << "User yaw [rad], "
+        << "User yaw rate [rad/s], "
+        << "User yaw acceleration [rad/s^2], "
+        << "Error reference - user in x [m], "
+        << "Error reference - user in y [m], "
+        << "Error reference - user in z [m], "
+        << "Translational rho cmd  in x [m], "
+        << "Translational rho cmd  in y [m], "
+        << "Translational rho cmd  in z [m], "
+        << "Reference x [m], "
+        << "Reference y [m], "
+        << "Reference z [m], "
+        << "Error in position x [m], "
+        << "Error in position y [m], "
+        << "Error in position z [m], "
+        << "Error in velocity x [m], "
+        << "Error in velocity y [m], "
+        << "Error in velocity z [m], "
+        << "Virutal control baseline mu_x [N], "
+        << "Virutal control baseline mu_y [N], "
+        << "Virutal control baseline mu_z [N], "
+        << "Drag in wind frame [N], "
+        << "Sideforce in wind frame [N], "
+        << "Lift in wind frame [N], "
+        << "Virutal control adaptive mu_x [N], "
+        << "Virutal control adaptive mu_y [N], "
+        << "Virutal control adaptive mu_z [N], "
+        << "Virtual control in body x [N], "
+        << "Virtual control in body y [N], "
+        << "Virtual control in body z [N], "
+        << "Desired phi [rad], "
+        << "Desired theta [rad], "
+        << "Desired psi [rad], "
+        << "Desired phi dot [rad/s], "
+        << "Desired theta dot [rad/s], "
+        << "Desired psi dot [rad/s], "
+        << "Desired phi ddot [rad/s^2], "
+        << "Desired theta ddot [rad/s^2], "
+        << "Desired psi ddot [rad/s^2], "
+        << "Angular velocity reference x [rad/s], "
+        << "Angular velocity reference y [rad/s], "
+        << "Angular velocity reference z [rad/s], "
+        << "Error in Euler phi [rad], "
+        << "Error in Euler theta [rad], "
+        << "Error in Euler psi [rad], "
+        << "Error in Euler phi rate [rad/s], "
+        << "Error in Euler theta rate [rad/s], "
+        << "Error in Euler psi rate [rad/s], "
+        << "Omega command x [rad/s], "
+        << "Omega command y [rad/s], "
+        << "Omega command z [rad/s], "
+        << "Omega dot command x [rad/s], "
+        << "Omega dot command y [rad/s], "
+        << "Omega dot command z [rad/s], "
+        << "tau x baseline [Nm], "
+        << "tau y baseline [Nm], "
+        << "tau z baseline [Nm], "
+        << "tau x adaptive [Nm], "
+        << "tau y adaptive [Nm], "
+        << "tau z adaptive [Nm], "
+        << "Control input u1 [N], "
+        << "Control input u2 [Nm], "
+        << "Control input u3 [Nm], "
+        << "Control input u4 [Nm], "
+        << "Thrust Motor 1 [N], "
+        << "Thrust Motor 2 [N], "
+        << "Thrust Motor 3 [N], "
+        << "Thrust Motor 4 [N], "
+        << "Thrust Motor 1 Normalized [N], "
+        << "Thrust Motor 2 Normalized [N], "
+        << "Thrust Motor 3 Normalized [N], "
+        << "Thrust Motor 4 Normalized [N], "
+        << "Aero moment x [Nm], "
+        << "Aero moment y [Nm], "
+        << "Aero moment z [Nm], ";
+        
+
+
 
     BOOST_LOG(logger_logdata) << oss.str();
 }
@@ -300,7 +400,104 @@ void mrac_pid::logLogData() {
         << cim.alpha_lw << ", "
         << cim.beta << ", "
         << cim.beta_lt << ", "
-        << cim.beta_rt << ", ";
+        << cim.beta_rt << ", "
+        << cim.v_norm_sq << ", " 
+        << cim.Cl_up << ", "
+        << cim.Cl_lw << ", "
+        << cim.Cl_lt << ", "
+        << cim.Cl_rt << ", "
+        << cim.Cd_up << ", "
+        << cim.Cd_lw << ", "
+        << cim.Cd_lt << ", "
+        << cim.Cd_rt << ", "
+        << cim.Cm_up << ", "
+        << cim.Cm_lw << ", "
+        << cim.Cm_lt << ", "
+        << cim.Cm_rt << ", "
+        << cim.r_user(0) << ", "
+        << cim.r_user(1) << ", "
+        << cim.r_user(2) << ", "
+        << cim.r_dot_user(0) << ", "
+        << cim.r_dot_user(1) << ", "
+        << cim.r_dot_user(2) << ", "
+        << cim.r_ddot_user(0) << ", "
+        << cim.r_ddot_user(1) << ", "
+        << cim.r_ddot_user(2) << ", "
+        << cim.psi_user << ", "
+        << cim.psi_user_dot << ", "
+        << cim.psi_user_ddot << ", "
+        << cim.e_tran_rho(0) << ", "
+        << cim.e_tran_rho(1) << ", "
+        << cim.e_tran_rho(2) << ", "
+        << cim.rho_tran_ref(0) << ", "
+        << cim.rho_tran_ref(1) << ", "
+        << cim.rho_tran_ref(2) << ", "
+        << cim.x_tran_ref(0) << ", "
+        << cim.x_tran_ref(1) << ", "
+        << cim.x_tran_ref(2) << ", "
+        << cim.e_tran_pos(0) << ", "
+        << cim.e_tran_pos(1) << ", "
+        << cim.e_tran_pos(2) << ", "
+        << cim.e_tran_vel(0) << ", "
+        << cim.e_tran_vel(1) << ", "
+        << cim.e_tran_vel(2) << ", "
+        << cim.mu_tran_baseline(0) << ", "
+        << cim.mu_tran_baseline(1) << ", "
+        << cim.mu_tran_baseline(2) << ", "
+        << cim.F_aero(0) << ", "
+        << cim.F_aero(1) << ", "
+        << cim.F_aero(2) << ", "
+        << cim.mu_tran_adaptive(0) << ", "
+        << cim.mu_tran_adaptive(1) << ", "
+        << cim.mu_tran_adaptive(2) << ", "
+        << cim.mu_tran_J(0) << ", "
+        << cim.mu_tran_J(1) << ", "
+        << cim.mu_tran_J(2) << ", "
+        << cim.eta_rot_d(0) << ", "
+        << cim.eta_rot_d(1) << ", "
+        << cim.eta_rot_d(2) << ", "
+        << cim.eta_rot_rate_d(0) << ", "
+        << cim.eta_rot_rate_d(1) << ", "
+        << cim.eta_rot_rate_d(2) << ", "
+        << cim.eta_rot_acceleration_d(0) << ", "
+        << cim.eta_rot_acceleration_d(1) << ", "
+        << cim.eta_rot_acceleration_d(2) << ", "
+        << cim.omega_rot_ref(0) << ", "
+        << cim.omega_rot_ref(1) << ", "
+        << cim.omega_rot_ref(2) << ", "
+        << cim.e_eta(0) << ", "
+        << cim.e_eta(1) << ", "
+        << cim.e_eta(2) << ", "
+        << cim.e_eta_rate(0) << ", "
+        << cim.e_eta_rate(1) << ", "
+        << cim.e_eta_rate(2) << ", "
+        << cim.omega_rot_cmd(0) << ", "
+        << cim.omega_rot_cmd(1) << ", "
+        << cim.omega_rot_cmd(2) << ", "
+        << cim.omega_rot_cmd_dot(0) << ", "
+        << cim.omega_rot_cmd_dot(1) << ", "
+        << cim.omega_rot_cmd_dot(2) << ", "
+        << cim.tau_rot_baseline(0) << ", "
+        << cim.tau_rot_baseline(1) << ", "
+        << cim.tau_rot_baseline(2) << ", "
+        << cim.tau_rot_adaptive(0) << ", "
+        << cim.tau_rot_adaptive(1) << ", "
+        << cim.tau_rot_adaptive(2) << ", "
+        << cim.u(0) << ", "
+        << cim.u(1) << ", "
+        << cim.u(2) << ", "
+        << cim.u(3) << ", "
+        << cim.Thrust(0) << ", "
+        << cim.Thrust(1) << ", "
+        << cim.Thrust(2) << ", "
+        << cim.Thrust(3) << ", "
+        << control_input(0) << ", "
+        << control_input(1) << ", "
+        << control_input(2) << ", "
+        << control_input(3) << ", "
+        << cim.M_aero(0) << ", "
+        << cim.M_aero(1) << ", "
+        << cim.M_aero(2) << ", ";
 
     BOOST_LOG(logger_logdata) << oss.str();
 }
@@ -373,7 +570,10 @@ void mrac_pid::compute_jacobians(float phi, float theta)
 
     float ctheta = cos(theta);
     float stheta = sin(theta);
-    
+
+    // Ensure pitch is not near +/- pi/2 to avoid division by zero
+    if (fabs(ctheta) < 1e-6){throw std::invalid_argument("Pitch value results in div by 0.");}
+
     // Jacobian
     cim.Jacobain(0,0) = 1;
     cim.Jacobain(0,1) = 0;
@@ -1029,17 +1229,15 @@ void mrac_pid::compute_u1_eta_d()
     float cpsiu = cos(cim.psi_user);
     float spsiu = cos(cim.psi_user);
 
-    float phi_d;
-    float p1 = (-cim.mu_tran_J(0)*spsiu + cim.mu_tran_J(1)*cpsiu )/(cim.u(0));
+    float phi_d = 0.0;
+    float p1 = -( 1/cim.u(0) )*( cim.mu_tran_J(0)*spsiu - cim.mu_tran_J(1)*cpsiu );
     float p2 = sqrt(1 - p1*p1);
-    float ch1 = sqrt(p1*p1 + p2*p2);
-    if (ch1 < 0.0001) {phi_d = 0.0;} else {phi_d = atan2(p1,p2);}
+    phi_d = atan2(p1,p2);
 
-    float theta_d;
+    float theta_d = 0.0;
     float t1 = (-cim.mu_tran_J(0)*cpsiu - cim.mu_tran_J(1)*spsiu);
     float t2 = -cim.mu_tran_J(2);
-    float ch2 = sqrt(t1*t1 + t2*t2);
-    if (ch2 < 0.0001) {theta_d = 0.0;} else {theta_d = atan2(t1,t2);}    
+    theta_d = atan2(t1,t2);
 
     // Compute the desired angles - WE always want 0 yaw, therefore 
     cim.eta_rot_d << phi_d,
@@ -1167,6 +1365,12 @@ void mrac_pid::debug2terminal()
               << ", t2(N): " << cim.Thrust(1) 
               << ", t3(N): " << cim.Thrust(2) 
               << ", t4(N): " << cim.Thrust(3) << std::endl;
+
+
+    std::cout << "omega_x_ref: " << cim.omega_rot_ref(0) 
+              << ", omega_y_ref: " << cim.omega_rot_ref(1) 
+              << ", omega_z_ref: " << cim.omega_rot_ref(1) << std::endl;
+
 }
 
 void mrac_pid::run(const double time_step_rk4_) {
