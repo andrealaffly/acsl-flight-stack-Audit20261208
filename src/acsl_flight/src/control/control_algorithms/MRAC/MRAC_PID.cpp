@@ -95,9 +95,9 @@ void mrac_pid::init(){
                        MASS*G;
 
     // Inertia matrix of the QRBP
-    cip.I << 0,0,0,
-             0,0,0,
-             0,0,0;
+    cip.I << 0.051121,  0.000023,  0.000035,
+             0.000023,  0.038007, -0.000028,
+             0.000035, -0.000028,  0.073081;
 
 
     // Mixer Matrix
@@ -425,23 +425,37 @@ void mrac_pid::compute_jacobian_inv_d(float phi, float theta, float phi_dot, flo
 
 void mrac_pid::compute_aero_angles(float u, float v, float w, float w_x, float w_y, float w_z)
 {
+    float c2 = -(w - LX*w_y);
+    float c3 = -(w + LX*w_y);
+    float c4 = sqrt(u * u + w * w);
+    float c5 = sqrt( (u + LY*w_z)*(u + LY*w_z) + (w - LY*w_x)*(w - LY*w_x) );
+    float c6 = sqrt( (u - LY*w_z)*(w - LY*w_z) + (w + LY*w_x)*(w + LY*w_x) );
+
+    float n1 = sqrt(u*u + w*w);
+    float n2 = sqrt(u*u + c2*c2);
+    float n3 = sqrt(u*u + c3*c3);
+    float n4 = sqrt(v*v + c4*c4);
+    float n5 = sqrt(v*v + c5*c5);
+    float n6 = sqrt(v*v + c6*c6);
+
     // Compute the angle of attack at the center of mass
-    cim.alpha = atan2(u, -w);
+    if(n1 <= 0.01) {cim.alpha = 0.0;} else { cim.alpha = atan2(u, -w);}
 
     // Compute the angle of attact of the upper wing
-    cim.alpha_up = atan2(u, -(w - LX*w_y));
+    if(n2 <= 0.01) {cim.alpha_up = 0.0;} else {cim.alpha_up = atan2(u, c2);}
 
     // Compute the angle of attack of the lower wing
-    cim.alpha_lw = atan2(u, -(w + LX*w_y));
+    if(n3 <= 0.01) {cim.alpha_lw = 0.0;} else {cim.alpha_lw = atan2(u, c3);}
 
     // Compute the side slip angle at the center of mass
-    cim.beta = atan2(v, sqrt(u * u + w * w));
+    if(n4 <= 0.01) {cim.beta = 0.0;} else {cim.beta = atan2(v, c4);}
 
     // Compute the side slip angle for the left stabilizer
-    cim.beta_lt = atan2(v, sqrt( (u + LY*w_z)*(u + LY*w_z) + (w - LY*w_x)*(w - LY*w_x) ));
+    if(n5 <= 0.01) {cim.beta_lt = 0.0;} else {cim.beta_lt = atan2(v, c5);}
 
     // Compute the side slip angle for the right stabilizer
-    cim.beta_rt = atan2(v, sqrt( (u - LY*w_z)*(w - LY*w_z) + (w + LY*w_x)*(w + LY*w_x) ));
+    if(n6 <= 0.01) {cim.beta_rt = 0.0;} else {cim.beta_rt = atan2(v, c6);}
+
 }
 
 float mrac_pid::compute_cl(float angle)
@@ -975,8 +989,8 @@ void mrac_pid::compute_translational_control_in_I()
 
     // Compute the baseline control input
     cim.mu_tran_baseline << -cip.Kp_tran*cim.e_tran_pos - cip.Kd_tran*cim.e_tran_vel
-                           -cip.Ki_tran*cim.e_tran_pos_I - cip.weight_vect
-                           -cim.R_J_I*cim.R_W_J*cim.F_aero;
+                            -cip.Ki_tran*cim.e_tran_pos_I - cip.weight_vect
+                            -cim.R_J_I*cim.R_W_J*cim.F_aero;
     
     // Compute the translational regressor vector
     compute_phi_tran();
@@ -986,10 +1000,13 @@ void mrac_pid::compute_translational_control_in_I()
                    -cim.phi_tran;
 
     // Compute the adaptive law
-    cim.K_hat_tran_dot << -cip.Gamma_tran*cim.pi_tran*cim.e_tran.transpose()*cip.P_tran*cip.B_tran;
+    cim.K_hat_tran_dot << -cip.Gamma_tran*cim.pi_tran*cim.e_tran.transpose()*cip.P_tran*cip.B_tran;  
 
     // Compute the adaptive control input
     cim.mu_tran_adaptive << cim.K_hat_tran.transpose()*cim.pi_tran;
+
+    checkNaN(cim.mu_tran_baseline, "mu_tran_baseline");
+    checkNaN(cim.mu_tran_adaptive, "mu_tran_adaptive");
 
     // Compute the translational control input in the inertial frame
     cim.mu_tran_I << cim.mu_tran_baseline + cim.mu_tran_adaptive;
@@ -1008,13 +1025,17 @@ void mrac_pid::compute_u1_eta_d()
     float cpsiu = cos(cim.psi_user);
     float spsiu = cos(cim.psi_user);
 
+    float phi_d;
     float p1 = (-cim.mu_tran_J(0)*spsiu + cim.mu_tran_J(1)*cpsiu )/(cim.u(0));
     float p2 = sqrt(1 - p1*p1);
-    float phi_d = atan2(p1,p2);
+    float ch1 = sqrt(p1*p1 + p2*p2);
+    if (ch1 < 0.0001) {phi_d = 0.0;} else {phi_d = atan2(p1,p2);}
 
+    float theta_d;
     float t1 = (-cim.mu_tran_J(0)*cpsiu - cim.mu_tran_J(1)*spsiu);
     float t2 = -cim.mu_tran_J(2);
-    float theta_d = atan2(t1,t2);    
+    float ch2 = sqrt(t1*t1 + t2*t2);
+    if (ch2 < 0.0001) {theta_d = 0.0;} else {theta_d = atan2(t1,t2);}    
 
     // Compute the desired angles - WE always want 0 yaw, therefore 
     cim.eta_rot_d << phi_d,
@@ -1045,8 +1066,12 @@ void mrac_pid::compute_rotational_control()
     // Compute error in angular velocity
     cim.e_omega_rot << cim.omega_rot - cim.omega_rot_ref;
 
-    // Compute the error in angular rate
-    cim.e_eta = cim.eta_rot - cim.eta_rot_d;
+    // Compute the error in Euler angles
+    cim.e_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
+    cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
+    cim.e_eta(2) = std::fmod((cim.eta_rot(2) - cim.eta_rot_d(2) + PI), 2*PI) - PI;
+
+    // Compute the error in Euler rates
     cim.e_eta_rate = cim.eta_rot_rate - cim.eta_rot_rate_d;
 
     // Compute omega_cmd
@@ -1092,8 +1117,11 @@ void mrac_pid::compute_rotational_control()
 float mrac_pid::normalize(float N)
 {
     float output = 0.0;
-    output = boost::math::tools::evaluate_polynomial(motor_coeff, N, 8);
-    return ceil(output * 100.0) / 100.0;;
+    output = p0 + p1*N + p2*N*N + p3*N*N*N + p4*N*N*N*N + p5*N*N*N*N*N + p6*N*N*N*N*N*N + p7*N*N*N*N*N*N*N;
+
+    if (output >= 0.95) { return 0.95;}
+    else if  (output < 0.0) {return 0.0;}
+    else {return output;}
 }
 
 void mrac_pid::compute_normalized_thrusts()
@@ -1166,5 +1194,7 @@ float mrac_pid::get_t7() const {
 float mrac_pid::get_t8() const {
     return control_input(7);
 }
+
+
 
 } // namespace _mrac_pid_

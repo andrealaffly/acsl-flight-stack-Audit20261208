@@ -320,9 +320,9 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 
   // Velocity frame is set to NED in the VICON code. 
   // The velocity calculations in the VICON code is not great, once updated - fuse.
-  out.velocity[0] = (float) 0.0; // mc_im.vx;
-  out.velocity[1] = (float) 0.0; // mc_im.vy;
-  out.velocity[2] = (float) 0.0; // mc_im.vz;
+  out.velocity[0] = (float) mc_im.vx;
+  out.velocity[1] = (float) mc_im.vy;
+  out.velocity[2] = (float) mc_im.vz;
   out.velocity_frame = VELOCITY_FRAME_NED;
 
   // Angular speed is set to 0. We need to pass the velocites to EKF2 in the FRD Body-Fixed

@@ -157,6 +157,9 @@ namespace _control_
         
         // -> publish the message   
         publisher_actuator_motors_->publish(msg);
+
+        // Print the control input
+        std::cout << "t1: " << t1 << ", " << "t2: " << t2 << ", " << "t3: " << t3 << ", " << "t4: " << t4 << std::endl;
     }
 
     /// Function to print the vehicle states values to the screen
@@ -183,6 +186,14 @@ namespace _control_
         std::cout << "Euler pitch: " << vehicle_ptr->get_pitch() << std::endl;
         std::cout << "Euler yaw: " << vehicle_ptr->get_yaw() << std::endl;
     }
+
+    double controlNode::get_rk4_timestep()
+    {
+        double tstep = flight_params_ptr->controller_rate;
+        double rk4_step = tstep*0.001;
+        return rk4_step;
+    }
+
 
     /***********************************************************************************************/
     /*                                  MAIN CONTROL LOOP                                          */
@@ -312,7 +323,7 @@ namespace _control_
                                             vehicle_ptr->get_yawspeed());
 
                 // Process the dynamics and do the integration.
-                mrac_pid_controller.run((double) flight_params_ptr->controller_rate);
+                mrac_pid_controller.run(get_rk4_timestep());
 
                 // Publish the command
                 publish_offboard_control_mode();

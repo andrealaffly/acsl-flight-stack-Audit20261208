@@ -44,30 +44,30 @@ inline constexpr float RAD2DEG = (180/PI);
 
 
 // Vehicle and Environment Defines
-inline constexpr float MASS = 1;                                                  // mass of vehicle                [Kg]                                      
-inline constexpr float LX = 1;                                                    // dist to motor along x^J         [m]
-inline constexpr float LY = 1;                                                    // dist to motor along y^J         [m]
-inline constexpr float LZ_S = 1;                                                  // dist to aero center of stabs    [m]
-inline constexpr float SPAN_W = 1;                                                // span of wings                   [m]
-inline constexpr float CHORD_W = 1;                                               // chord of wings                  [m]
-inline constexpr float SPAN_S = 1;                                                // span of stabs                   [m]
-inline constexpr float CHORD_S = 1;                                               // chord of stabs                  [m]
+inline constexpr float MASS = 1.803466;                                           // mass of vehicle                [Kg]                                      
+inline constexpr float LX = 0.18;                                                 // dist to motor along x^J         [m]
+inline constexpr float LY = 0.17;                                                 // dist to motor along y^J         [m]
+inline constexpr float LZ_S = 0.085;                                              // dist to aero center of stabs    [m]
+inline constexpr float SPAN_W = 0.75;                                             // span of wings                   [m]
+inline constexpr float CHORD_W = 0.18;                                            // chord of wings                  [m]
+inline constexpr float SPAN_S = 0.255;                                            // span of stabs                   [m]
+inline constexpr float CHORD_S = 0.0625;                                          // chord of stabs                  [m]
 inline constexpr float PLANFORM_AREA_W = (2 * SPAN_W * CHORD_S);                  // planform area of wings        [m^2]
 inline constexpr float PLANFORM_AREA_S = (2 * SPAN_S * CHORD_S);                  // planform area of stabs        [m^2]
 inline constexpr float DYN_PRESS_COEFF_W = (0.5 * RHO_HAT * PLANFORM_AREA_W);     
 inline constexpr float DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
-inline constexpr float CT_MOTOR = 1;                                              // motor torque coeff              [-]
-inline constexpr float MAX_NORMALIZED_THRUST = 0.95;                              // max allowed normalized thrust   [-]
 
 // Thrust Normalizeing polynomials are hardcoded!
-inline constexpr double p0 = 0.000000030316084940690649384320061064321;
-inline constexpr double p1 = -0.000001814468657920738862350290739045;
-inline constexpr double p2 = 0.000042434512948142268497307011410058;
-inline constexpr double p3 = -0.00050487431926448940282259325584846;
-inline constexpr double p4 = 0.0035249290604740459061094970394379;
-inline constexpr double p5 = -0.017552333963129614080589391278409;
-inline constexpr double p6 =  0.1149654034760465154407782506496;
-inline constexpr double p7 = 0.011001286689392602777259888569006;
+inline constexpr float CT_MOTOR =  0.1017;                                        // motor torque coeff              [-]
+inline constexpr float MAX_NORMALIZED_THRUST = 0.95;                              // max allowed normalized thrust   [-]
+inline constexpr double p0 = 0.0000000303;
+inline constexpr double p1 = -0.0000018144;
+inline constexpr double p2 = 0.0000424345;
+inline constexpr double p3 = -0.0005048743;
+inline constexpr double p4 = 0.0035249290;
+inline constexpr double p5 = -0.0175523339;
+inline constexpr double p6 =  0.1149654034;
+inline constexpr double p7 = 0.0110012866;
 constexpr double motor_coeff[] = {p0,p1,p2,p3,p4,p5,p6,p7};
 
 // Structure for all parameter members of the controller

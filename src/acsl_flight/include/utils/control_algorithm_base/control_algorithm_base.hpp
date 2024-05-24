@@ -58,6 +58,22 @@ namespace _control_algorithm_base_
         }
         return matrix;
     }
+    
+    // Inline template function to check NaN for scalar values
+    template <typename T>
+    void checkNaN(T value, const char* message) {
+        if (std::isnan(value)) {
+            throw std::runtime_error(message);
+        }
+    }
+
+    // Inline template function to check NaN for Eigen matrices
+    template <typename Derived>
+    void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) {
+        if (!matrix.allFinite()) {
+            throw std::runtime_error(message);
+        }
+    }
 
     // Define the state vector as a template
     // Example usage : state_int<double, 78> state_vector_double;
@@ -116,6 +132,21 @@ namespace _control_algorithm_base_
 
             
         protected:
+            // Inline virtual method to check NaN for scalar values
+            virtual void checkNaN(double value, const char* message) const {
+                if (std::isnan(value)) {
+                    throw std::runtime_error(message);
+                }
+            }
+
+            // Inline template method to check NaN for Eigen matrices
+            template <typename Derived>
+            void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) const {
+                if (!matrix.allFinite()) {
+                    throw std::runtime_error(message);
+                }
+            }
+
             // Thrust values - Control Input from the controller.
             Eigen::Vector<float, 8> control_input;             
 

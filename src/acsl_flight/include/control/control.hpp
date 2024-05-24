@@ -77,6 +77,8 @@ public:
 private: 
   void control_timer_callback_();
 
+  double get_rk4_timestep();
+
   /// Common synced initial timestamp - synced with controlNode
   std::atomic<uint64_t> timestamp_initial_;   
 
