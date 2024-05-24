@@ -159,7 +159,10 @@ namespace _control_
         publisher_actuator_motors_->publish(msg);
 
         // Print the control input
-        std::cout << "t1: " << t1 << ", " << "t2: " << t2 << ", " << "t3: " << t3 << ", " << "t4: " << t4 << std::endl;
+        std::cout << "t1: " << t1 << ", " 
+                  << "t2: " << t2 << ", " 
+                  << "t3: " << t3 << ", " 
+                  << "t4: " << t4 << std::endl;
     }
 
     /// Function to print the vehicle states values to the screen
@@ -239,10 +242,10 @@ namespace _control_
                 {
                     // Publish least motor spin for quadcopters
                     publish_offboard_control_mode();                    
-                    publish_actuator_motors(flight_params_ptr->min_thrust_after_arm,
-                                            flight_params_ptr->min_thrust_after_arm,
-                                            flight_params_ptr->min_thrust_after_arm,
-                                            flight_params_ptr->min_thrust_after_arm,
+                    publish_actuator_motors((float) flight_params_ptr->min_thrust_after_arm,
+                                            (float) flight_params_ptr->min_thrust_after_arm,
+                                            (float) flight_params_ptr->min_thrust_after_arm,
+                                            (float) flight_params_ptr->min_thrust_after_arm,
                                             MOTOR_ZERO_THRUST,
                                             MOTOR_ZERO_THRUST,
                                             MOTOR_ZERO_THRUST,
@@ -305,32 +308,32 @@ namespace _control_
                 mrac_pid_controller.update(vehicle_ptr->get_controltime(),
                                            flight_params_ptr->start_time,
                                            flight_params_ptr->end_time,
-                                            vehicle_ptr->get_x(),
-                                            vehicle_ptr->get_y(),
-                                            vehicle_ptr->get_z(),
-                                            vehicle_ptr->get_vx(),
-                                            vehicle_ptr->get_vy(),
-                                            vehicle_ptr->get_vz(),
-                                            0,
-                                            0,
-                                            0,
-                                            0,
-                                            vehicle_ptr->get_roll(),
-                                            vehicle_ptr->get_pitch(),
-                                            vehicle_ptr->get_yaw(),
-                                            vehicle_ptr->get_rollspeed(),
-                                            vehicle_ptr->get_pitchspeed(),
-                                            vehicle_ptr->get_yawspeed());
+                                           vehicle_ptr->get_x(),
+                                           vehicle_ptr->get_y(),
+                                           vehicle_ptr->get_z(),
+                                           vehicle_ptr->get_vx(),
+                                           vehicle_ptr->get_vy(),
+                                           vehicle_ptr->get_vz(),
+                                           0,
+                                           0,
+                                           0,
+                                           0,
+                                           vehicle_ptr->get_roll(),
+                                           vehicle_ptr->get_pitch(),
+                                           vehicle_ptr->get_yaw(),
+                                           vehicle_ptr->get_rollspeed(),
+                                           vehicle_ptr->get_pitchspeed(),
+                                           vehicle_ptr->get_yawspeed());
 
                 // Process the dynamics and do the integration.
                 mrac_pid_controller.run(get_rk4_timestep());
 
                 // Publish the command
                 publish_offboard_control_mode();
-                publish_actuator_motors(mrac_pid_controller.get_t1(), 
-                                        mrac_pid_controller.get_t2(), 
-                                        mrac_pid_controller.get_t3(), 
-                                        mrac_pid_controller.get_t4(), 
+                publish_actuator_motors((float) mrac_pid_controller.get_t1(), 
+                                        (float) mrac_pid_controller.get_t2(), 
+                                        (float) mrac_pid_controller.get_t3(), 
+                                        (float) mrac_pid_controller.get_t4(), 
                                         MOTOR_ZERO_THRUST, 
                                         MOTOR_ZERO_THRUST, 
                                         MOTOR_ZERO_THRUST, 
