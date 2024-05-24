@@ -101,10 +101,10 @@ void mrac_pid::init(){
 
 
     // Mixer Matrix
-    cip.Mixer << 1, -1/LY,  1/LX,  1/CT_MOTOR,
-                 1,  1/LY,  1/LX, -1/CT_MOTOR,
-                 1,  1/LY, -1/LX,  1/CT_MOTOR,
-                 1, -1/LY, -1/LX, -1/CT_MOTOR;
+    cip.Mixer << 1.0/4.0, -1/(4*LY),  1/(4*LX),  1/(4*CT_MOTOR),
+                 1.0/4.0,  1/(4*LY),  1/(4*LX), -1/(4*CT_MOTOR),
+                 1.0/4.0,  1/(4*LY), -1/(4*LX),  1/(4*CT_MOTOR),
+                 1.0/4.0, -1/(4*LY), -1/(4*LX), -1/(4*CT_MOTOR);
 }
 
 // Implementing virtual functions from Blackbox
@@ -429,7 +429,7 @@ void mrac_pid::compute_aero_angles(float u, float v, float w, float w_x, float w
     float c3 = -(w + LX*w_y);
     float c4 = sqrt(u * u + w * w);
     float c5 = sqrt( (u + LY*w_z)*(u + LY*w_z) + (w - LY*w_x)*(w - LY*w_x) );
-    float c6 = sqrt( (u - LY*w_z)*(w - LY*w_z) + (w + LY*w_x)*(w + LY*w_x) );
+    float c6 = sqrt( (u - LY*w_z)*(u - LY*w_z) + (w + LY*w_x)*(w + LY*w_x) );
 
     float n1 = sqrt(u*u + w*w);
     float n2 = sqrt(u*u + c2*c2);
@@ -612,6 +612,10 @@ void mrac_pid::compute_aerodynamic_forces()
     cim.F_aero(1) = -1*(dynamic_pressure_wings*(cim.Cd_up + cim.Cd_lw)
                         + dynamic_pressure_stabs*(cim.Cd_lt  +cim.Cd_rt));
     cim.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.Cl_lt + cim.Cl_rt));
+
+    cim.dyn_inv_a(0) = cim.F_aero(0);
+    cim.dyn_inv_a(1) = cim.F_aero(1);
+    cim.dyn_inv_a(1) = 0.0;
 }
 
 void mrac_pid::compute_aerodynamic_moments(float alpha, float beta)
@@ -990,7 +994,7 @@ void mrac_pid::compute_translational_control_in_I()
     // Compute the baseline control input
     cim.mu_tran_baseline << -cip.Kp_tran*cim.e_tran_pos - cip.Kd_tran*cim.e_tran_vel
                             -cip.Ki_tran*cim.e_tran_pos_I - cip.weight_vect
-                            -cim.R_J_I*cim.R_W_J*cim.F_aero;
+                            -cim.R_J_I*cim.R_W_J*cim.dyn_inv_a;
     
     // Compute the translational regressor vector
     compute_phi_tran();
@@ -1116,12 +1120,18 @@ void mrac_pid::compute_rotational_control()
 
 float mrac_pid::normalize(float N)
 {
-    float output = 0.0;
-    output = p0 + p1*N + p2*N*N + p3*N*N*N + p4*N*N*N*N + p5*N*N*N*N*N + p6*N*N*N*N*N*N + p7*N*N*N*N*N*N*N;
+    float N1 = 0.0;
+    if (N > MAX_THRUST) {N1 = MAX_THRUST;} else {N1 = N;}    
+    
+    double output =  p0 + p1*N1 
+                  + p2*std::pow(N1,2) 
+                  + p3*std::pow(N1,3)
+                  + p4*std::pow(N1,4) 
+                  + p5*std::pow(N1,5) 
+                  + p6*std::pow(N1,6) 
+                  + p7*std::pow(N1,7);
 
-    if (output >= 0.95) { return 0.95;}
-    else if  (output < 0.0) {return 0.0;}
-    else {return output;}
+    return (float) output;
 }
 
 void mrac_pid::compute_normalized_thrusts()
@@ -1132,6 +1142,31 @@ void mrac_pid::compute_normalized_thrusts()
     control_input(1) = normalize(cim.Thrust(1));
     control_input(2) = normalize(cim.Thrust(2));
     control_input(3) = normalize(cim.Thrust(3));
+}
+
+void mrac_pid::debug2terminal()
+{
+    // Debug to screen
+    std::cout << "alpha: " << cim.alpha 
+              << ", alpha_up: " << cim.alpha_up 
+              << ", alpha_lw: " << cim.alpha_lw 
+              << ", beta: " << cim.beta 
+              << ", beta_lt: " << cim.beta_lt 
+              << ", beta_rt: " << cim.beta_rt << std::endl;
+
+    std::cout << "D: " << cim.F_aero(0) 
+              << ", S: " << cim.F_aero(1) 
+              << ", L: " << cim.F_aero(2) << std::endl;
+
+    std::cout << "u1: " << cim.u(0) 
+              << ", u2: " << cim.u(1) 
+              << ", u3: " << cim.u(2) 
+              << ", u4: " << cim.u(3) << std::endl;
+              
+    std::cout << "t1(N): " << cim.Thrust(0) 
+              << ", t2(N): " << cim.Thrust(1) 
+              << ", t3(N): " << cim.Thrust(2) 
+              << ", t4(N): " << cim.Thrust(3) << std::endl;
 }
 
 void mrac_pid::run(const double time_step_rk4_) {
@@ -1160,6 +1195,9 @@ void mrac_pid::run(const double time_step_rk4_) {
     
     // 8. Log the Data after all the calculataions
     logLogData();
+
+    // optional debug
+    debug2terminal();
 }
 
 // Implementing getter functions from controller_base
