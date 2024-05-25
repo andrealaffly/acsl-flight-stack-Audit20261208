@@ -26,7 +26,8 @@ namespace _udp_driver_
 void UdpReceiverNode::logInitHeaders() {
   std::ostringstream oss;
 
-  oss << "Controller time [s], "
+  oss << ", "
+      << "Controller time [s], "
       << "Mocap Position x [m], "
       << "Mocap Position y [m], "
       << "Mocap Position z [m], "
@@ -131,7 +132,8 @@ void UdpReceiverNode::logLogData() {
     // Log the data 
     std::ostringstream oss;
 
-    oss << mc_im.control_time << ", "
+    oss << ", "
+        << mc_im.control_time << ", "
         << mc_im.x << ", "
         << mc_im.y << ", "
         << mc_im.z << ", "

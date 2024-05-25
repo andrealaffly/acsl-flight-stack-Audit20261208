@@ -111,7 +111,8 @@ void mrac_pid::init(){
 void mrac_pid::logInitHeaders() {
     std::ostringstream oss;
 
-    oss << "Controller Time [s], "
+    oss << ", "
+        << "Controller Time [s], "
         << "Position x [m], "
         << "Position y [m], "
         << "Position z [m], "
@@ -170,6 +171,9 @@ void mrac_pid::logInitHeaders() {
         << "Reference x [m], "
         << "Reference y [m], "
         << "Reference z [m], "
+        << "Reference vx [m], "
+        << "Reference vy [m], "
+        << "Reference vz [m], "
         << "Error in position x [m], "
         << "Error in position y [m], "
         << "Error in position z [m], "
@@ -376,7 +380,8 @@ void mrac_pid::logLogData() {
     // Log the data
     std::ostringstream oss;
 
-    oss << cim.t << ", "
+    oss << ", "
+        << cim.t << ", "
         << cim.x_tran_pos(0) << ", "
         << cim.x_tran_pos(1) << ", "
         << cim.x_tran_pos(2) << ", "
@@ -435,6 +440,9 @@ void mrac_pid::logLogData() {
         << cim.x_tran_ref(0) << ", "
         << cim.x_tran_ref(1) << ", "
         << cim.x_tran_ref(2) << ", "
+        << cim.x_tran_ref(3) << ", "
+        << cim.x_tran_ref(4) << ", "
+        << cim.x_tran_ref(5) << ", "
         << cim.e_tran_pos(0) << ", "
         << cim.e_tran_pos(1) << ", "
         << cim.e_tran_pos(2) << ", "
