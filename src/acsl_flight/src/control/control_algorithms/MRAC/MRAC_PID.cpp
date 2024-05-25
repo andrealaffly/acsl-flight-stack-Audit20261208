@@ -1227,7 +1227,7 @@ void mrac_pid::compute_u1_eta_d()
                     + cim.mu_tran_J(2)*cim.mu_tran_J(2) );
 
     float cpsiu = cos(cim.psi_user);
-    float spsiu = cos(cim.psi_user);
+    float spsiu = sin(cim.psi_user);
 
     float phi_d = 0.0;
     float p1 = -( 1/cim.u(0) )*( cim.mu_tran_J(0)*spsiu - cim.mu_tran_J(1)*cpsiu );
@@ -1319,7 +1319,9 @@ void mrac_pid::compute_rotational_control()
 float mrac_pid::normalize(float N)
 {
     float N1 = 0.0;
-    if (N > MAX_THRUST) {N1 = MAX_THRUST;} else {N1 = N;}    
+    if (N >= MAX_THRUST) {N1 = MAX_THRUST;} 
+    else if (N <= MIN_THRUST) {N1 = MIN_THRUST;}
+    else {N1 = N;}    
     
     double output =  p0 + p1*N1 
                   + p2*std::pow(N1,2) 

@@ -62,6 +62,7 @@ inline constexpr float DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
 // The polynomails are reversed!.
 inline constexpr float CT_MOTOR =  0.1017;                                        // motor torque coeff              [-]
 inline constexpr float MAX_THRUST = 18;                                           // max allowed thrust per motor    [N]
+inline constexpr float MIN_THRUST = (MASS*G)/4;                                   // min allowed thrust per motor    [N]
 inline constexpr double p7 = 0.000000030316084940690649384320061064321;
 inline constexpr double p6 = -0.000001814468657920738862350290739045;
 inline constexpr double p5 = 0.000042434512948142268497307011410058;
