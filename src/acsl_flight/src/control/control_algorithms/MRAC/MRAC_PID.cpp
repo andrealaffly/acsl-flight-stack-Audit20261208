@@ -101,10 +101,10 @@ void mrac_pid::init(){
 
 
     // Mixer Matrix
-    cip.Mixer << 1.0/4.0, -1/(4*LY),  1/(4*LX),  1/(4*CT_MOTOR),
-                 1.0/4.0,  1/(4*LY),  1/(4*LX), -1/(4*CT_MOTOR),
-                 1.0/4.0,  1/(4*LY), -1/(4*LX),  1/(4*CT_MOTOR),
-                 1.0/4.0, -1/(4*LY), -1/(4*LX), -1/(4*CT_MOTOR);
+    cip.Mixer << 1.0/4.0, -1.0/(4.0*LY),  1.0/(4.0*LX),  1.0/(4.0*CT_MOTOR),
+                 1.0/4.0,  1.0/(4.0*LY), -1.0/(4.0*LX),  1.0/(4.0*CT_MOTOR),
+                 1.0/4.0,  1.0/(4.0*LY),  1.0/(4.0*LX), -1.0/(4.0*CT_MOTOR),
+                 1.0/4.0, -1.0/(4.0*LY), -1.0/(4.0*LX), -1.0/(4.0*CT_MOTOR);
 }
 
 // Implementing virtual functions from Blackbox
@@ -236,9 +236,13 @@ void mrac_pid::logInitHeaders() {
         << "Thrust Motor 4 Normalized [N], "
         << "Aero moment x [Nm], "
         << "Aero moment y [Nm], "
-        << "Aero moment z [Nm], ";
-        
-
+        << "Aero moment z [Nm], "
+        << "Integral Error in x [m], "
+        << "Integral Error in y [m], "
+        << "Integral Error in z [m], "
+        << "Integral Error in wx [rad/s], "
+        << "Integral Error in wy [rad/s], "
+        << "Integral Error in wz [rad/s], ";     
 
 
     BOOST_LOG(logger_logdata) << oss.str();
@@ -505,7 +509,13 @@ void mrac_pid::logLogData() {
         << control_input(3) << ", "
         << cim.M_aero(0) << ", "
         << cim.M_aero(1) << ", "
-        << cim.M_aero(2) << ", ";
+        << cim.M_aero(2) << ", "
+        << cim.e_tran_pos_I(0) << ", "
+        << cim.e_tran_pos_I(1) << ", "
+        << cim.e_tran_pos_I(2) << ", "
+        << cim.e_omega_rot_I(0) << ", "
+        << cim.e_omega_rot_I(1) << ", "
+        << cim.e_omega_rot_I(2) << ", ";
 
     BOOST_LOG(logger_logdata) << oss.str();
 }
