@@ -1295,7 +1295,7 @@ void mrac_pid::compute_rotational_control()
     cim.e_eta_rate = cim.eta_rot_rate - cim.eta_rot_rate_d;
 
     // Compute omega_cmd
-    cim.omega_rot_cmd << cim.Jacobain_inv*(-cip.Kp_rot*cim.e_eta + cim.e_eta_rate);
+    cim.omega_rot_cmd << cim.Jacobain_inv*(-cip.Kp_rot*cim.e_eta + cim.eta_rot_rate_d);
 
     cim.omega_rot_cmd_dot << cim.Jacobain_inv_dot*(-cip.Kp_rot*cim.e_eta + cim.eta_rot_rate_d) 
                              + cim.Jacobain_inv*(-cip.Kp_rot*cim.e_eta_rate + cim.eta_rot_acceleration_d);
