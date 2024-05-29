@@ -1,0 +1,197 @@
+/**************************************************************************
+ * File:        helper_functions.hpp
+ * Author:      girimugundankumar
+ * Email:       girimugundan@vt.edu
+ * Date:        May 29, 2024
+ * 
+ * Description: Definitions of some standard templates used in all 
+ *              controllers.
+ * 
+ * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
+ **************************************************************************/
+
+#ifndef HELPER_FUNCTIONS_HPP_
+#define HELPER_FUNCTIONS_HPP_
+
+
+#include <array>                 // Include the header for std::array
+#include <Eigen/Dense>           // Include the Eigen library
+#include <nlohmann/json.hpp>     // Include the nlohmann JSON library
+#include <boost/array.hpp>
+#include <boost/numeric/odeint.hpp>
+#include <boost/numeric/interval.hpp>
+#include <boost/numeric/odeint/stepper/runge_kutta4.hpp>
+#include <boost/numeric/ublas/matrix.hpp>
+#include <boost/numeric/ublas/io.hpp>
+#include <boost/math/tools/polynomial.hpp>
+#include <iostream>
+#include <stdio.h>
+#include <stdlib.h>
+#include <cmath>
+#include <math.h>
+#include <time.h>
+#include <ctime>
+#include <iomanip>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <chrono>
+#include <functional>
+
+using namespace boost::numeric::odeint;
+using namespace std::placeholders;
+
+namespace _control_algorithm_base_
+{
+
+    // Helper function to extract matrices from json files.
+    // Example usage : Eigen::Matrix<double, 3, 3> matrix3x3_double = jsonToMatrix<double, 3, 3>(jsonMatrix);
+    // Example usage : Eigen::Matrix<float, 4, 4> matrix4x4_float = jsonToMatrix<float, 4, 4>(jsonMatrix);
+    template<typename Scalar, int Rows, int Cols>
+    inline Eigen::Matrix<Scalar, Rows, Cols> jsonToMatrix(const nlohmann::json& jsonMatrix) {
+        Eigen::Matrix<Scalar, Rows, Cols> matrix;
+        for (int i = 0; i < Rows; ++i) {
+            for (int j = 0; j < Cols; ++j) {
+                matrix(i, j) = jsonMatrix[i][j];
+            }
+        }
+        return matrix;
+    }
+    
+    // Inline template function to check NaN for scalar values
+    template <typename T>
+    void checkNaN(T value, const char* message) {
+        if (std::isnan(value)) {
+            throw std::runtime_error(message);
+        }
+    }
+
+    // Inline template function to check NaN for Eigen matrices
+    template <typename Derived>
+    void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) {
+        if (!matrix.allFinite()) {
+            throw std::runtime_error(message);
+        }
+    }
+
+
+    // Function that computes the 321 rotation matrix that transforms a vector from global to local coordinates.
+    // rotation_matrix_321_local_to_global = R3 * R2 * R1; // hence
+    // rotation_matrix_321_global_to_local = R1_transpose * R2_transpose * R3_transpose;
+    template <typename Scalar>
+    Eigen::Matrix<Scalar, 3, 3> rotationMatrix321GlobalToLocal(const Scalar roll, const Scalar pitch, const Scalar yaw) 
+    {
+        Eigen::Matrix<Scalar, 3, 3> rotation_matrix_321_global_to_local;
+        Eigen::Matrix<Scalar, 3, 3> R1_transpose;
+        Eigen::Matrix<Scalar, 3, 3> R2_transpose;
+        Eigen::Matrix<Scalar, 3, 3> R3_transpose;
+
+        R1_transpose = (Eigen::Matrix<Scalar, 3, 3>() << 
+            static_cast<Scalar>(1), static_cast<Scalar>(0), static_cast<Scalar>(0),
+            static_cast<Scalar>(0),         std::cos(roll),         std::sin(roll),
+            static_cast<Scalar>(0),        -std::sin(roll),         std::cos(roll)
+        ).finished();
+
+        R2_transpose = (Eigen::Matrix<Scalar, 3, 3>() << 
+                   std::cos(pitch), static_cast<Scalar>(0),       -std::sin(pitch),
+            static_cast<Scalar>(0), static_cast<Scalar>(1), static_cast<Scalar>(0),
+                   std::sin(pitch), static_cast<Scalar>(0),        std::cos(pitch)
+        ).finished();
+
+        R3_transpose = (Eigen::Matrix<Scalar, 3, 3>() << 
+                     std::cos(yaw),          std::sin(yaw), static_cast<Scalar>(0),
+                    -std::sin(yaw),          std::cos(yaw), static_cast<Scalar>(0),
+            static_cast<Scalar>(0), static_cast<Scalar>(0), static_cast<Scalar>(1)
+        ).finished();
+
+        rotation_matrix_321_global_to_local = R1_transpose * R2_transpose * R3_transpose;
+
+        return rotation_matrix_321_global_to_local;
+    }
+
+    // Function that computes the 321 rotation matrix that transforms a vector from local to global coordinates.
+    // rotation_matrix_321_local_to_global = R3 * R2 * R1
+    template <typename Scalar>
+    Eigen::Matrix<Scalar, 3, 3> rotationMatrix321LocalToGlobal(const Scalar roll, const Scalar pitch, const Scalar yaw)
+    {
+        Eigen::Matrix<Scalar, 3, 3> rotation_matrix_321_local_to_global;
+        Eigen::Matrix<Scalar, 3, 3> R1;
+        Eigen::Matrix<Scalar, 3, 3> R2;
+        Eigen::Matrix<Scalar, 3, 3> R3;
+
+        R1 = (Eigen::Matrix<Scalar, 3, 3>() << 
+            static_cast<Scalar>(1), static_cast<Scalar>(0), static_cast<Scalar>(0),
+            static_cast<Scalar>(0),         std::cos(roll),        -std::sin(roll),
+            static_cast<Scalar>(0),         std::sin(roll),         std::cos(roll)
+        ).finished();
+
+        R2 = (Eigen::Matrix<Scalar, 3, 3>() << 
+                   std::cos(pitch), static_cast<Scalar>(0),        std::sin(pitch),
+            static_cast<Scalar>(0), static_cast<Scalar>(1), static_cast<Scalar>(0),
+                  -std::sin(pitch), static_cast<Scalar>(0),        std::cos(pitch)
+        ).finished();
+
+        R3 = (Eigen::Matrix<Scalar, 3, 3>() << 
+                     std::cos(yaw),         -std::sin(yaw), static_cast<Scalar>(0),
+                     std::sin(yaw),          std::cos(yaw), static_cast<Scalar>(0),
+            static_cast<Scalar>(0), static_cast<Scalar>(0), static_cast<Scalar>(1)
+        ).finished();
+
+        rotation_matrix_321_local_to_global  = R3 * R2 * R1;
+
+        return rotation_matrix_321_local_to_global
+    }
+
+
+    // Function that returns a 3x3 Jacobian matrix inverse given roll and pitch angles.
+    // Example usage: double roll = 0.1;
+    //                double pitch = 0.2;
+    //                Eigen::Matrix3d jacobian_inv = jacobianMatrixInverse(roll, pitch);
+    template <typename Scalar>
+    Eigen::Matrix<Scalar, 3, 3> jacobianMatrixInverse(const Scalar roll, const Scalar pitch) {
+        // Ensure pitch is not near +/- pi/2 to avoid division by zero
+        if (std::abs(std::cos(pitch)) < static_cast<Scalar>(1e-6)) {
+            throw std::invalid_argument("Pitch value results in division by zero.");
+        }
+
+        Eigen::Matrix<Scalar, 3, 3> jacobian_inverse;
+
+        jacobian_inverse(0, 0) = static_cast<Scalar>(1);
+        jacobian_inverse(0, 1) = (std::sin(roll) * std::sin(pitch)) / std::cos(pitch);
+        jacobian_inverse(0, 2) = (std::cos(roll) * std::sin(pitch)) / std::cos(pitch);
+
+        jacobian_inverse(1, 0) = static_cast<Scalar>(0);
+        jacobian_inverse(1, 1) = std::cos(roll);
+        jacobian_inverse(1, 2) = -std::sin(roll);
+
+        jacobian_inverse(2, 0) = static_cast<Scalar>(0);
+        jacobian_inverse(2, 1) = std::sin(roll) / std::cos(pitch);
+        jacobian_inverse(2, 2) = std::cos(roll) / std::cos(pitch);
+
+        return jacobian_inverse;
+    }
+
+    // Function to evaluate a polynomial given its coefficients and a value at which to evaluate the polynomial
+    // Example usage: double value = 3.0;
+    //                Eigen::VectorXd coeffs(3);
+    //                coeffs << 1, -2, 1; // Represents the polynomial x^2 - 2x + 1
+    //                double result = evaluatePolynomial(coeffs, value);
+    template <typename VectorType, typename ScalarType>
+    ScalarType evaluatePolynomial(const VectorType coefficients, ScalarType value) {
+        ScalarType result = 0;
+        int deg = coefficients.size() - 1;
+        for (int i = 0; i <= deg; ++i) {
+            result += coefficients[i] * std::pow(value, deg - i);
+        }
+        return result;
+    }
+
+    // Define the state vector as a template
+    // Example usage : state_int<double, 78> state_vector_double;
+    // Example usage : state_int<float, 100> state_vector_float;
+    template<typename T, std::size_t N>
+    using rk4_array = boost::array<T, N>;
+
+} // namespace _control_algorithm_base_
+
+#endif  // HELPER_FUCNTIONS_HPP_

@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        main.hpp
+ * File:        flight_params.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        April 30, 2024

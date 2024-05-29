@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        control.cpp
+ * File:        control.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        April 12, 2024

@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        main.cpp
+ * File:        flight_main.cpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        April 16, 2024

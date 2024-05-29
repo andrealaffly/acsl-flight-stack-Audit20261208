@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        flight_log.hpp
+ * File:        control_algorithm_base.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        April 25, 2024
@@ -15,71 +15,16 @@
 #define CONTROL_ALGORITHM_BASE_HPP_
 
 #include "vehicle_class.hpp"
-#include <array>        // Include the header for std::array
-#include <Eigen/Dense>  // Include the Eigen library
-#include <nlohmann/json.hpp> // Include the nlohmann JSON library
-#include <boost/array.hpp>
-#include <boost/numeric/odeint.hpp>
-#include <boost/numeric/interval.hpp>
-#include <boost/numeric/odeint/stepper/runge_kutta4.hpp>
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/io.hpp>
-#include <boost/math/tools/polynomial.hpp>
-#include <iostream>
-#include <stdio.h>
-#include <stdlib.h>
-#include <cmath>
-#include <math.h>
-#include <time.h>
-#include <ctime>
-#include <iomanip>
-#include <fstream>
-#include <string>
-#include <vector>
-#include <chrono>
-#include <functional>
-
-using namespace boost::numeric::odeint;
-using namespace std::placeholders;
+#include "helper_functions.hpp"
 
 namespace _control_algorithm_base_
 {
 
-    // Helper function to extract matrices from json files.
-    // Example usage : Eigen::Matrix<double, 3, 3> matrix3x3_double = jsonToMatrix<double, 3, 3>(jsonMatrix);
-    // Example usage : Eigen::Matrix<float, 4, 4> matrix4x4_float = jsonToMatrix<float, 4, 4>(jsonMatrix);
-    template<typename Scalar, int Rows, int Cols>
-    inline Eigen::Matrix<Scalar, Rows, Cols> jsonToMatrix(const nlohmann::json& jsonMatrix) {
-        Eigen::Matrix<Scalar, Rows, Cols> matrix;
-        for (int i = 0; i < Rows; ++i) {
-            for (int j = 0; j < Cols; ++j) {
-                matrix(i, j) = jsonMatrix[i][j];
-            }
-        }
-        return matrix;
-    }
     
-    // Inline template function to check NaN for scalar values
-    template <typename T>
-    void checkNaN(T value, const char* message) {
-        if (std::isnan(value)) {
-            throw std::runtime_error(message);
-        }
-    }
 
-    // Inline template function to check NaN for Eigen matrices
-    template <typename Derived>
-    void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) {
-        if (!matrix.allFinite()) {
-            throw std::runtime_error(message);
-        }
-    }
-
-    // Define the state vector as a template
-    // Example usage : state_int<double, 78> state_vector_double;
-    // Example usage : state_int<float, 100> state_vector_float;
-    template<typename T, std::size_t N>
-    using rk4_array = boost::array<T, N>;
+    /*******************************************************************************************/
+    //                                     CLASS DEFINITION
+    /*******************************************************************************************/
 
     class controller_base
     {

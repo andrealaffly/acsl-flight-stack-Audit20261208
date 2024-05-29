@@ -1,5 +1,5 @@
 /**************************************************************************
- * File:        read_pix.cpp
+ * File:        read_pix.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        April 12, 2024
