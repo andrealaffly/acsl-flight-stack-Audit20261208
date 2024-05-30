@@ -39,50 +39,56 @@ namespace _read_pix_
     //   For reference:
     //     - https://github.com/PX4/PX4-Matrix/blob/master/matrix/Euler.hpp
     //     - https://github.com/PX4/PX4-Matrix/blob/master/matrix/Dcm.hpp
-    std::array<float, 3> read_odometryNode::quaternionToEulerAnglesRPY(float q0, float q1, float q2, float q3)
+    std::array<double, 3> read_odometryNode::quaternionToEulerAnglesRPY(double q0, double q1, double q2, double q3)
     {
-        std::array<float, 3> output;
+        std::array<double, 3> output;
         
         // Compute elements of Direction Cosine Matrix (DCM) from quaternion
-        float a = q0;
-        float b = q1;
-        float c = q2;
-        float d = q3;
-        float aa = a * a;
-        float ab = a * b;
-        float ac = a * c;
-        float ad = a * d;
-        float bb = b * b;
-        float bc = b * c;
-        float bd = b * d;
-        float cc = c * c;
-        float cd = c * d;
-        float dd = d * d;
+        double a = q0;
+        double b = q1;
+        double c = q2;
+        double d = q3;
+        double aa = a * a;
+        double ab = a * b;
+        double ac = a * c;
+        double ad = a * d;
+        double bb = b * b;
+        double bc = b * c;
+        double bd = b * d;
+        double cc = c * c;
+        double cd = c * d;
+        double dd = d * d;
 
         // Compute DCM elements
-        float dcm00 = aa + bb - cc - dd;
-        // float dcm01 = 2 * (bc - ad); // not needed by the algorithm
-        float dcm02 = 2 * (ac + bd);
-        float dcm10 = 2 * (bc + ad);
-        // float dcm11 = aa - bb + cc - dd; // not needed by the algorithm
-        float dcm12 = 2 * (cd - ab);
-        float dcm20 = 2 * (bd - ac);
-        float dcm21 = 2 * (ab + cd);
-        float dcm22 = aa - bb - cc + dd;
+        double dcm00 = aa + bb - cc - dd;
+        // double dcm01 = 2 * (bc - ad); // not needed by the algorithm
+        double dcm02 = 2 * (ac + bd);
+        double dcm10 = 2 * (bc + ad);
+        // double dcm11 = aa - bb + cc - dd; // not needed by the algorithm
+        double dcm12 = 2 * (cd - ab);
+        double dcm20 = 2 * (bd - ac);
+        double dcm21 = 2 * (ab + cd);
+        double dcm22 = aa - bb - cc + dd;
+
+        // Clamp the value of dcm20 to the range [-1, 1] to avoid domain errors with asinf
+        if (dcm20 < -1.0f) dcm20 = -1.0f;
+        if (dcm20 > 1.0f) dcm20 = 1.0f;
 
         // Compute the Euler angles from DCM
         output[1] = asinf(-dcm20);
 
+        // Handle gimbal lock cases
         if (fabs(output[1] - M_PI / 2) < 1.0e-3) {
-            output[0] = 0.0;
-            output[2] = atan2f(dcm12, dcm02);
-        }   else if (fabs(output[1] + M_PI / 2) < 1.0e-3) {
-            output[0] = 0.0;
-            output[2] = atan2f(-dcm12, -dcm02);
+            output[0] = 0.0f; // Roll
+            output[2] = atan2f(dcm12, dcm02); // Yaw
+        } else if (fabs(output[1] + M_PI / 2) < 1.0e-3) {
+            output[0] = 0.0f; // Roll
+            output[2] = atan2f(-dcm12, -dcm02); // Yaw
         } else {
-            output[0] = atan2f(dcm21, dcm22);
-            output[2] = atan2f(dcm10, dcm00);
+            output[0] = atan2f(dcm21, dcm22); // Roll
+            output[2] = atan2f(dcm10, dcm00); // Yaw
         }
+
 
         return output;
         

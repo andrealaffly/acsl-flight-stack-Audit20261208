@@ -1,0 +1,220 @@
+/**************************************************************************
+ * File:        qrbp.hpp
+ * Author:      girimugundankumar
+ * Email:       girimugundan@vt.edu
+ * Date:        May 29, 2024
+ * 
+ * Description: Vehicle Information of the QRBP with the NACA 0012 wings 
+ *              and the Velox V2808 kv1300 motors used in all the control
+ *              algorithms
+ * 
+ * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
+ **************************************************************************/
+
+/*
+  ______      .______      .______   .______   
+ /  __  \     |   _  \     |   _  \  |   _  \  
+|  |  |  |    |  |_)  |    |  |_)  | |  |_)  | 
+|  |  |  |    |      /     |   _  <  |   ___/  
+|  `--'  '--. |  |\  \----.|  |_)  | |  |      
+ \_____\_____\| _| `._____||______/  | _|      
+                                               
+*/
+
+#ifndef QRBP_HPP_
+#define QRBP_HPP_
+
+#include <Eigen/Dense>           // Include the Eigen library
+#include <cmath>
+#include <math.h>
+
+namespace _qrbp_{
+        
+    // Constants
+    inline constexpr double G = 9.81;
+    inline constexpr double RHO_HAT = 1.225;
+    inline constexpr double PI = 3.1415;
+    inline constexpr double PIHALF = (PI/2);
+    inline constexpr double DEG2RAD = (PI/180);
+    inline constexpr double RAD2DEG = (180/PI);
+
+    // Vehicle and Environment Defines
+    inline constexpr double MASS = 1.803466;                                       // mass of vehicle                [Kg]                                      
+    inline constexpr double LX = 0.18;                                             // dist to motor along x^J         [m]
+    inline constexpr double LY = 0.17;                                             // dist to motor along y^J         [m]
+    inline constexpr double LZ_S = 0.085;                                          // dist to aero center of stabs    [m]
+    inline constexpr double SPAN_W = 0.75;                                         // span of wings                   [m]
+    inline constexpr double CHORD_W = 0.18;                                        // chord of wings                  [m]
+    inline constexpr double SPAN_S = 0.255;                                        // span of stabs                   [m]
+    inline constexpr double CHORD_S = 0.0625;                                      // chord of stabs                  [m]
+    inline constexpr double PLANFORM_AREA_W = (2.0 * SPAN_W * CHORD_S);            // planform area of wings        [m^2]
+    inline constexpr double PLANFORM_AREA_S = (2.0 * SPAN_S * CHORD_S);            // planform area of stabs        [m^2]
+    inline constexpr double DYN_PRESS_COEFF_W = (0.5 * RHO_HAT * PLANFORM_AREA_W);     
+    inline constexpr double DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
+
+    // Thrust Normalizeing polynomials are hardcoded!
+    // Take care coding this from matlab. check the documentation for the polyval function.
+    // The polynomails are reversed!.
+    inline constexpr double CT_MOTOR =  0.1017;                                    // motor torque coeff              [-]
+    inline constexpr double MAX_THRUST = 18;                                       // max allowed thrust per motor    [N]
+    inline constexpr double MIN_THRUST = 0.3;                                      // min allowed thrust per motor    [N]
+
+    // A matrix of the roll_ref filter
+    const Eigen::Matrix2d A_filter_roll_ref = (Eigen::Matrix2d() << 
+                                                    -15, -225, 
+                                                    1,   0 
+                                                ).finished(); 
+
+    // B matrix of the roll_ref filter
+    const Eigen::Vector2d B_filter_roll_ref = Eigen::Vector2d(1, 0); 
+
+    // C matrix of the roll_ref filter
+    const Eigen::RowVector2d C_filter_roll_ref = Eigen::RowVector2d(225, 0); 
+
+    // D matrix of the roll_ref filter
+    const int D_filter_roll_ref = 0; 
+
+    // A matrix of the pitch_ref filter
+    const Eigen::Matrix2d A_filter_pitch_ref = (Eigen::Matrix2d() << 
+                                                    -15, -225, 
+                                                    1,   0 
+                                                ).finished(); 
+
+    // B matrix of the pitch_ref filter
+    const Eigen::Vector2d B_filter_pitch_ref = Eigen::Vector2d(1, 0); 
+
+    // C matrix of the pitch_ref filter
+    const Eigen::RowVector2d C_filter_pitch_ref = Eigen::RowVector2d(225, 0); 
+
+    // D matrix of the pitch_ref filter
+    const int D_filter_pitch_ref = 0; 
+    
+    // Polynomial coefficients vector to evaluate the Commanded Thrust [-] based on the Thrust in Newton
+    // TMotor F35A - Velox V2808 Kv1300
+    const Eigen::VectorXd thrust_polynomial_coeff_qrbp = (Eigen::VectorXd(8) << 
+                                                            0.000000030316084940690649384320061064321,
+                                                           -0.000001814468657920738862350290739045,
+                                                            0.000042434512948142268497307011410058,
+                                                           -0.00050487431926448940282259325584846,
+                                                            0.0035249290604740459061094970394379,
+                                                           -0.017552333963129614080589391278409,
+                                                            0.1149654034760465154407782506496,
+                                                            0.011001286689392602777259888569006
+                                                        ).finished();
+
+    // Weight vector of the qrbp
+    const Eigen::VectorXd weight_vect = (Eigen::VectorXd(3) << 
+                                            0.0,
+                                            0.0,
+                                            MASS * G
+                                        ).finished();
+
+    
+    // Mixer Matrix - This captures the necessary constants within the lambda function and initializes the
+    // mixer_matrix_quadcopter with the resulting matrix.
+    // [1/4, -1/(4*l_y),  1/(4*l_x),  1/(4*c_t)]
+    // [1/4,  1/(4*l_y),  1/(4*l_x), -1/(4*c_t)]
+    // [1/4,  1/(4*l_y), -1/(4*l_x),  1/(4*c_t)]
+    // [1/4, -1/(4*l_y), -1/(4*l_x), -1/(4*c_t)]
+    const Eigen::Matrix4d mixer_matrix_qrbp = []() {
+        Eigen::Matrix4d mat; // 4 rows, 4 columns
+            
+        // Assign values element-by-element
+        mat(0, 0) =  1.0f / 4.0f;
+        mat(0, 1) = -1.0f / (4.0f * LY);
+        mat(0, 2) =  1.0f / (4.0f * LX);
+        mat(0, 3) =  1.0f / (4.0f * CT_MOTOR); 
+
+        mat(1, 0) =  1.0f / 4.0f;
+        mat(1, 1) =  1.0f / (4.0f * LY);
+        mat(1, 2) = -1.0f / (4.0f * LX);
+        mat(1, 3) =  1.0f / (4.0f * CT_MOTOR); 
+
+        mat(2, 0) =  1.0f / 4.0f;
+        mat(2, 1) =  1.0f / (4.0f * LY);
+        mat(2, 2) =  1.0f / (4.0f * LX);
+        mat(2, 3) = -1.0f / (4.0f * CT_MOTOR); 
+
+        mat(3, 0) =  1.0f / 4.0f;
+        mat(3, 1) = -1.0f / (4.0f * LY);
+        mat(3, 2) = -1.0f / (4.0f * LX);
+        mat(3, 3) = -1.0f / (4.0f * CT_MOTOR); 
+
+        return mat; 
+    }();
+
+
+
+    // Matrix of inertia
+    // [kg*m^2] inertia matrix of the vehicle system (drone frame + box + propellers) expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    const Eigen::Matrix3d inertia_matrix = (Eigen::Matrix3d() << 
+                                                0.051121,  0.000023,  0.000035,
+                                                0.000023,  0.038007, -0.000028,
+                                                0.000035, -0.000028,  0.073081
+                                            ).finished(); 
+
+
+
+    // Angles for the wings and stabilizers
+    struct AeroAngles {
+        double alpha;     // Angle of attack at the center of mass
+        double alpha_up;  // Angle of attack of the upper wing
+        double alpha_lw;  // Angle of attack of the lower wing
+        double beta;      // Side slip angle at the center of mass
+        double beta_lt;   // Side slip angle for the left stabilizer
+        double beta_rt;   // Side slip angle for the right stabilizer
+    };
+
+
+
+    // Inline function to compute the Aerodynamic angles for the NACA-0012 airfoil
+    inline AeroAngles computeAeroAnglesNACA0012(const double u, const double v, const double w, 
+                                                const double w_x, const double w_y, const double w_z)
+    {
+        AeroAngles angles;
+        
+        // Precompute common expressions
+        double u_sq = u * u;
+        double w_sq = w * w;
+        double LY_wz = LY * w_z;
+        double LY_wx = LY * w_x;
+
+        // Compute intermediate values
+        double c2 = -(w - LX * w_y);
+        double c3 = -(w + LX * w_y);
+        double c4 = sqrt(u_sq + w_sq);
+        double c5 = sqrt((u + LY_wz) * (u + LY_wz) + (w - LY_wx) * (w - LY_wx));
+        double c6 = sqrt((u - LY_wz) * (u - LY_wz) + (w + LY_wx) * (w + LY_wx));
+
+        double n1 = c4;
+        double n2 = sqrt(u_sq + c2 * c2);
+        double n3 = sqrt(u_sq + c3 * c3);
+        double n4 = sqrt(v * v + c4 * c4);
+        double n5 = sqrt(v * v + c5 * c5);
+        double n6 = sqrt(v * v + c6 * c6);
+
+        // Compute the angle of attack at the center of mass
+        angles.alpha = (n1 <= 0.01f) ? 0.0f : atan2(u, -w);
+
+        // Compute the angle of attack of the upper wing
+        angles.alpha_up = (n2 <= 0.01f) ? 0.0f : atan2(u, c2);
+
+        // Compute the angle of attack of the lower wing
+        angles.alpha_lw = (n3 <= 0.01f) ? 0.0f : atan2(u, c3);
+
+        // Compute the side slip angle at the center of mass
+        angles.beta = (n4 <= 0.01f) ? 0.0f : atan2(v, c4);
+
+        // Compute the side slip angle for the left stabilizer
+        angles.beta_lt = (n5 <= 0.01f) ? 0.0f : atan2(v, c5);
+
+        // Compute the side slip angle for the right stabilizer
+        angles.beta_rt = (n6 <= 0.01f) ? 0.0f : atan2(v, c6);
+
+        return angles;
+    }
+
+} // namespace _qrbp_
+
+#endif  // CONTROLLERS_PID_HPP_

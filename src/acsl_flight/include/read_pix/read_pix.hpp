@@ -62,7 +62,7 @@ private:
   flight_params* flight_params_ptr;
 
   // Prototype function for calculating the euler angles from quaternions
-  std::array<float, 3> quaternionToEulerAnglesRPY(float q0, float q1, float q2, float q3);
+  std::array<double, 3> quaternionToEulerAnglesRPY(double q0, double q1, double q2, double q3);
 
   // Private variable for initial vehicle state.
   struct init_state
@@ -70,13 +70,13 @@ private:
     bool init = false;
     
     // Member variables
-    float x = 0.0;                     // position along x-axis in I - NED earth-fixed frame [m]
-    float y = 0.0;                     // position along y-axis in I - NED earth-fixed frame [m]
-    float z = 0.0;                     // position along z-axis in I - NED earth-fixed frame [m]
-    std::array<float, 3> EulerRPY;     // Euler Roll Pitch Yaw for computation
-    float roll = 0.0;                  // Euler Roll  [rad]
-    float pitch = 0.0;                 // Euler Pitch [rad]
-    float yaw = 0.0;                   // Euler Yaw   [rad]
+    double x = 0.0;                     // position along x-axis in I - NED earth-fixed frame [m]
+    double y = 0.0;                     // position along y-axis in I - NED earth-fixed frame [m]
+    double z = 0.0;                     // position along z-axis in I - NED earth-fixed frame [m]
+    std::array<double, 3> EulerRPY;     // Euler Roll Pitch Yaw for computation
+    double roll = 0.0;                  // Euler Roll  [rad]
+    double pitch = 0.0;                 // Euler Pitch [rad]
+    double yaw = 0.0;                   // Euler Yaw   [rad]
     Quaternionf yaw_quaternion;        // Quaternion offset in yaw in I - NED earth-fixed frame [-]
   } initvals; 
 
@@ -87,7 +87,7 @@ private:
   Quaternionf zeroed_quaternion;
 
   // Euler Roll Pitch Yaw for computation
-  std::array<float, 3> EulerRPY;
+  std::array<double, 3> EulerRPY;
 
 };
 

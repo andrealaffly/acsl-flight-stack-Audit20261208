@@ -18,9 +18,7 @@
 #include "helper_functions.hpp"
 
 namespace _control_algorithm_base_
-{
-
-    
+{  
 
     /*******************************************************************************************/
     //                                     CLASS DEFINITION
@@ -45,22 +43,22 @@ namespace _control_algorithm_base_
             virtual void update(double time,
                                 double star_time,
                                 double end_time, 
-                                float x,
-                                float y,
-                                float z,
-                                float vx,
-                                float vy,
-                                float vz,
-                                float q0,
-                                float q1,
-                                float q2,
-                                float q3,
-                                float roll,
-                                float pitch,
-                                float yaw,
-                                float w_x,
-                                float w_y,
-                                float w_z) = 0;
+                                double x,
+                                double y,
+                                double z,
+                                double vx,
+                                double vy,
+                                double vz,
+                                double q0,
+                                double q1,
+                                double q2,
+                                double q3,
+                                double roll,
+                                double pitch,
+                                double yaw,
+                                double w_x,
+                                double w_y,
+                                double w_z) = 0;
 
             // Controller run
             virtual void run(const double time_step_rk4_) = 0;
@@ -77,21 +75,6 @@ namespace _control_algorithm_base_
 
             
         protected:
-            // Inline virtual method to check NaN for scalar values
-            virtual void checkNaN(double value, const char* message) const {
-                if (std::isnan(value)) {
-                    throw std::runtime_error(message);
-                }
-            }
-
-            // Inline template method to check NaN for Eigen matrices
-            template <typename Derived>
-            void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) const {
-                if (!matrix.allFinite()) {
-                    throw std::runtime_error(message);
-                }
-            }
-
             // Thrust values - Control Input from the controller.
             Eigen::Vector<float, 8> control_input;             
 

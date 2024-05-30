@@ -25,7 +25,7 @@ struct flight_params {
     double arm_time;
 
     // 2. Minimum thrust to motors after arm
-    float min_thrust_after_arm;
+    double min_thrust_after_arm;
 
     // 3. Flight Start time
     double start_time;

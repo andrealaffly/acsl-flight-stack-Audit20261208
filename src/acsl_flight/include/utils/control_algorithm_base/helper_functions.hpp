@@ -13,7 +13,6 @@
 #ifndef HELPER_FUNCTIONS_HPP_
 #define HELPER_FUNCTIONS_HPP_
 
-
 #include <array>                 // Include the header for std::array
 #include <Eigen/Dense>           // Include the Eigen library
 #include <nlohmann/json.hpp>     // Include the nlohmann JSON library
@@ -40,6 +39,7 @@
 
 using namespace boost::numeric::odeint;
 using namespace std::placeholders;
+using namespace Eigen;
 
 namespace _control_algorithm_base_
 {
@@ -57,10 +57,10 @@ namespace _control_algorithm_base_
         }
         return matrix;
     }
-    
+
     // Inline template function to check NaN for scalar values
     template <typename T>
-    void checkNaN(T value, const char* message) {
+    inline void checkNaN(T value, const char* message) {
         if (std::isnan(value)) {
             throw std::runtime_error(message);
         }
@@ -68,18 +68,23 @@ namespace _control_algorithm_base_
 
     // Inline template function to check NaN for Eigen matrices
     template <typename Derived>
-    void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) {
+    inline void checkNaN(const Eigen::MatrixBase<Derived>& matrix, const char* message) {
         if (!matrix.allFinite()) {
             throw std::runtime_error(message);
         }
     }
 
+    // Function to initialize a fixed-size Eigen matrix to zero
+    template <typename MatrixType>
+    inline void initMat(MatrixType& matrix) {
+        matrix.setZero();
+    }
 
     // Function that computes the 321 rotation matrix that transforms a vector from global to local coordinates.
     // rotation_matrix_321_local_to_global = R3 * R2 * R1; // hence
     // rotation_matrix_321_global_to_local = R1_transpose * R2_transpose * R3_transpose;
     template <typename Scalar>
-    Eigen::Matrix<Scalar, 3, 3> rotationMatrix321GlobalToLocal(const Scalar roll, const Scalar pitch, const Scalar yaw) 
+    inline Eigen::Matrix<Scalar, 3, 3> rotationMatrix321GlobalToLocal(const Scalar roll, const Scalar pitch, const Scalar yaw) 
     {
         Eigen::Matrix<Scalar, 3, 3> rotation_matrix_321_global_to_local;
         Eigen::Matrix<Scalar, 3, 3> R1_transpose;
@@ -112,7 +117,7 @@ namespace _control_algorithm_base_
     // Function that computes the 321 rotation matrix that transforms a vector from local to global coordinates.
     // rotation_matrix_321_local_to_global = R3 * R2 * R1
     template <typename Scalar>
-    Eigen::Matrix<Scalar, 3, 3> rotationMatrix321LocalToGlobal(const Scalar roll, const Scalar pitch, const Scalar yaw)
+    inline Eigen::Matrix<Scalar, 3, 3> rotationMatrix321LocalToGlobal(const Scalar roll, const Scalar pitch, const Scalar yaw)
     {
         Eigen::Matrix<Scalar, 3, 3> rotation_matrix_321_local_to_global;
         Eigen::Matrix<Scalar, 3, 3> R1;
@@ -139,16 +144,15 @@ namespace _control_algorithm_base_
 
         rotation_matrix_321_local_to_global  = R3 * R2 * R1;
 
-        return rotation_matrix_321_local_to_global
+        return rotation_matrix_321_local_to_global;
     }
-
 
     // Function that returns a 3x3 Jacobian matrix inverse given roll and pitch angles.
     // Example usage: double roll = 0.1;
     //                double pitch = 0.2;
     //                Eigen::Matrix3d jacobian_inv = jacobianMatrixInverse(roll, pitch);
     template <typename Scalar>
-    Eigen::Matrix<Scalar, 3, 3> jacobianMatrixInverse(const Scalar roll, const Scalar pitch) {
+    inline Eigen::Matrix<Scalar, 3, 3> jacobianMatrixInverse(const Scalar roll, const Scalar pitch) {
         // Ensure pitch is not near +/- pi/2 to avoid division by zero
         if (std::abs(std::cos(pitch)) < static_cast<Scalar>(1e-6)) {
             throw std::invalid_argument("Pitch value results in division by zero.");
@@ -171,17 +175,41 @@ namespace _control_algorithm_base_
         return jacobian_inverse;
     }
 
+    // Function that returns a 3x3 Aerodynamic rotation matrix from Wind to Local frame.
+    // Example usage: float alpha
+    //                float beta
+    //                Eigen::Matrix3f R_W_J = aeroDCMQuadNED(alpha, beta)
+    template <typename Scalar>
+    inline Eigen::Matrix<Scalar, 3, 3> aeroDCMQuadNED(const Scalar alpha, const Scalar beta) {
+
+        Eigen::Matrix<Scalar, 3, 3> DCMQuadNED;
+
+        DCMQuadNED(0, 0) = -(std::cos(beta) * std::sin(alpha));
+        DCMQuadNED(0, 1) = (std::sin(alpha) * std::sin(beta));
+        DCMQuadNED(0, 2) = -(std::cos(alpha));
+
+        DCMQuadNED(1, 0) = std::sin(beta);
+        DCMQuadNED(1, 1) = std::cos(beta);
+        DCMQuadNED(1, 2) = static_cast<Scalar>(0);
+
+        DCMQuadNED(2, 0) = (std::cos(alpha) * std::cos(beta));
+        DCMQuadNED(2, 1) = -(std::cos(alpha) * std::sin(beta));
+        DCMQuadNED(2, 2) = -(std::sin(alpha));
+
+        return DCMQuadNED;
+    }
+
     // Function to evaluate a polynomial given its coefficients and a value at which to evaluate the polynomial
     // Example usage: double value = 3.0;
     //                Eigen::VectorXd coeffs(3);
     //                coeffs << 1, -2, 1; // Represents the polynomial x^2 - 2x + 1
     //                double result = evaluatePolynomial(coeffs, value);
     template <typename VectorType, typename ScalarType>
-    ScalarType evaluatePolynomial(const VectorType coefficients, ScalarType value) {
+    inline ScalarType evaluatePolynomial(const VectorType coefficients, ScalarType value) {
         ScalarType result = 0;
-        int deg = coefficients.size() - 1;
-        for (int i = 0; i <= deg; ++i) {
-            result += coefficients[i] * std::pow(value, deg - i);
+        for (int i = 0, deg = coefficients.size() - 1; deg >= 0; deg--, i++)
+        {
+            result += coefficients[i] * std::pow(value, deg);
         }
         return result;
     }
@@ -194,4 +222,4 @@ namespace _control_algorithm_base_
 
 } // namespace _control_algorithm_base_
 
-#endif  // HELPER_FUCNTIONS_HPP_
+#endif  // HELPER_FUNCTIONS_HPP_

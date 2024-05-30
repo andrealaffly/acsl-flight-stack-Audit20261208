@@ -24,12 +24,9 @@
 #include "flight_params.hpp"
 
 /// ------- ADD CONTROLLER INCLUDES -------- ///
-#include "MRAC_PID.hpp"
+#include "PID.hpp"
 
 /// ------------- USER DEFINED ------------- ///
-// -> Controller rate 
-// -> TODO: Make it a readable from JSON file. 
-// #define CONTROL_RATE 0.01
 // -> Pixhawk vehicle mode command message pacakge definitions
 inline constexpr uint8_t TARGET_SYSTEM = 1;
 inline constexpr uint8_t TARGET_COMPONENT = 1;
@@ -81,6 +78,8 @@ private:
 
   float get_min_thrust();
 
+  float get_zero_thrust();
+
   /// Common synced initial timestamp - synced with controlNode
   std::atomic<uint64_t> timestamp_initial_;   
 
@@ -102,9 +101,6 @@ private:
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr publisher_offboard_control_mode_;
 
   uint offboard_flag_; // Flag for the arm/disarm logic
-
-  /// Function to create the control objects.
-  void create_controller_objects();
 
   /// Function that runs the control loop
   void run();
@@ -147,7 +143,7 @@ private:
   void debug2screen();
 
   /// ------- CREATE CONTROLLER OBJECT -------- ///
-  _mrac_pid_::mrac_pid mrac_pid_controller;
+  _pid_::pid pid_controller;
 
 };
 }    // namespace _control_

@@ -21,9 +21,6 @@ namespace _control_
     {
         /// Set offboard flag to 0.
         offboard_flag_ = 0; 
-        
-        /// Create the controller objects
-        create_controller_objects();
 
         using std::placeholders::_1;
 
@@ -202,6 +199,11 @@ namespace _control_
         return flight_params_ptr->min_thrust_after_arm;
     }
 
+    float controlNode::get_zero_thrust()
+    {
+        return MOTOR_ZERO_THRUST;
+    }
+
 
     /***********************************************************************************************/
     /*                                  MAIN CONTROL LOOP                                          */
@@ -228,14 +230,14 @@ namespace _control_
 
                     // Publish a control message to keep the pixhawk satisfied for a constant offboard signal
                     publish_offboard_control_mode();
-                    publish_actuator_motors(MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST);
+                    publish_actuator_motors(get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust());
 
                     // Change the state machine to state 1
                     offboard_flag_ = 1;                    
@@ -251,10 +253,10 @@ namespace _control_
                                             get_min_thrust(),
                                             get_min_thrust(),
                                             get_min_thrust(),
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST,
-                                            MOTOR_ZERO_THRUST);
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust(),
+                                            get_zero_thrust());
                 } else if (time_current_ > flight_params_ptr->start_time) {
                     // Change the state machine to state 2
                     offboard_flag_ = 2;
@@ -296,55 +298,49 @@ namespace _control_
     /***********************************************************************************************/
     /*                                  CONTROL ALGORITHMS                                         */
     /***********************************************************************************************/
-    // Specify your controllers here
-    void controlNode::create_controller_objects()
-    {
-        RCLCPP_INFO(this->get_logger(), "Initated Controllers");
-    }
-
     // Add your controller to the switch case statement and the controllers can be picked in the flight_main_params.json
     void controlNode::compute_and_publish_control(int controller_choice)
     {
         switch (controller_choice)
         {
-            case 1: // MRAC_PID QuadBiplane
+            case 1: // PID QuadBiplane
 
                 // Update the states and trajectories and compute some matrices.
-                mrac_pid_controller.update(vehicle_ptr->get_controltime(),
-                                           flight_params_ptr->start_time,
-                                           flight_params_ptr->end_time,
-                                           vehicle_ptr->get_x(),
-                                           vehicle_ptr->get_y(),
-                                           vehicle_ptr->get_z(),
-                                           vehicle_ptr->get_vx(),
-                                           vehicle_ptr->get_vy(),
-                                           vehicle_ptr->get_vz(),
-                                           0,
-                                           0,
-                                           0,
-                                           0,
-                                           vehicle_ptr->get_roll(),
-                                           vehicle_ptr->get_pitch(),
-                                           vehicle_ptr->get_yaw(),
-                                           vehicle_ptr->get_rollspeed(),
-                                           vehicle_ptr->get_pitchspeed(),
-                                           vehicle_ptr->get_yawspeed());
+                pid_controller.update(vehicle_ptr->get_controltime(),
+                                        flight_params_ptr->start_time,
+                                        flight_params_ptr->end_time,
+                                        vehicle_ptr->get_x(),
+                                        vehicle_ptr->get_y(),
+                                        vehicle_ptr->get_z(),
+                                        vehicle_ptr->get_vx(),
+                                        vehicle_ptr->get_vy(),
+                                        vehicle_ptr->get_vz(),
+                                        vehicle_ptr->get_q0(),
+                                        vehicle_ptr->get_q1(),
+                                        vehicle_ptr->get_q2(),
+                                        vehicle_ptr->get_q3(),
+                                        vehicle_ptr->get_roll(),
+                                        vehicle_ptr->get_pitch(),
+                                        vehicle_ptr->get_yaw(),
+                                        vehicle_ptr->get_rollspeed(),
+                                        vehicle_ptr->get_pitchspeed(),
+                                        vehicle_ptr->get_yawspeed());
 
                 // Process the dynamics and do the integration.
-                mrac_pid_controller.run(get_rk4_timestep());
+                pid_controller.run(get_rk4_timestep());
 
                 // Publish the command
                 publish_offboard_control_mode();
-                publish_actuator_motors(mrac_pid_controller.get_t1(), 
-                                        mrac_pid_controller.get_t2(), 
-                                        mrac_pid_controller.get_t3(), 
-                                        mrac_pid_controller.get_t4(), 
-                                        MOTOR_ZERO_THRUST, 
-                                        MOTOR_ZERO_THRUST, 
-                                        MOTOR_ZERO_THRUST, 
-                                        MOTOR_ZERO_THRUST);
+                publish_actuator_motors(pid_controller.get_t1(), 
+                                        pid_controller.get_t2(), 
+                                        pid_controller.get_t3(), 
+                                        pid_controller.get_t4(), 
+                                        get_zero_thrust(), 
+                                        get_zero_thrust(), 
+                                        get_zero_thrust(), 
+                                        get_zero_thrust());
                 break;
-            case 2: // MRAC_PID_PP QuadBiplane
+            case 2: // MRAC_PID QuadBiplane
                 publish_offboard_control_mode();
                 publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
                 break;
