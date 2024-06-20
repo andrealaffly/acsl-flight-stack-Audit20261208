@@ -272,7 +272,7 @@ class pid : public controller_base, public blackbox
     void model(const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, double t);
 
     // Create a RungeKutta object.
-    runge_kutta4<rk4_array<double, 10>> rk4;
+    boost::numeric::odeint::runge_kutta4<rk4_array<double, 10>> rk4;
 
     // Define the internal parameter members of the controller 
     controller_interal_parameters cip;

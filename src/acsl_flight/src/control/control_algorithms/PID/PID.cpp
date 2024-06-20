@@ -76,6 +76,18 @@ void pid::logInitHeaders() {
 
     oss << ", "
         << "Controller Time [s], "
+        << "Position x [m], "
+        << "Position y [m], "
+        << "Position z [m], "
+        << "Velocity x [m/s], "
+        << "Velocity y [m/s], "
+        << "Velocity z [m/s], "
+        << "Phi [rad], "
+        << "Theta [rad], "
+        << "Psi [rad], "
+        << "Phi rate [rad/s], "
+        << "Theta rate [rad/s], "
+        << "Psi rate [rad/s], "
         ;     
 
 
@@ -661,7 +673,8 @@ void pid::run(const double time_step_rk4_) {
     compute_normalized_thrusts();
 
     // 7. Do the integration
-    rk4.do_step(std::bind(&pid::model, this, _1, _2, _3), y, cim.t, time_step_rk4_);
+     rk4.do_step(boost::bind(&pid::model, this, bph::_1, bph::_2, bph::_3),
+                 y, cim.t, time_step_rk4_);
     
     // 8. Log the Data after all the calculataions
     logLogData();

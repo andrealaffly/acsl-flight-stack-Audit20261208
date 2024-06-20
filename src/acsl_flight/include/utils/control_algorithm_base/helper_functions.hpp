@@ -13,10 +13,12 @@
 #ifndef HELPER_FUNCTIONS_HPP_
 #define HELPER_FUNCTIONS_HPP_
 
-#include <array>                 // Include the header for std::array
-#include <Eigen/Dense>           // Include the Eigen library
-#include <nlohmann/json.hpp>     // Include the nlohmann JSON library
+#include <array>                         // Include the header for std::array
+#include <Eigen/Dense>                   // Include the Eigen library
+#include <nlohmann/json.hpp>             // Include the nlohmann JSON library
 #include <boost/array.hpp>
+#include <boost/bind/bind.hpp>           // Include the correct header for bind
+#include <boost/bind/placeholders.hpp>   // Include the placeholders
 #include <boost/numeric/odeint.hpp>
 #include <boost/numeric/interval.hpp>
 #include <boost/numeric/odeint/stepper/runge_kutta4.hpp>
@@ -37,9 +39,8 @@
 #include <chrono>
 #include <functional>
 
-using namespace boost::numeric::odeint;
-using namespace std::placeholders;
 using namespace Eigen;
+namespace bph = boost::placeholders; // Use the correct namespace
 
 namespace _control_algorithm_base_
 {
@@ -92,21 +93,21 @@ namespace _control_algorithm_base_
         Eigen::Matrix<Scalar, 3, 3> R3_transpose;
 
         R1_transpose = (Eigen::Matrix<Scalar, 3, 3>() << 
-            static_cast<Scalar>(1), static_cast<Scalar>(0), static_cast<Scalar>(0),
-            static_cast<Scalar>(0),         std::cos(roll),         std::sin(roll),
-            static_cast<Scalar>(0),        -std::sin(roll),         std::cos(roll)
+            static_cast<Scalar>(1.0), static_cast<Scalar>(0.0), static_cast<Scalar>(0.0),
+            static_cast<Scalar>(0.0),           std::cos(roll),           std::sin(roll),
+            static_cast<Scalar>(0.0),          -std::sin(roll),           std::cos(roll)
         ).finished();
 
         R2_transpose = (Eigen::Matrix<Scalar, 3, 3>() << 
-                   std::cos(pitch), static_cast<Scalar>(0),       -std::sin(pitch),
-            static_cast<Scalar>(0), static_cast<Scalar>(1), static_cast<Scalar>(0),
-                   std::sin(pitch), static_cast<Scalar>(0),        std::cos(pitch)
+                     std::cos(pitch), static_cast<Scalar>(0.0),         -std::sin(pitch),
+            static_cast<Scalar>(0.0), static_cast<Scalar>(1.0), static_cast<Scalar>(0.0),
+                     std::sin(pitch), static_cast<Scalar>(0.0),          std::cos(pitch)
         ).finished();
 
         R3_transpose = (Eigen::Matrix<Scalar, 3, 3>() << 
-                     std::cos(yaw),          std::sin(yaw), static_cast<Scalar>(0),
-                    -std::sin(yaw),          std::cos(yaw), static_cast<Scalar>(0),
-            static_cast<Scalar>(0), static_cast<Scalar>(0), static_cast<Scalar>(1)
+                       std::cos(yaw),            std::sin(yaw), static_cast<Scalar>(0.0),
+                      -std::sin(yaw),            std::cos(yaw), static_cast<Scalar>(0.0),
+            static_cast<Scalar>(0.0), static_cast<Scalar>(0.0), static_cast<Scalar>(1.0)
         ).finished();
 
         rotation_matrix_321_global_to_local = R1_transpose * R2_transpose * R3_transpose;
@@ -125,21 +126,21 @@ namespace _control_algorithm_base_
         Eigen::Matrix<Scalar, 3, 3> R3;
 
         R1 = (Eigen::Matrix<Scalar, 3, 3>() << 
-            static_cast<Scalar>(1), static_cast<Scalar>(0), static_cast<Scalar>(0),
-            static_cast<Scalar>(0),         std::cos(roll),        -std::sin(roll),
-            static_cast<Scalar>(0),         std::sin(roll),         std::cos(roll)
+            static_cast<Scalar>(1.0), static_cast<Scalar>(0.0), static_cast<Scalar>(0.0),
+            static_cast<Scalar>(0.0),           std::cos(roll),          -std::sin(roll),
+            static_cast<Scalar>(0.0),           std::sin(roll),           std::cos(roll)
         ).finished();
 
         R2 = (Eigen::Matrix<Scalar, 3, 3>() << 
-                   std::cos(pitch), static_cast<Scalar>(0),        std::sin(pitch),
-            static_cast<Scalar>(0), static_cast<Scalar>(1), static_cast<Scalar>(0),
-                  -std::sin(pitch), static_cast<Scalar>(0),        std::cos(pitch)
+                     std::cos(pitch), static_cast<Scalar>(0.0),          std::sin(pitch),
+            static_cast<Scalar>(0.0), static_cast<Scalar>(1.0), static_cast<Scalar>(0.0),
+                    -std::sin(pitch), static_cast<Scalar>(0.0),          std::cos(pitch)
         ).finished();
 
         R3 = (Eigen::Matrix<Scalar, 3, 3>() << 
-                     std::cos(yaw),         -std::sin(yaw), static_cast<Scalar>(0),
-                     std::sin(yaw),          std::cos(yaw), static_cast<Scalar>(0),
-            static_cast<Scalar>(0), static_cast<Scalar>(0), static_cast<Scalar>(1)
+                       std::cos(yaw),           -std::sin(yaw), static_cast<Scalar>(0.0),
+                       std::sin(yaw),            std::cos(yaw), static_cast<Scalar>(0.0),
+            static_cast<Scalar>(0.0), static_cast<Scalar>(0.0), static_cast<Scalar>(1.0)
         ).finished();
 
         rotation_matrix_321_local_to_global  = R3 * R2 * R1;
@@ -160,15 +161,15 @@ namespace _control_algorithm_base_
 
         Eigen::Matrix<Scalar, 3, 3> jacobian_inverse;
 
-        jacobian_inverse(0, 0) = static_cast<Scalar>(1);
+        jacobian_inverse(0, 0) = static_cast<Scalar>(1.0);
         jacobian_inverse(0, 1) = (std::sin(roll) * std::sin(pitch)) / std::cos(pitch);
         jacobian_inverse(0, 2) = (std::cos(roll) * std::sin(pitch)) / std::cos(pitch);
 
-        jacobian_inverse(1, 0) = static_cast<Scalar>(0);
+        jacobian_inverse(1, 0) = static_cast<Scalar>(0.0);
         jacobian_inverse(1, 1) = std::cos(roll);
         jacobian_inverse(1, 2) = -std::sin(roll);
 
-        jacobian_inverse(2, 0) = static_cast<Scalar>(0);
+        jacobian_inverse(2, 0) = static_cast<Scalar>(0.0);
         jacobian_inverse(2, 1) = std::sin(roll) / std::cos(pitch);
         jacobian_inverse(2, 2) = std::cos(roll) / std::cos(pitch);
 
@@ -190,7 +191,7 @@ namespace _control_algorithm_base_
 
         DCMQuadNED(1, 0) = std::sin(beta);
         DCMQuadNED(1, 1) = std::cos(beta);
-        DCMQuadNED(1, 2) = static_cast<Scalar>(0);
+        DCMQuadNED(1, 2) = static_cast<Scalar>(0.0);
 
         DCMQuadNED(2, 0) = (std::cos(alpha) * std::cos(beta));
         DCMQuadNED(2, 1) = -(std::cos(alpha) * std::sin(beta));
@@ -219,6 +220,7 @@ namespace _control_algorithm_base_
     // Example usage : state_int<float, 100> state_vector_float;
     template<typename T, std::size_t N>
     using rk4_array = boost::array<T, N>;
+    
 
 } // namespace _control_algorithm_base_
 

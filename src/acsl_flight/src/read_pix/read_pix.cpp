@@ -119,13 +119,13 @@ namespace _read_pix_
             initvals.yaw = initvals.EulerRPY[2];
 
             // Compute the quaternion offset in yaw
-            initvals.yaw_quaternion = Quaternionf(cos(initvals.yaw/2),
+            initvals.yaw_quaternion = Quaterniond(cos(initvals.yaw/2.0),
                                                   0,
                                                   0,
-                                                  sin(initvals.yaw/2));
+                                                  sin(initvals.yaw/2.0));
 
             // Load in the quaternion from the pixhawk
-            quaternion_pix = Quaternionf(msg->q[0],
+            quaternion_pix = Quaterniond(msg->q[0],
                                          msg->q[1],
                                          msg->q[2],
                                          msg->q[3]);
@@ -136,22 +136,22 @@ namespace _read_pix_
             // ------------------------------------------------------------- > Set Values < --
             // Set the initial values as zero in the vehicle class where needed.
             vehicle_ptr->set_pixhawktime(msg->timestamp);
-            vehicle_ptr->set_x(0);                      // We zero in the position in x 
-            vehicle_ptr->set_y(0);                      // We zero in the position in y
-            vehicle_ptr->set_z(0);                      // We zero in the position in z
-            vehicle_ptr->set_vx(0);                     // We zero in the velocity in x
-            vehicle_ptr->set_vy(0);                     // We zero in the velocity in y
-            vehicle_ptr->set_vz(0);                     // We zero in the velocity in z
-            vehicle_ptr->set_q0(zeroed_quaternion.w()); // We zero in the yaw of the quaternion
-            vehicle_ptr->set_q1(zeroed_quaternion.x()); // We zero in the yaw of the quaternion
-            vehicle_ptr->set_q2(zeroed_quaternion.y()); // We zero in the yaw of the quaternion
-            vehicle_ptr->set_q3(zeroed_quaternion.z()); // We zero in the yaw of the quaternion
-            vehicle_ptr->set_rollspeed(0);              // We zero in the rollspeed
-            vehicle_ptr->set_pitchspeed(0);             // We zero in the pitchspeed
-            vehicle_ptr->set_yawspeed(0);               // We zero in the yawspeed
-            vehicle_ptr->set_roll(initvals.roll);       // We still pass the roll onto the state
-            vehicle_ptr->set_pitch(initvals.pitch);     // We still pass the pitch onto the state
-            vehicle_ptr->set_yaw(0);                    // We zero in the heading. 
+            vehicle_ptr->set_x(0.0);                      // We zero in the position in x 
+            vehicle_ptr->set_y(0.0);                      // We zero in the position in y
+            vehicle_ptr->set_z(0.0);                      // We zero in the position in z
+            vehicle_ptr->set_vx(0.0);                     // We zero in the velocity in x
+            vehicle_ptr->set_vy(0.0);                     // We zero in the velocity in y
+            vehicle_ptr->set_vz(0.0);                     // We zero in the velocity in z
+            vehicle_ptr->set_q0(zeroed_quaternion.w());   // We zero in the yaw of the quaternion
+            vehicle_ptr->set_q1(zeroed_quaternion.x());   // We zero in the yaw of the quaternion
+            vehicle_ptr->set_q2(zeroed_quaternion.y());   // We zero in the yaw of the quaternion
+            vehicle_ptr->set_q3(zeroed_quaternion.z());   // We zero in the yaw of the quaternion
+            vehicle_ptr->set_rollspeed(0.0);              // We zero in the rollspeed
+            vehicle_ptr->set_pitchspeed(0.0);             // We zero in the pitchspeed
+            vehicle_ptr->set_yawspeed(0.0);               // We zero in the yawspeed
+            vehicle_ptr->set_roll(initvals.roll);         // We still pass the roll onto the state
+            vehicle_ptr->set_pitch(initvals.pitch);       // We still pass the pitch onto the state
+            vehicle_ptr->set_yaw(0.0);                    // We zero in the heading. 
 
             
             
@@ -162,7 +162,7 @@ namespace _read_pix_
 
             // ------------------------------------------------------------- > Calculations < --
             // Load in the quaternion from the pixhawk
-            quaternion_pix = Quaternionf(msg->q[0],
+            quaternion_pix = Quaterniond(msg->q[0],
                                          msg->q[1],
                                          msg->q[2],
                                          msg->q[3]);

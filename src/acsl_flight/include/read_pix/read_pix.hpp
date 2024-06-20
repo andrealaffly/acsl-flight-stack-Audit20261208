@@ -77,14 +77,14 @@ private:
     double roll = 0.0;                  // Euler Roll  [rad]
     double pitch = 0.0;                 // Euler Pitch [rad]
     double yaw = 0.0;                   // Euler Yaw   [rad]
-    Quaternionf yaw_quaternion;        // Quaternion offset in yaw in I - NED earth-fixed frame [-]
+    Quaterniond yaw_quaternion;         // Quaternion offset in yaw in I - NED earth-fixed frame [-]
   } initvals; 
 
   // Raw quaternion data from the  for computation
-  Quaternionf quaternion_pix;
+  Quaterniond quaternion_pix;
 
   // Zeroed in yaw quaternion to write to pixhawk
-  Quaternionf zeroed_quaternion;
+  Quaterniond zeroed_quaternion;
 
   // Euler Roll Pitch Yaw for computation
   std::array<double, 3> EulerRPY;
