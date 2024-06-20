@@ -34,17 +34,17 @@ namespace _control_
         /// Creation of the actuator motors publisher
         publisher_actuator_motors_ = create_publisher<px4_msgs::msg::ActuatorMotors>(
             "/fmu/in/actuator_motors",
-            rclcpp::SensorDataQoS());
+            10);
 
         /// Creation of the vehicle command publisher
         publisher_vehicle_command_ = create_publisher<px4_msgs::msg::VehicleCommand>(
             "/fmu/in/vehicle_command",
-            rclcpp::ServicesQoS());
+            10);
 
         /// Creation of the offboard control mode publisher
         publisher_offboard_control_mode_ = create_publisher<px4_msgs::msg::OffboardControlMode>(
             "/fmu/in/offboard_control_mode",
-            rclcpp::ServicesQoS());
+            10);
 
 
         /// Get the initial time stamp after the setup is done for more accuracy
