@@ -5,7 +5,6 @@
 		"start_time": 10,
 		"end_time": 50,
 		"mocap": true,
-		"controller": 1,
 		"controller_rate": 10
 	}
 }

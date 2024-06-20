@@ -19,6 +19,7 @@ namespace _control_
     controlNode::controlNode(vehicle_states* d, flight_params* p)
     : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p)
     {
+        
         /// Set offboard flag to 0.
         offboard_flag_ = 0; 
 
@@ -265,7 +266,7 @@ namespace _control_
             // -------------------------------------------------------------
             case 2: // Logic after start time
                 // Compute and publish the control command.
-                compute_and_publish_control(flight_params_ptr->controller);
+                compute_and_publish_control();
 
                 // If greater than end time. 
                 if (time_current_ > flight_params_ptr->end_time)
@@ -296,62 +297,46 @@ namespace _control_
     }
 
     /***********************************************************************************************/
-    /*                                  CONTROL ALGORITHMS                                         */
+    /*                                  CONTROL COMPUTATION                                        */
     /***********************************************************************************************/
     // Add your controller to the switch case statement and the controllers can be picked in the flight_main_params.json
-    void controlNode::compute_and_publish_control(int controller_choice)
+    void controlNode::compute_and_publish_control()
     {
-        switch (controller_choice)
-        {
-            case 1: // PID QuadBiplane
+        // Update the states and trajectories and compute some matrices.
+        controller_->update(vehicle_ptr->get_controltime(),
+                            flight_params_ptr->start_time,
+                            flight_params_ptr->end_time,
+                            vehicle_ptr->get_x(),
+                            vehicle_ptr->get_y(),
+                            vehicle_ptr->get_z(),
+                            vehicle_ptr->get_vx(),
+                            vehicle_ptr->get_vy(),
+                            vehicle_ptr->get_vz(),
+                            vehicle_ptr->get_q0(),
+                            vehicle_ptr->get_q1(),
+                            vehicle_ptr->get_q2(),
+                            vehicle_ptr->get_q3(),
+                            vehicle_ptr->get_roll(),
+                            vehicle_ptr->get_pitch(),
+                            vehicle_ptr->get_yaw(),
+                            vehicle_ptr->get_rollspeed(),
+                            vehicle_ptr->get_pitchspeed(),
+                            vehicle_ptr->get_yawspeed());
 
-                // Update the states and trajectories and compute some matrices.
-                pid_controller.update(vehicle_ptr->get_controltime(),
-                                        flight_params_ptr->start_time,
-                                        flight_params_ptr->end_time,
-                                        vehicle_ptr->get_x(),
-                                        vehicle_ptr->get_y(),
-                                        vehicle_ptr->get_z(),
-                                        vehicle_ptr->get_vx(),
-                                        vehicle_ptr->get_vy(),
-                                        vehicle_ptr->get_vz(),
-                                        vehicle_ptr->get_q0(),
-                                        vehicle_ptr->get_q1(),
-                                        vehicle_ptr->get_q2(),
-                                        vehicle_ptr->get_q3(),
-                                        vehicle_ptr->get_roll(),
-                                        vehicle_ptr->get_pitch(),
-                                        vehicle_ptr->get_yaw(),
-                                        vehicle_ptr->get_rollspeed(),
-                                        vehicle_ptr->get_pitchspeed(),
-                                        vehicle_ptr->get_yawspeed());
+        // Process the dynamics and do the integration.
+        controller_->run(get_rk4_timestep());
 
-                // Process the dynamics and do the integration.
-                pid_controller.run(get_rk4_timestep());
 
-                // Publish the command
-                publish_offboard_control_mode();
-                publish_actuator_motors(pid_controller.get_t1(), 
-                                        pid_controller.get_t2(), 
-                                        pid_controller.get_t3(), 
-                                        pid_controller.get_t4(), 
-                                        get_zero_thrust(), 
-                                        get_zero_thrust(), 
-                                        get_zero_thrust(), 
-                                        get_zero_thrust());
-                break;
-            case 2: // MRAC_PID QuadBiplane
-                publish_offboard_control_mode();
-                publish_actuator_motors(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-                break;
-            default:
-                // Error message for invalid controller choice
-                std::cerr << "Error: Invalid controller choice. Controller does not exist." << std::endl;
-                // Terminate the program
-                std::exit(EXIT_FAILURE);
-                break;
-        }
-
+        // Publish the command
+        publish_offboard_control_mode();
+        publish_actuator_motors(controller_->get_t1(), 
+                                controller_->get_t2(), 
+                                controller_->get_t3(), 
+                                controller_->get_t4(), 
+                                get_zero_thrust(), 
+                                get_zero_thrust(), 
+                                get_zero_thrust(), 
+                                get_zero_thrust());
     }
     
 

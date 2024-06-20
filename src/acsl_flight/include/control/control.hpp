@@ -22,9 +22,7 @@
 
 #include "flight_bridge.hpp"
 #include "flight_params.hpp"
-
-/// ------- ADD CONTROLLER INCLUDES -------- ///
-#include "PID.hpp"
+#include "control_config.hpp"
 
 /// ------------- USER DEFINED ------------- ///
 // -> Pixhawk vehicle mode command message pacakge definitions
@@ -106,7 +104,7 @@ private:
   void run();
 
   /// FUnction that computes the control from the control algorithms and publishes them
-  void compute_and_publish_control(int controller_choice);
+  void compute_and_publish_control();
 
   /// Function to arm the vehicle
   void arm();
@@ -143,7 +141,7 @@ private:
   void debug2screen();
 
   /// ------- CREATE CONTROLLER OBJECT -------- ///
-  _pid_::pid pid_controller;
+  std::shared_ptr<_picked_controller> controller_;
 
 };
 }    // namespace _control_

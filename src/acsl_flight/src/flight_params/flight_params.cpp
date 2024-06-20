@@ -27,7 +27,6 @@ namespace _flight_params_
         read.start_time = j["FlightMainParams"]["start_time"];
         read.end_time = j["FlightMainParams"]["end_time"];
         read.mocap = j["FlightMainParams"]["mocap"];
-        read.controller = j["FlightMainParams"]["controller"];
         read.controller_rate = j["FlightMainParams"]["controller_rate"];
 
         return read;

@@ -36,10 +36,7 @@ struct flight_params {
     // 5. Type of State Estimation
     bool mocap;
 
-    // 6. Type of Controller used in flight
-    int controller;
-
-    // 7. Controller rate - Specified as per loop run value in ms.
+    // 6. Controller rate - Specified as per loop run value in ms.
     int controller_rate;
 };
 
