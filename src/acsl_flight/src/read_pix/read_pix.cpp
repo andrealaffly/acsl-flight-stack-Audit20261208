@@ -21,9 +21,13 @@ namespace _read_pix_
     {
         using std::placeholders::_1;
 
+        // Quality of Service initialization for subscription of odometry data.
+        rmw_qos_profile_t qos_profile = rmw_qos_profile_sensor_data;
+        auto qos = rclcpp::QoS(rclcpp::QoSInitialization(qos_profile.history, 5), qos_profile);
+
         /// Create the odometry subscription
         odometry_subscription_ = this->create_subscription<px4_msgs::msg::VehicleOdometry>(
-            "/fmu/out/vehicle_odometry", rclcpp::SensorDataQoS(), 
+            "/fmu/out/vehicle_odometry", qos, 
             std::bind(&read_odometryNode::odometry_callback_,this, 
             _1));
 
