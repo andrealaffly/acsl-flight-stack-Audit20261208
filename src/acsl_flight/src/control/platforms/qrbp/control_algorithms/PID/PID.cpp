@@ -24,6 +24,7 @@
 
 #include "PID.hpp"
 
+namespace _qrbp_{
 namespace _pid_{
 
 // Constructor
@@ -719,3 +720,4 @@ float pid::get_t8() const {
 
 
 } // namespace _pid_
+} // namespace _qrbp_

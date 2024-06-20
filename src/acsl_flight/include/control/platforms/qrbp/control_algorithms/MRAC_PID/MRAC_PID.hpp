@@ -33,6 +33,7 @@ using namespace _control_algorithm_base_;
 using namespace _flight_log_;
 using namespace _qrbp_;
 
+namespace _qrbp_{
 namespace _mrac_pid_{
 
 // Structure for all parameter members of the controller
@@ -316,6 +317,7 @@ class mrac_pid : public controller_base, public blackbox
 };
 
 } // namespace _mrac_pid_
+} // namespce _qrbp_
 
 #endif  // CONTROLLERS_MRAC_PID_HPP_
 

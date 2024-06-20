@@ -24,6 +24,7 @@
 
 #include "MRAC_PID.hpp"
 
+namespace _qrbp_{
 namespace _mrac_pid_{
 
 // Constructor
@@ -719,3 +720,4 @@ float mrac_pid::get_t8() const {
 
 
 } // namespace _pid_
+} // namespace _qrbp_
