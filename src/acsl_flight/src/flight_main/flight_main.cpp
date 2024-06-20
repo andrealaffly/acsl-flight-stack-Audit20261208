@@ -40,7 +40,6 @@ int main(int argc, char * argv[])
     std::cout << "Start Time: " << run_params.start_time << std::endl;
     std::cout << "End Time: " << run_params.end_time << std::endl;
     std::cout << "Mocap: " << run_params.mocap << std::endl;
-    std::cout << "controller: " << run_params.controller << std::endl;
     std::cout << "controller_period: " << run_params.controller_rate << "ms" << std::endl;
     std::cout << "\n" << std::endl;
 

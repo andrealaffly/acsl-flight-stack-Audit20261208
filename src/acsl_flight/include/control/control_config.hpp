@@ -23,15 +23,14 @@ const ControllerType PICKED_CONTROLLER = PID;
 /// ------- INITIALIZING THE CONTROLLER -------- ///
 #if PICKED_CONTROLLER == PID
 
-    using _picked_controller_ = pid;    // Remember the class name you used in control_algorithms
     #include "PID.hpp"
-    using namespace _pid_;
+    using _picked_controller_ = _pid_::pid;    // Remember the class name you used in control_algorithms
+    
 
 #elif PICKED_CONTROLLER == MRAC_PID
 
-    using _picked_controller_ = mrac_pid;
     #include "MRAC_PID.hpp"
-    using namespace _mrac_pid;
+    using _picked_controller_ = _mrac_pid_::mrac_pid;    // Remember the class name you used in control_algorithms
 
 #else 
 
