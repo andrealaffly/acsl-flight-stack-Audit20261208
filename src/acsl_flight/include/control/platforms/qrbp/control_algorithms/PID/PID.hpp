@@ -318,7 +318,7 @@ class pid : public controller_base, public blackbox
     void compute_normalized_thrusts();
 
     // Assign the values from rk4 to controller internal members
-    void assign_from_rk4();
+    // void assign_from_rk4();
 
     // Function to print to terminal
     void debug2terminal();

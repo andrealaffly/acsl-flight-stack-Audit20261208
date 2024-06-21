@@ -69,6 +69,25 @@ void pid::init(){
     // Implementation here
     y.fill(0.0);
     dy.fill(0.0);
+
+    // Map the boost array to the Eigen Matrices
+    // Create Eigen Maps to directly map segments of y to the matrices in csm
+    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(csm.e_tran_pos_I.data()) = 
+    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(y.data());
+    
+    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(csm.state_roll_d_filter.data()) = 
+    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(y.data() + 3);
+
+    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(csm.state_pitch_d_filter.data()) = 
+    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(y.data() + 5);
+
+    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(csm.e_eta_I.data()) = 
+    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(y.data() + 7);
+    int index = 0;
+    assignElementsToMembers(csm.e_tran_pos_I, y, index);
+    assignElementsToMembers(csm.state_roll_d_filter, y, index);
+    assignElementsToMembers(csm.state_pitch_d_filter, y, index);
+    assignElementsToMembers(csm.e_eta_I, y, index);
 }
 
 // Implementing virtual functions from Blackbox
@@ -233,6 +252,18 @@ void pid::logLogData() {
 
     oss << ", "
         << cim.t << ", "
+        << cim.x_tran_pos(0) << ", "
+        << cim.x_tran_pos(1) << ", "
+        << cim.x_tran_pos(2) << ", "
+        << cim.x_tran_vel(0) << ", "
+        << cim.x_tran_vel(1) << ", "
+        << cim.x_tran_vel(2) << ", "
+        << cim.eta_rot(0) << ", "
+        << cim.eta_rot(1) << ", "
+        << cim.eta_rot(2) << ", "
+        << cim.eta_rot_rate(0) << ", "
+        << cim.eta_rot_rate(1) << ", "
+        << cim.eta_rot_rate(2) << ", "
         ;
 
     BOOST_LOG(logger_logdata) << oss.str();
@@ -513,36 +544,42 @@ void pid::update(double time,
     
 
     // 11. Assign the values from the integrator ---------------------------------
-    assign_from_rk4();
+    // assign_from_rk4();
 }
 
-void pid::assign_from_rk4()
-{
-    csm.e_tran_pos_I << y[0],y[1],y[2];
+// void pid::assign_from_rk4()
+// {
+//     csm.e_tran_pos_I << y[0],y[1],y[2];
 
-    csm.state_roll_d_filter << y[3], y[4];
+//     csm.state_roll_d_filter << y[3], y[4];
 
-    csm.state_pitch_d_filter << y[5], y[6];
+//     csm.state_pitch_d_filter << y[5], y[6];
 
-    csm.e_eta_I << y[7], y[8], y[9];
-}
+//     csm.e_eta_I << y[7], y[8], y[9];
+// }
 
 void pid::model([[maybe_unused]] const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
-    dy[0] = cim.e_tran_pos(0);
-    dy[1] = cim.e_tran_pos(1);
-    dy[2] = cim.e_tran_pos(2);
+    // dy[0] = cim.e_tran_pos(0);
+    // dy[1] = cim.e_tran_pos(1);
+    // dy[2] = cim.e_tran_pos(2);
 
-    dy[3] = cim.internal_state_roll_d_filter(0);
-    dy[4] = cim.internal_state_roll_d_filter(1);
+    // dy[3] = cim.internal_state_roll_d_filter(0);
+    // dy[4] = cim.internal_state_roll_d_filter(1);
 
-    dy[5] = cim.internal_state_pitch_d_filter(0);
-    dy[6] = cim.internal_state_pitch_d_filter(1);
+    // dy[5] = cim.internal_state_pitch_d_filter(0);
+    // dy[6] = cim.internal_state_pitch_d_filter(1);
 
-    dy[7] = cim.e_eta(0);
-    dy[8] = cim.e_eta(1);
-    dy[9] = cim.e_eta(2);    
+    // dy[7] = cim.e_eta(0);
+    // dy[8] = cim.e_eta(1);
+    // dy[9] = cim.e_eta(2);    
+
+    int index = 0;
+    assignElementsToDxdt(cim.e_tran_pos, dy, index);
+    assignElementsToDxdt(cim.internal_state_roll_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_d_filter, dy, index);
+    assignElementsToDxdt(cim.e_eta, dy, index);
 }
 
 

@@ -45,6 +45,41 @@ namespace bph = boost::placeholders; // Use the correct namespace
 namespace _control_algorithm_base_
 {
 
+    // Wraps an angle `alpha` to the interval [-pi, pi]
+    template <typename T>
+    inline T wrapAngleToMinusPiAndPi(T alpha)
+    {
+        return alpha - T(2 * M_PI) * std::floor((alpha + T(M_PI)) / (T(2 * M_PI)));
+    }
+
+    // Makes the yaw angular error continuous considering the discontinuity at +/- pi
+    // Example usage :  double result = makeYawAngularErrorContinuous<double>(yaw, user_defined_yaw);
+    // Example usage :  float result = makeYawAngularErrorContinuous<float>(yaw_float, user_defined_yaw_float);
+    template <typename T>
+    inline T makeYawAngularErrorContinuous(T yaw, T user_defined_yaw)
+    {
+        T continuous_error;
+
+        user_defined_yaw = wrapAngleToMinusPiAndPi(user_defined_yaw);
+
+        T raw_error = yaw - user_defined_yaw;
+
+        if (std::abs(raw_error) >= T(M_PI) && std::abs(raw_error) < T(2 * M_PI) && raw_error < T(0))
+        {
+            continuous_error = std::fmod(raw_error, T(M_PI)) + T(M_PI);
+        }
+        else if (std::abs(raw_error) >= T(M_PI) && std::abs(raw_error) < T(2 * M_PI) && raw_error > T(0))
+        {
+            continuous_error = std::fmod(raw_error, T(M_PI)) - T(M_PI);
+        }
+        else
+        {
+            continuous_error = std::fmod(raw_error, T(M_PI));
+        }
+
+        return continuous_error;
+    }
+
     // Helper function to extract matrices from json files.
     // Example usage : Eigen::Matrix<double, 3, 3> matrix3x3_double = jsonToMatrix<double, 3, 3>(jsonMatrix);
     // Example usage : Eigen::Matrix<float, 4, 4> matrix4x4_float = jsonToMatrix<float, 4, 4>(jsonMatrix);
@@ -219,8 +254,32 @@ namespace _control_algorithm_base_
     // Example usage : state_int<double, 78> state_vector_double;
     // Example usage : state_int<float, 100> state_vector_float;
     template<typename T, std::size_t N>
-    using rk4_array = boost::array<T, N>;
-    
+    using rk4_array = boost::array<T, N>;  
+
+    // Assigns elements to dxdt in the model for integration
+    template<typename T, int Rows, int Cols, std::size_t N>
+    inline void assignElementsToDxdt(Eigen::Matrix<T, Rows, Cols>& entity, boost::array<T, N>& dxdt,
+                                     int& current_index)
+    {
+        std::size_t elements_to_copy = std::min<std::size_t>(entity.size(), dxdt.size() - current_index);
+        std::copy(entity.data(), entity.data() + elements_to_copy, dxdt.begin() + current_index);
+        current_index += elements_to_copy;
+    }
+
+    // Assigna a map for elements from the boost array to the states after integration.
+    // Done during initialization
+    template<typename T, int Rows, int Cols, std::size_t N>
+    inline void assignElementsToMembers(Eigen::Matrix<T, Rows, Cols>& entity, boost::array<T, N>& x,
+                                        int& current_index)
+    {
+        // Map the segment of the boost array to the Eigen matrix
+        Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(entity.data()) = 
+                                                    Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(x.data() + current_index);
+        
+        // Update the current index by the number of elements in the matrix
+        current_index += Rows * Cols;
+    }
+
 
 } // namespace _control_algorithm_base_
 
