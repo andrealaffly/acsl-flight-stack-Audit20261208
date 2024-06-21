@@ -19,7 +19,10 @@ namespace _control_
     controlNode::controlNode(vehicle_states* d, flight_params* p)
     : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p)
     {
-        
+
+        // Initialize the controller based on the selected type
+        controller_ = std::make_shared<_picked_controller_>();
+
         /// Set offboard flag to 0.
         offboard_flag_ = 0; 
 

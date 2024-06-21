@@ -4,8 +4,8 @@
  * Email:       girimugundan@vt.edu
  * Date:        June 20, 2024
  * 
- * Description: Just a header file for configuring which controller to pick
- *              during compilation
+ * Description: Just a header file for configuring which platform and 
+ *              controller to pick during compilation.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/
