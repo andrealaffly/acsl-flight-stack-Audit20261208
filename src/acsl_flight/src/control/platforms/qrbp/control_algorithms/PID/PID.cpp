@@ -518,13 +518,13 @@ void pid::update(double time,
 
 void pid::assign_from_rk4()
 {
-    cim.e_tran_pos_I << y[0],y[1],y[2];
+    csm.e_tran_pos_I << y[0],y[1],y[2];
 
-    cim.state_roll_d_filter << y[3], y[4];
+    csm.state_roll_d_filter << y[3], y[4];
 
-    cim.state_pitch_d_filter << y[5], y[6];
+    csm.state_pitch_d_filter << y[5], y[6];
 
-    cim.e_eta_I << y[7], y[8], y[9];
+    csm.e_eta_I << y[7], y[8], y[9];
 }
 
 void pid::model([[maybe_unused]] const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, [[maybe_unused]] const double t)
@@ -558,7 +558,7 @@ void pid::compute_translational_control_in_I()
     // Compute the baseline control input
     cim.mu_tran_baseline << MASS*( - cip.Kp_tran * cim.e_tran_pos 
                                    - cip.Kd_tran * cim.e_tran_vel
-                                   - cip.Ki_tran * cim.e_tran_pos_I
+                                   - cip.Ki_tran * csm.e_tran_pos_I
                                    + cim.r_ddot_user );
 
     // Compute with the dynamic inversion
@@ -590,15 +590,15 @@ void pid::compute_u1_eta_d()
                               -cim.mu_tran_J(2) );
 
     // Compute the internal state
-    cim.internal_state_roll_d_filter << A_filter_roll_ref * cim.state_roll_d_filter
+    cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
                                       + B_filter_roll_ref * cim.eta_rot_d(0);
 
-    cim.internal_state_pitch_d_filter << A_filter_pitch_ref * cim.state_pitch_d_filter
+    cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
 
     // Compute the desired pitch and roll rates
-    cim.eta_rot_rate_d(0) = C_filter_roll_ref * cim.state_roll_d_filter;    
-    cim.eta_rot_rate_d(1) = C_filter_pitch_ref * cim.state_pitch_d_filter;
+    cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
+    cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
 
     // Compute the desired pitch and roll acceleration
     cim.eta_rot_acceleration_d(0) = C_filter_roll_ref * cim.internal_state_roll_d_filter;
@@ -616,7 +616,7 @@ void pid::compute_rotational_control()
     // Compute the baseline control input
     cim.tau_rot_baseline << inertia_matrix * ( - cip.Kp_rot * cim.e_eta 
                                                - cip.Kd_rot * cim.e_eta_rate
-                                               - cip.Ki_rot * cim.e_eta_I
+                                               - cip.Ki_rot * csm.e_eta_I
                                                + cim.eta_rot_acceleration_d   
                                              );
 

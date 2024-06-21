@@ -113,6 +113,22 @@ struct controller_internal_members_aero
   Matrix<double, 3,1> M_aero;
 };
 
+// Structure for the members that are mapped to the rk4 vector after integration
+struct controller_integrated_state_members
+{
+  // Translational Integral error
+  Matrix<double, 3, 1> e_tran_pos_I;
+
+  // States for filter
+  Matrix<double, 2, 1> state_roll_d_filter;
+  Matrix<double, 2, 1> state_pitch_d_filter;
+
+  // Integral error in Euler angles
+  Matrix<double, 3, 1> e_eta_I;
+
+};
+
+
 // Structure for the interal members of the controller
 struct controller_interal_members
 {
@@ -151,9 +167,6 @@ struct controller_interal_members
   Matrix<double, 3, 1> e_tran_pos;
   Matrix<double, 3, 1> e_tran_vel;
 
-  // Translational Integral error
-  Matrix<double, 3, 1> e_tran_pos_I;
-
   // Translational baseline control input 
   Matrix<double, 3, 1> mu_tran_baseline;
 
@@ -175,10 +188,6 @@ struct controller_interal_members
   // Internal States for filter
   Matrix<double, 2, 1> internal_state_roll_d_filter;
   Matrix<double, 2, 1> internal_state_pitch_d_filter;
-
-  // States for filter
-  Matrix<double, 2, 1> state_roll_d_filter;
-  Matrix<double, 2, 1> state_pitch_d_filter;
   
   // Euler Angles
   Matrix<double, 3, 1> eta_rot;
@@ -192,9 +201,6 @@ struct controller_interal_members
   // Error in Euler angles and rates
   Matrix<double, 3, 1> e_eta;
   Matrix<double, 3, 1> e_eta_rate;
-
-  // Integral error in Euler angles
-  Matrix<double, 3, 1> e_eta_I;
 
   // Roataional Baseline control input
   Matrix<double, 3, 1> tau_rot_baseline;
@@ -279,7 +285,10 @@ class pid : public controller_base, public blackbox
     controller_interal_parameters cip;
 
     // Define the internal members of the controller
-    controller_interal_members cim;    
+    controller_interal_members cim;   
+
+    // Define the internal integrated state members of the controller
+    controller_integrated_state_members csm; 
 
   private:
     // // Functions to estimate the aerodynamic coefficients
