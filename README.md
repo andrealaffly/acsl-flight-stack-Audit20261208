@@ -5,23 +5,20 @@ Code developed for ACSL by Giri Mugundan Kumar for the purpose of running autono
 To run the code you first need superuser control of your flight computer. Run:
 
 ```
-sudo su
-```
-
-> **Note:** Input your password. If you are using the ODroid M1S as described. It is 'odroid'
-
-Setup the bash environment and source ros2 setup and local setup by running:
-
-```
-./setup_flight.sh
+cd utils
+./start_flight.sh
 ```
 
 > **Note:** If the script is not executable please make it executable by running 
 ```
 chmod +x setup_flight.sh
 ```
-
-Once that is done. You can run the flight stack using the command
+> **Note:** If the installation is done as per the manual, run this first if not already run to start uxrce agent.
 ```
-ros2 run acsl_flight start
+./utils/start_uxrce.sh
+```
+
+> **Note:** If the script is not executable please make it executable by running 
+```
+chmod +x setup_uxrce.sh
 ```
