@@ -135,6 +135,11 @@ struct controller_interal_members
   // Time
   double t; 
 
+  // Control execution duration
+  double alg_duration;
+  std::chrono::high_resolution_clock::time_point alg_start_time;
+  std::chrono::high_resolution_clock::time_point alg_end_time;
+
   controller_internal_members_aero aero;
 
   // Rotation matrices
@@ -318,7 +323,7 @@ class pid : public controller_base, public blackbox
     void compute_normalized_thrusts();
 
     // Assign the values from rk4 to controller internal members
-    // void assign_from_rk4();
+    void assign_from_rk4();
 
     // Function to print to terminal
     void debug2terminal();

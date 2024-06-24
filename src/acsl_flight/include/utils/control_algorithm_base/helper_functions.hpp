@@ -273,9 +273,9 @@ namespace _control_algorithm_base_
                                         int& current_index)
     {
         // Map the segment of the boost array to the Eigen matrix
-        Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(entity.data()) = 
-                                                    Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(x.data() + current_index);
-        
+        Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(entity.data(), Rows, Cols) = 
+            Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(x.data() + current_index, Rows, Cols);
+
         // Update the current index by the number of elements in the matrix
         current_index += Rows * Cols;
     }

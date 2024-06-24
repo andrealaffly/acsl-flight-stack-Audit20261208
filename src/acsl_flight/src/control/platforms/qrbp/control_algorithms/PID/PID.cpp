@@ -83,11 +83,11 @@ void pid::init(){
 
     // Eigen::Map<Eigen::Matrix<double, 3, 1>>(csm.e_eta_I.data()) = 
     // Eigen::Map<Eigen::Matrix<double, 3, 1>>(y.data() + 7);
-    int index = 0;
-    assignElementsToMembers(csm.e_tran_pos_I, y, index);
-    assignElementsToMembers(csm.state_roll_d_filter, y, index);
-    assignElementsToMembers(csm.state_pitch_d_filter, y, index);
-    assignElementsToMembers(csm.e_eta_I, y, index);
+    // int index = 0;
+    // assignElementsToMembers(csm.e_tran_pos_I, y, index);
+    // assignElementsToMembers(csm.state_roll_d_filter, y, index);
+    // assignElementsToMembers(csm.state_pitch_d_filter, y, index);
+    // assignElementsToMembers(csm.e_eta_I, y, index);
 }
 
 // Implementing virtual functions from Blackbox
@@ -96,6 +96,7 @@ void pid::logInitHeaders() {
 
     oss << ", "
         << "Controller Time [s], "
+        << "Algorithm Execution Time [us], "
         << "Position x [m], "
         << "Position y [m], "
         << "Position z [m], "
@@ -108,6 +109,54 @@ void pid::logInitHeaders() {
         << "Phi rate [rad/s], "
         << "Theta rate [rad/s], "
         << "Psi rate [rad/s], "
+        << "User Position x [m], "
+        << "User Position y [m], "
+        << "User Position z [m], "
+        << "User Velocity x [m], "
+        << "User Velocity y [m], "
+        << "User Velocity z [m], "
+        << "Desired Phi [rad], "
+        << "Desired Theta [rad], "
+        << "Desired Psi [rad], "
+        << "Deisred Phi rate [rad/s], "
+        << "Deisred Theta rate [rad/s], "
+        << "Deisred Psi rate [rad/s], "
+        << "Error in x [m], "
+        << "Error in y [m], "
+        << "Error in z [m], "
+        << "Integral Error in x [m], "
+        << "Integral Error in y [m], "
+        << "Integral Error in z [m], "
+        << "Error in vx [m/s], "
+        << "Error in vy [m/s], "
+        << "Error in vz [m/s], "
+        << "Error in Phi [rad], "
+        << "Error in Theta [rad], "
+        << "Error in Psi [rad], "
+        << "Integral Error in Phi [rad], "
+        << "Integral Error in Theta [rad], "
+        << "Integral Error in Psi [rad], "
+        << "Error in Phi rate [rad/s], "
+        << "Error in Theta rete [rad/s], "
+        << "Error in Psi rate [rad/s], "
+        << "Virtual Mu x I [N], "
+        << "Virtual Mu y I [N], "
+        << "Virtual Mu z I [N], "
+        << "Virtual Mu x J [N], "
+        << "Virtual Mu y J [N], "
+        << "Virtual Mu z J [N], "
+        << "u1 [N], "
+        << "u2 [Nm], "
+        << "u3 [Nm], "
+        << "u4 [Nm], "
+        << "Thrust Motor 1 [N], "
+        << "Thrust Motor 2 [N], "
+        << "Thrust Motor 3 [N], "
+        << "Thrust Motor 4 [N], "
+        << "Normalized Thrust Motor 1 [-], "
+        << "Normalized Thrust Motor 2 [-], "
+        << "Normalized Thrust Motor 3 [-], "
+        << "Normalized Thrust Motor 4 [-], "
         ;     
 
 
@@ -252,6 +301,7 @@ void pid::logLogData() {
 
     oss << ", "
         << cim.t << ", "
+        // << cim.alg_duration << ", "
         << cim.x_tran_pos(0) << ", "
         << cim.x_tran_pos(1) << ", "
         << cim.x_tran_pos(2) << ", "
@@ -264,6 +314,54 @@ void pid::logLogData() {
         << cim.eta_rot_rate(0) << ", "
         << cim.eta_rot_rate(1) << ", "
         << cim.eta_rot_rate(2) << ", "
+        << cim.r_user(0) << ", "
+        << cim.r_user(1) << ", "
+        << cim.r_user(2) << ", "
+        << cim.r_dot_user(0) << ", "
+        << cim.r_dot_user(1) << ", "
+        << cim.r_dot_user(2) << ", "
+        << cim.eta_rot_d(0) << ", "
+        << cim.eta_rot_d(1) << ", "
+        << cim.eta_rot_d(2) << ", "
+        << cim.eta_rot_rate_d(0) << ", "
+        << cim.eta_rot_rate_d(1) << ", "
+        << cim.eta_rot_rate_d(2) << ", "
+        << cim.e_tran_pos(0) << ", "
+        << cim.e_tran_pos(1) << ", "
+        << cim.e_tran_pos(2) << ", "
+        << csm.e_tran_pos_I(0) << ", "
+        << csm.e_tran_pos_I(1) << ", "
+        << csm.e_tran_pos_I(2) << ", "
+        << cim.e_tran_vel(0) << ", "
+        << cim.e_tran_vel(1) << ", "
+        << cim.e_tran_vel(2) << ", "
+        << cim.e_eta(0) << ", "
+        << cim.e_eta(1) << ", "
+        << cim.e_eta(2) << ", "
+        << csm.e_eta_I(0) << ", "
+        << csm.e_eta_I(1) << ", "
+        << csm.e_eta_I(2) << ", "
+        << cim.e_eta_rate(0) << ", "
+        << cim.e_eta_rate(1) << ", "
+        << cim.e_eta_rate(2) << ", "
+        << cim.mu_tran_I(0) << ", "
+        << cim.mu_tran_I(1) << ", "
+        << cim.mu_tran_I(2) << ", "
+        << cim.mu_tran_J(0) << ", "
+        << cim.mu_tran_J(1) << ", "
+        << cim.mu_tran_J(2) << ", "
+        << cim.u(0) << ", "
+        << cim.u(1) << ", "
+        << cim.u(2) << ", "
+        << cim.u(3) << ", "
+        << cim.Thrust(0) << ", "
+        << cim.Thrust(1) << ", "
+        << cim.Thrust(2) << ", "
+        << cim.Thrust(3) << ", "
+        << control_input(0) << ", "
+        << control_input(1) << ", "
+        << control_input(2) << ", "
+        << control_input(3) << ", "
         ;
 
     BOOST_LOG(logger_logdata) << oss.str();
@@ -544,19 +642,25 @@ void pid::update(double time,
     
 
     // 11. Assign the values from the integrator ---------------------------------
-    // assign_from_rk4();
+    assign_from_rk4();
 }
 
-// void pid::assign_from_rk4()
-// {
-//     csm.e_tran_pos_I << y[0],y[1],y[2];
+void pid::assign_from_rk4()
+{
+    // csm.e_tran_pos_I << y[0],y[1],y[2];
 
-//     csm.state_roll_d_filter << y[3], y[4];
+    // csm.state_roll_d_filter << y[3], y[4];
 
-//     csm.state_pitch_d_filter << y[5], y[6];
+    // csm.state_pitch_d_filter << y[5], y[6];
 
-//     csm.e_eta_I << y[7], y[8], y[9];
-// }
+    // csm.e_eta_I << y[7], y[8], y[9];
+
+    int index = 0;
+    assignElementsToMembers(csm.e_tran_pos_I, y, index);
+    assignElementsToMembers(csm.state_roll_d_filter, y, index);
+    assignElementsToMembers(csm.state_pitch_d_filter, y, index);
+    assignElementsToMembers(csm.e_eta_I, y, index);
+}
 
 void pid::model([[maybe_unused]] const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, [[maybe_unused]] const double t)
 {
@@ -619,12 +723,11 @@ void pid::compute_u1_eta_d()
     cim.eta_rot_acceleration_d(2) = 0.0;
 
     // Compute the desired roll
-    double r1 = -(1.0/cim.u(0)) * (cim.mu_tran_J(0) * sin(cim.eta_rot_d(2)) - cim.mu_tran_J(1) * cos(cim.eta_rot_d(2)));
+    double r1 = cim.mu_tran_J(1) / cim.u(0);
     cim.eta_rot_d(0) = atan2(r1, sqrt(1 - pow(r1,2)));
 
     // Compute the desired pitch
-    cim.eta_rot_d(1) = atan2( -( cim.mu_tran_J(0) * cos(cim.eta_rot_d(2)) + cim.mu_tran_J(1) * sin(cim.eta_rot_d(2)) ),
-                              -cim.mu_tran_J(2) );
+    cim.eta_rot_d(1) = atan2( -cim.mu_tran_J(0), -cim.mu_tran_J(2) );
 
     // Compute the internal state
     cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
@@ -687,12 +790,28 @@ void pid::compute_normalized_thrusts()
 
 void pid::debug2terminal()
 {
-    
+    for(int i = 0; i < 10; i ++)
+    {
+        std::cout << "y(" << i << "): " << y[i]  << std::endl;
+    }
 
+    std::cout << "e_tran_pos_I: " << csm.e_tran_pos_I << std::endl;
+    std::cout << "state_roll_d_filter: " << csm.state_roll_d_filter << std::endl;
+    std::cout << "state_pitch_d_filter: " << csm.state_pitch_d_filter << std::endl;
+    std::cout << "e_eta_I: " << csm.e_eta_I << std::endl;
+
+    for(int i = 0; i < 10; i ++)
+    {
+        std::cout << "dy(" << i << "): " << dy[i]  << std::endl;
+    }   
+    
 }
 
 void pid::run(const double time_step_rk4_) {
     
+    // Capture the time before the execution of the controller
+    cim.alg_start_time = std::chrono::high_resolution_clock::now();
+
     // Process the dynamics --------------------------------------------------------
     // 1. Compute the aerodynamic forces in the wind frame
 
@@ -711,9 +830,16 @@ void pid::run(const double time_step_rk4_) {
     compute_normalized_thrusts();
 
     // 7. Do the integration
-     rk4.do_step(boost::bind(&pid::model, this, bph::_1, bph::_2, bph::_3),
-                 y, cim.t, time_step_rk4_);
+    rk4.do_step(boost::bind(&pid::model, this, bph::_1, bph::_2, bph::_3),
+                y, cim.t, time_step_rk4_);
     
+    // Capture the time after the execution of the controller
+    cim.alg_end_time = std::chrono::high_resolution_clock::now();
+    
+    // Calculate the duration of the execution 
+    cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
+                            cim.alg_end_time - cim.alg_start_time).count();
+
     // 8. Log the Data after all the calculataions
     logLogData();
 

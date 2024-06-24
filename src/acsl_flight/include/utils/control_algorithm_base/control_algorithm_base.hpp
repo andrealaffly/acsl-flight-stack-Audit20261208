@@ -16,6 +16,7 @@
 
 #include "vehicle_class.hpp"
 #include "helper_functions.hpp"
+#include <chrono>
 
 namespace _control_algorithm_base_
 {  
