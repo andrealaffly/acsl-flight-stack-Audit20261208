@@ -548,24 +548,24 @@ void pid::logLogData() {
 // }
 
 void pid::update(double time, 
-                      double start_time,
-                      double end_time,
-                      double x,
-                      double y,
-                      double z,
-                      double vx,
-                      double vy,
-                      double vz,
-                      double q0,
-                      double q1,
-                      double q2,
-                      double q3,
-                      double roll,
-                      double pitch,
-                      double yaw,
-                      double w_x,
-                      double w_y,
-                      double w_z)                                           
+                 double start_time,
+                 double end_time,
+                 double x,
+                 double y,
+                 double z,
+                 double vx,
+                 double vy,
+                 double vz,
+                 double q0,
+                 double q1,
+                 double q2,
+                 double q3,
+                 double roll,
+                 double pitch,
+                 double yaw,
+                 double w_x,
+                 double w_y,
+                 double w_z)                                           
 {                                           
     // 1. Compute the rotation matrices
     cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
@@ -790,20 +790,20 @@ void pid::compute_normalized_thrusts()
 
 void pid::debug2terminal()
 {
-    for(int i = 0; i < 10; i ++)
-    {
-        std::cout << "y(" << i << "): " << y[i]  << std::endl;
-    }
+    // for(int i = 0; i < 10; i ++)
+    // {
+    //     std::cout << "y(" << i << "): " << y[i]  << std::endl;
+    // }
 
-    std::cout << "e_tran_pos_I: " << csm.e_tran_pos_I << std::endl;
-    std::cout << "state_roll_d_filter: " << csm.state_roll_d_filter << std::endl;
-    std::cout << "state_pitch_d_filter: " << csm.state_pitch_d_filter << std::endl;
-    std::cout << "e_eta_I: " << csm.e_eta_I << std::endl;
+    // std::cout << "e_tran_pos_I: " << csm.e_tran_pos_I << std::endl;
+    // std::cout << "state_roll_d_filter: " << csm.state_roll_d_filter << std::endl;
+    // std::cout << "state_pitch_d_filter: " << csm.state_pitch_d_filter << std::endl;
+    // std::cout << "e_eta_I: " << csm.e_eta_I << std::endl;
 
-    for(int i = 0; i < 10; i ++)
-    {
-        std::cout << "dy(" << i << "): " << dy[i]  << std::endl;
-    }   
+    // for(int i = 0; i < 10; i ++)
+    // {
+    //     std::cout << "dy(" << i << "): " << dy[i]  << std::endl;
+    // }   
     
 }
 

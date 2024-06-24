@@ -38,9 +38,11 @@
 #include <vector>
 #include <chrono>
 #include <functional>
+#include <continuous_lyapunov_equation.hpp>
 
 using namespace Eigen;
 namespace bph = boost::placeholders; // Use the correct namespace
+using namespace _lyapunov_solver_;
 
 namespace _control_algorithm_base_
 {
