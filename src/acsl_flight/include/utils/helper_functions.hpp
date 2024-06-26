@@ -47,6 +47,85 @@ using namespace _lyapunov_solver_;
 namespace _utilities_
 {
 
+    // Function to evaluate a polynomial given its coefficients and a value at which to evaluate the polynomial
+    // Example usage: double value = 3.0;
+    //                Eigen::VectorXd coeffs(3);
+    //                coeffs << 1, -2, 1; // Represents the polynomial x^2 - 2x + 1
+    //                double result = evaluatePolynomial(coeffs, value);
+    template <typename VectorType, typename ScalarType>
+    inline ScalarType evaluatePolynomial(const VectorType coefficients, ScalarType value) {
+        ScalarType result = 0;
+        for (int i = 0, deg = coefficients.size() - 1; deg >= 0; deg--, i++)
+        {
+            result += coefficients[i] * std::pow(value, deg);
+        }
+        return result;
+    }
+
+    // Compute the 2D norm using polynomial coefficients
+    // Example usage: poly_coef_x << 1, -2, 1;  // Example coefficients for x
+    //                poly_coef_y << 2, 0, -1;  // Example coefficients for y
+    //                double t = 1.0;  // Example value for t
+    //                double result = norm2D<Eigen::VectorXd, double>(poly_coef_x, poly_coef_y, t);
+    template<typename VectorType, typename ScalarType>
+    inline ScalarType norm2D(const VectorType& poly_coef_x, const VectorType& poly_coef_y, ScalarType value)
+    {
+        ScalarType norm_value = std::sqrt(std::pow(evaluatePolynomial(poly_coef_x, value), 2) +
+                                        std::pow(evaluatePolynomial(poly_coef_y, value), 2));
+        return norm_value;
+    }
+
+    // Compute the derivative of the 2D norm using polynomial coefficients and their derivatives
+    // Example Usage: poly_coef_x << 1, -2, 1;  // Example coefficients for x
+    //                poly_coef_y << 2, 0, -1;  // Example coefficients for y
+    //                poly_coef_x_prime << 2, -2, 0;  // Example coefficients for x'
+    //                poly_coef_y_prime << 0, 0, -1;  // Example coefficients for y'
+    //                double t = 1.0;  // Example value for t
+    //                double result = norm2Dderivative<Eigen::VectorXd, double>(poly_coef_x, 
+    //                                                                          poly_coef_y,
+    //                                                                          poly_coef_x_prime,
+    //                                                                          poly_coef_y_prime,
+    //                                                                          t);
+    template<typename VectorType, typename ScalarType>
+    inline ScalarType norm2Dderivative(const VectorType& poly_coef_x,
+                                    const VectorType& poly_coef_y,
+                                    const VectorType& poly_coef_x_prime,
+                                    const VectorType& poly_coef_y_prime,
+                                    ScalarType value)
+    {
+        ScalarType norm_value = norm2D<VectorType, ScalarType>(poly_coef_x, poly_coef_y, value);
+        ScalarType derivative_value = ((evaluatePolynomial<VectorType, ScalarType>(poly_coef_x, value) *
+                                        evaluatePolynomial<VectorType, ScalarType>(poly_coef_x_prime, value) +
+                                        evaluatePolynomial<VectorType, ScalarType>(poly_coef_y, value) *
+                                        evaluatePolynomial<VectorType, ScalarType>(poly_coef_y_prime, value)) /
+                                        norm_value);
+        return derivative_value;
+    }
+
+    // Function to compute the derivative of the piecewise polynomial coefficient matrix
+    // Example Usage: Eigen::MatrixXd poly_coeff_matrix_in(3, 4);
+    //                Eigen::MatrixXd result = polyDerMatrix(poly_coeff_matrix_in);
+    template<typename MatrixType>
+    inline MatrixType polyDerMatrix(const MatrixType& poly_coeff_matrix_in)
+    {
+        // Get the size of the input matrix
+        int rows = poly_coeff_matrix_in.rows();
+        int cols = poly_coeff_matrix_in.cols();
+        
+        // Initialize the output matrix for the derivative
+        MatrixType poly_coeff_matrix_out(rows, cols - 1);
+        
+        // Compute the derivative for each row of the input matrix
+        for (int i = 0; i < rows; ++i) {
+            for (int j = 0; j < cols - 1; ++j) {
+                poly_coeff_matrix_out(i, j) = (cols - 1 - j) * poly_coeff_matrix_in(i, j);
+            }
+        }
+        
+        return poly_coeff_matrix_out;
+    }
+
+
     // Wraps an angle `alpha` to the interval [-pi, pi]
     template <typename T>
     inline T wrapAngleToMinusPiAndPi(T alpha)
@@ -235,21 +314,6 @@ namespace _utilities_
         DCMQuadNED(2, 2) = -(std::sin(alpha));
 
         return DCMQuadNED;
-    }
-
-    // Function to evaluate a polynomial given its coefficients and a value at which to evaluate the polynomial
-    // Example usage: double value = 3.0;
-    //                Eigen::VectorXd coeffs(3);
-    //                coeffs << 1, -2, 1; // Represents the polynomial x^2 - 2x + 1
-    //                double result = evaluatePolynomial(coeffs, value);
-    template <typename VectorType, typename ScalarType>
-    inline ScalarType evaluatePolynomial(const VectorType coefficients, ScalarType value) {
-        ScalarType result = 0;
-        for (int i = 0, deg = coefficients.size() - 1; deg >= 0; deg--, i++)
-        {
-            result += coefficients[i] * std::pow(value, deg);
-        }
-        return result;
     }
 
     // Define the state vector as a template
