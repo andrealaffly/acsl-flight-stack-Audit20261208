@@ -37,6 +37,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_driver/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flight_log/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/

@@ -31,11 +31,11 @@ namespace _flight_params_
         read.controller_rate = j["FlightMainParams"]["controller_rate"];
 
         // Read in the trajectory info from the trajectory file.
-        read.traj_info = readTrajectoryConfig(read.user_defined_trajectory_file);
+        read.traj_params = readTrajectoryConfig(read.user_defined_trajectory_file);
 
         // Set the landing start time
         // This will be sum of the start_time, the end of the flight_trajectory + the time needed to hover.
-        read.landing_start_time = read.start_time + read.traj_info.waypoint_times_.back() + read.hover_time;
+        read.landing_start_time = read.start_time + read.traj_params.waypoint_times_.back() + read.hover_time;
 
         // Set the landing end time
         // This will be the landing_start_time + 4.0 seconds.

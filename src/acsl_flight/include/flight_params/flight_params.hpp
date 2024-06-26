@@ -52,7 +52,7 @@ struct flight_params {
     int controller_rate;
 
     // 8. Piecewise Polynomial Trajectory Info
-    PiecewisePolynomialTrajectoryInfo traj_info;
+    PiecewisePolynomialTrajectoryInfo traj_params;
 
     // 9. Landing Start time
     double landing_start_time;

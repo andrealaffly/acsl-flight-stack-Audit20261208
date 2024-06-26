@@ -18,6 +18,8 @@
 #include "helper_functions.hpp"
 #include <chrono>
 
+using namespace _utilities_;
+
 namespace _control_algorithm_base_
 {  
 

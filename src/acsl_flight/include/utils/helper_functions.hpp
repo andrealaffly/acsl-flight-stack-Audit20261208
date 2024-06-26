@@ -44,7 +44,7 @@ using namespace Eigen;
 namespace bph = boost::placeholders; // Use the correct namespace
 using namespace _lyapunov_solver_;
 
-namespace _control_algorithm_base_
+namespace _utilities_
 {
 
     // Wraps an angle `alpha` to the interval [-pi, pi]
@@ -283,6 +283,6 @@ namespace _control_algorithm_base_
     }
 
 
-} // namespace _control_algorithm_base_
+} // namespace _utilities_
 
 #endif  // HELPER_FUNCTIONS_HPP_
