@@ -193,9 +193,7 @@ namespace _control_
 
     double controlNode::get_rk4_timestep()
     {
-        double tstep = flight_params_ptr->controller_rate;
-        double rk4_step = tstep*0.001;
-        return rk4_step;
+        return flight_params_ptr->controller_rate*0.001;
     }
 
     float controlNode::get_min_thrust()
@@ -328,7 +326,6 @@ namespace _control_
 
         // Process the dynamics and do the integration.
         controller_->run(get_rk4_timestep());
-
 
         // Publish the command
         publish_offboard_control_mode();

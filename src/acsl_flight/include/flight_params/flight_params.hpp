@@ -18,6 +18,15 @@
 
 using json = nlohmann::json;
 
+// Struct containing the trajectory info coming from the .json file 
+struct PiecewisePolynomialTrajectoryInfo {
+    // times at which I want to reach the waypoints
+	std::vector<double> waypoint_times_; 
+
+    // matrix containing the piecewise polynomial coefficients
+	std::vector<std::vector<double>> piecewise_polynomial_coefficients_; 
+};
+
 // If you are adding more parameters to your flight in /src/acsl_flight/params/flight_params.json,
 // please include it here and modify as needed in the flight_main.cpp/hpp.
 struct flight_params {
@@ -30,14 +39,29 @@ struct flight_params {
     // 3. Flight Start time
     double start_time;
 
-    // 4. Flight End time
-    double end_time;
+    // 4. Trajectory file name
+    std::string user_defined_trajectory_file;
 
-    // 5. Type of State Estimation
+    // 5. hover after trajectory is done in seconds
+    double hover_time;
+
+    // 6. Type of State Estimation
     bool mocap;
 
-    // 6. Controller rate - Specified as per loop run value in ms.
+    // 7. Controller rate - Specified as per loop run value in ms.
     int controller_rate;
+
+    // 8. Piecewise Polynomial Trajectory Info
+    PiecewisePolynomialTrajectoryInfo traj_info;
+
+    // 9. Landing Start time
+    double landing_start_time;
+
+    // 10. Landing End time
+    double landing_end_time;
+
+    // 11. Flight End time
+    double end_time;       
 };
 
 namespace _flight_params_
@@ -50,6 +74,9 @@ public:
 
     // Method to read flight parameters from a JSON file
     flight_params readFlightConfig(const std::string& jsonFile);
+
+    // Method to read the trajecotry info from a JSON file
+    PiecewisePolynomialTrajectoryInfo readTrajectoryConfig(const std::string& fileName);
 };
 
 }   // namespace _flight_params_

@@ -36,7 +36,6 @@ int main(int argc, char * argv[])
 
     std::cout << "Flying Under Parameters: " << std::endl;
     std::cout << "Arm Time: " << run_params.arm_time << std::endl;
-    std::cout << "Min Thrust After ARM: " << run_params.min_thrust_after_arm << std::endl;
     std::cout << "Start Time: " << run_params.start_time << std::endl;
     std::cout << "End Time: " << run_params.end_time << std::endl;
     std::cout << "Mocap: " << run_params.mocap << std::endl;
