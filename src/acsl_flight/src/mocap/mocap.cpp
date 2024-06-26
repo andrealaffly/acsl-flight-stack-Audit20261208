@@ -17,10 +17,8 @@ namespace lc = rclcpp_lifecycle;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 using lifecycle_msgs::msg::State;
 
-namespace _drivers_
-{
-namespace _udp_driver_
-{
+namespace _drivers_{
+namespace _udp_driver_{
 
 // Implementing virtual functions from Blackbox
 void UdpReceiverNode::logInitHeaders() {
