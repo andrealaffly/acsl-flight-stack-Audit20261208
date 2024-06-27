@@ -27,18 +27,14 @@
 namespace _qrbp_{
 namespace _pid_{
 
-// Constructor
-pid::pid() {
+// Constructor - Take care to initialize the logger
+pid::pid() : logger(&cim, &csm, &control_input) {
     
     // Reading in the parameters
     read_params("./src/acsl_flight/params/control_algorithms/PID/gains_PID.json");
 
     // Initial Conditions
-    init();
-
-    // Initilize the logging from blackbox class.
-    if(logInitLogging()) {std::cout << "pid Logger Created" << std::endl;};
-    
+    init();    
 }
 
 // Destructor
@@ -69,304 +65,7 @@ void pid::init(){
     // Implementation here
     y.fill(0.0);
     dy.fill(0.0);
-
-    // Map the boost array to the Eigen Matrices
-    // Create Eigen Maps to directly map segments of y to the matrices in csm
-    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(csm.e_tran_pos_I.data()) = 
-    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(y.data());
-    
-    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(csm.state_roll_d_filter.data()) = 
-    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(y.data() + 3);
-
-    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(csm.state_pitch_d_filter.data()) = 
-    // Eigen::Map<Eigen::Matrix<double, 2, 1>>(y.data() + 5);
-
-    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(csm.e_eta_I.data()) = 
-    // Eigen::Map<Eigen::Matrix<double, 3, 1>>(y.data() + 7);
-    // int index = 0;
-    // assignElementsToMembers(csm.e_tran_pos_I, y, index);
-    // assignElementsToMembers(csm.state_roll_d_filter, y, index);
-    // assignElementsToMembers(csm.state_pitch_d_filter, y, index);
-    // assignElementsToMembers(csm.e_eta_I, y, index);
 }
-
-// Implementing virtual functions from Blackbox
-void pid::logInitHeaders() {
-    std::ostringstream oss;
-
-    oss << ", "
-        << "Controller Time [s], "
-        << "Algorithm Execution Time [us], "
-        << "Position x [m], "
-        << "Position y [m], "
-        << "Position z [m], "
-        << "Velocity x [m/s], "
-        << "Velocity y [m/s], "
-        << "Velocity z [m/s], "
-        << "Phi [rad], "
-        << "Theta [rad], "
-        << "Psi [rad], "
-        << "Phi rate [rad/s], "
-        << "Theta rate [rad/s], "
-        << "Psi rate [rad/s], "
-        << "User Position x [m], "
-        << "User Position y [m], "
-        << "User Position z [m], "
-        << "User Velocity x [m], "
-        << "User Velocity y [m], "
-        << "User Velocity z [m], "
-        << "Desired Phi [rad], "
-        << "Desired Theta [rad], "
-        << "Desired Psi [rad], "
-        << "Deisred Phi rate [rad/s], "
-        << "Deisred Theta rate [rad/s], "
-        << "Deisred Psi rate [rad/s], "
-        << "Error in x [m], "
-        << "Error in y [m], "
-        << "Error in z [m], "
-        << "Integral Error in x [m], "
-        << "Integral Error in y [m], "
-        << "Integral Error in z [m], "
-        << "Error in vx [m/s], "
-        << "Error in vy [m/s], "
-        << "Error in vz [m/s], "
-        << "Error in Phi [rad], "
-        << "Error in Theta [rad], "
-        << "Error in Psi [rad], "
-        << "Integral Error in Phi [rad], "
-        << "Integral Error in Theta [rad], "
-        << "Integral Error in Psi [rad], "
-        << "Error in Phi rate [rad/s], "
-        << "Error in Theta rete [rad/s], "
-        << "Error in Psi rate [rad/s], "
-        << "Virtual Mu x I [N], "
-        << "Virtual Mu y I [N], "
-        << "Virtual Mu z I [N], "
-        << "Virtual Mu x J [N], "
-        << "Virtual Mu y J [N], "
-        << "Virtual Mu z J [N], "
-        << "u1 [N], "
-        << "u2 [Nm], "
-        << "u3 [Nm], "
-        << "u4 [Nm], "
-        << "Thrust Motor 1 [N], "
-        << "Thrust Motor 2 [N], "
-        << "Thrust Motor 3 [N], "
-        << "Thrust Motor 4 [N], "
-        << "Normalized Thrust Motor 1 [-], "
-        << "Normalized Thrust Motor 2 [-], "
-        << "Normalized Thrust Motor 3 [-], "
-        << "Normalized Thrust Motor 4 [-], "
-        ;     
-
-
-    BOOST_LOG(logger_logdata) << oss.str();
-}
-
-// Implementing virtual functions from Blackbox
-bool pid::logInitLogging() {
-    try {
-        // Get the current time and date
-        auto now = std::chrono::system_clock::now();
-        std::time_t now_c = std::chrono::system_clock::to_time_t(now);
-
-        // Get the current date in the desired format
-        std::stringstream date_ss;
-        date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
-        std::string current_date = date_ss.str();
-
-        // Create the directory path for the logs
-        std::string log_directory = "./src/acsl_flight/flight_log/" + current_date;
-
-        // Check if the directory exists, and create it if it doesn't
-        if (!std::filesystem::exists(log_directory)) {
-          std::filesystem::create_directories(log_directory);
-        }
-
-        // Get the current time in the desired format
-        std::stringstream time_ss;
-        time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
-        std::string current_time = time_ss.str();
-
-        // Create the directory path for the flight run logs
-        std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
-
-        // Check if the directory exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_log_directory)) {
-          std::filesystem::create_directories(flight_run_log_directory);
-        }
-
-        // Create the directory path for the controller specific flight run logs
-        std::string flight_run_controller_specific_directory = flight_run_log_directory + "/" + "PID";
-
-        // Check if the directory exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_controller_specific_directory))
-        {
-            std::filesystem::create_directories(flight_run_controller_specific_directory);
-        }
-
-        // Generate the log file name with a timestamp
-        std::stringstream log_ss;
-        log_ss << flight_run_controller_specific_directory << "/controller_log" << ".log";
-        std::string log_filename = log_ss.str();
-
-        // Add the "Tag" attribute with a constant value of "LogDataTag" to the logger
-        logger_logdata.add_attribute("Tag", attrs::constant<std::string>("LogDataTag"));
-
-        // Define a synchronous sink with a text ostream backend
-        typedef sinks::synchronous_sink<sinks::text_ostream_backend> text_sink;
-        boost::shared_ptr<text_sink> logdata_sink = boost::make_shared<text_sink>();
-
-        // Add a stream to the backend (in this case, a file stream)
-        logdata_sink->locked_backend()->add_stream(boost::make_shared<std::ofstream>(log_filename));
-
-        // Set the formatter for the sink
-        logdata_sink->set_formatter(
-            expr::stream
-            << "[" << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << "] " // Format date and time
-            << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] " // Current thread ID
-            << "[" << expr::attr<std::string>("Tag") << "] " // Tag attribute value
-            << "[" << expr::attr<boost::log::attributes::current_process_id::value_type>("ProcessID") << "] " // Current process ID
-            << "[" << expr::attr<unsigned int>("LineID") << "] " // Line ID
-            << expr::smessage // Log message
-        );
-
-        // Add the sink to the logging core
-        logging::core::get()->add_sink(logdata_sink);
-
-        // Set a filter for the sink
-        logdata_sink->set_filter(expr::has_attr("Tag") && expr::attr<std::string>("Tag") == "LogDataTag");
-
-        logging::add_common_attributes(); // Add attributes like timestamp
-
-        // Initilaize the logging headers
-        logInitHeaders();
-
-        // Create the directory path for the controller specific flight run for parameters and gains used
-        std::string flight_run_controller_specific_parameter_directory = flight_run_controller_specific_directory + "/" + "params";
-
-        // Check if the direcotry exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_controller_specific_parameter_directory))
-        {
-            std::filesystem::create_directories(flight_run_controller_specific_parameter_directory);
-        }
-
-        // Copy the flight parameters over
-        std::string params_source_file = "./src/acsl_flight/params/flight_params/flight_main_params.json";
-        std::stringstream params_target_ss;
-        params_target_ss << flight_run_controller_specific_parameter_directory << "/flight_main_params.json" ;
-        std::string params_target_file = params_target_ss.str();
-
-        if (!std::filesystem::exists(params_source_file)) {
-            std::cout << "MAIN PARAMS FILE NOT PRESENT" << std::endl;
-        }
-
-        if (std::filesystem::exists(params_source_file)) {
-            // std::cout << "MAIN PARAMS FILE PRESENT" << std::endl;
-            std::filesystem::copy(params_source_file, params_target_file);
-        }
-
-        // Copy the gains parameters over
-        std::string gains_source_file = "./src/acsl_flight/params/control_algorithms/PID/gains_PID.json";
-        std::stringstream gains_target_ss;
-        gains_target_ss << flight_run_controller_specific_parameter_directory << "/gains_PID.json" ;
-        std::string gains_target_file = gains_target_ss.str();
-
-        if (!std::filesystem::exists(gains_source_file)) {
-            std::cout << "GAINS FILE NOT PRESENT" << std::endl;
-        }
-
-        if (std::filesystem::exists(gains_source_file)) {
-            // std::cout << "GAINS FILE PRESENT" << std::endl;
-            std::filesystem::copy(gains_source_file, gains_target_file);
-        }
-
-        // Return true if all successful
-        return true;       
-
-    } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << '\n';
-    } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
-    } 
-
-    return false; // IF there are errors
-}
-
-
-// Implementing virtual functions from Blackbox
-void pid::logLogData() {
-    // Log the data
-    std::ostringstream oss;
-
-    oss << ", "
-        << cim.t << ", "
-        << cim.alg_duration << ", "
-        << cim.x_tran_pos(0) << ", "
-        << cim.x_tran_pos(1) << ", "
-        << cim.x_tran_pos(2) << ", "
-        << cim.x_tran_vel(0) << ", "
-        << cim.x_tran_vel(1) << ", "
-        << cim.x_tran_vel(2) << ", "
-        << cim.eta_rot(0) << ", "
-        << cim.eta_rot(1) << ", "
-        << cim.eta_rot(2) << ", "
-        << cim.eta_rot_rate(0) << ", "
-        << cim.eta_rot_rate(1) << ", "
-        << cim.eta_rot_rate(2) << ", "
-        << cim.r_user(0) << ", "
-        << cim.r_user(1) << ", "
-        << cim.r_user(2) << ", "
-        << cim.r_dot_user(0) << ", "
-        << cim.r_dot_user(1) << ", "
-        << cim.r_dot_user(2) << ", "
-        << cim.eta_rot_d(0) << ", "
-        << cim.eta_rot_d(1) << ", "
-        << cim.eta_rot_d(2) << ", "
-        << cim.eta_rot_rate_d(0) << ", "
-        << cim.eta_rot_rate_d(1) << ", "
-        << cim.eta_rot_rate_d(2) << ", "
-        << cim.e_tran_pos(0) << ", "
-        << cim.e_tran_pos(1) << ", "
-        << cim.e_tran_pos(2) << ", "
-        << csm.e_tran_pos_I(0) << ", "
-        << csm.e_tran_pos_I(1) << ", "
-        << csm.e_tran_pos_I(2) << ", "
-        << cim.e_tran_vel(0) << ", "
-        << cim.e_tran_vel(1) << ", "
-        << cim.e_tran_vel(2) << ", "
-        << cim.e_eta(0) << ", "
-        << cim.e_eta(1) << ", "
-        << cim.e_eta(2) << ", "
-        << csm.e_eta_I(0) << ", "
-        << csm.e_eta_I(1) << ", "
-        << csm.e_eta_I(2) << ", "
-        << cim.e_eta_rate(0) << ", "
-        << cim.e_eta_rate(1) << ", "
-        << cim.e_eta_rate(2) << ", "
-        << cim.mu_tran_I(0) << ", "
-        << cim.mu_tran_I(1) << ", "
-        << cim.mu_tran_I(2) << ", "
-        << cim.mu_tran_J(0) << ", "
-        << cim.mu_tran_J(1) << ", "
-        << cim.mu_tran_J(2) << ", "
-        << cim.u(0) << ", "
-        << cim.u(1) << ", "
-        << cim.u(2) << ", "
-        << cim.u(3) << ", "
-        << cim.Thrust(0) << ", "
-        << cim.Thrust(1) << ", "
-        << cim.Thrust(2) << ", "
-        << cim.Thrust(3) << ", "
-        << control_input(0) << ", "
-        << control_input(1) << ", "
-        << control_input(2) << ", "
-        << control_input(3) << ", "
-        ;
-
-    BOOST_LOG(logger_logdata) << oss.str();
-}
-
 
 // double pid::compute_cl(double angle)
 // {
@@ -647,14 +346,7 @@ void pid::update(double time,
 
 void pid::assign_from_rk4()
 {
-    // csm.e_tran_pos_I << y[0],y[1],y[2];
-
-    // csm.state_roll_d_filter << y[3], y[4];
-
-    // csm.state_pitch_d_filter << y[5], y[6];
-
-    // csm.e_eta_I << y[7], y[8], y[9];
-
+    //------------ assign after integration  ------------//
     int index = 0;
     assignElementsToMembers(csm.e_tran_pos_I, y, index);
     assignElementsToMembers(csm.state_roll_d_filter, y, index);
@@ -665,20 +357,6 @@ void pid::assign_from_rk4()
 void pid::model([[maybe_unused]] const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
-    // dy[0] = cim.e_tran_pos(0);
-    // dy[1] = cim.e_tran_pos(1);
-    // dy[2] = cim.e_tran_pos(2);
-
-    // dy[3] = cim.internal_state_roll_d_filter(0);
-    // dy[4] = cim.internal_state_roll_d_filter(1);
-
-    // dy[5] = cim.internal_state_pitch_d_filter(0);
-    // dy[6] = cim.internal_state_pitch_d_filter(1);
-
-    // dy[7] = cim.e_eta(0);
-    // dy[8] = cim.e_eta(1);
-    // dy[9] = cim.e_eta(2);    
-
     int index = 0;
     assignElementsToDxdt(cim.e_tran_pos, dy, index);
     assignElementsToDxdt(cim.internal_state_roll_d_filter, dy, index);
@@ -790,23 +468,7 @@ void pid::compute_normalized_thrusts()
 
 void pid::debug2terminal()
 {
-    // for(int i = 0; i < 10; i ++)
-    // {
-    //     std::cout << "y(" << i << "): " << y[i]  << std::endl;
-    // }
-
-    // std::cout << "e_tran_pos_I: " << csm.e_tran_pos_I << std::endl;
-    // std::cout << "state_roll_d_filter: " << csm.state_roll_d_filter << std::endl;
-    // std::cout << "state_pitch_d_filter: " << csm.state_pitch_d_filter << std::endl;
-    // std::cout << "e_eta_I: " << csm.e_eta_I << std::endl;
-
-    // for(int i = 0; i < 10; i ++)
-    // {
-    //     std::cout << "dy(" << i << "): " << dy[i]  << std::endl;
-    // }   
-
-    std::cout << "Execution Time: " << cim.alg_duration << std::endl; 
-    
+    std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
 }
 
 void pid::run(const double time_step_rk4_) {
@@ -843,7 +505,7 @@ void pid::run(const double time_step_rk4_) {
                             cim.alg_end_time - cim.alg_start_time).count();
 
     // 8. Log the Data after all the calculataions
-    logLogData();
+    logger.logLogData();
 
     // optional debug
     debug2terminal();

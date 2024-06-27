@@ -1,0 +1,220 @@
+/**************************************************************************
+ * File:        PID_members.hpp
+ * Author:      girimugundankumar
+ * Email:       girimugundan@vt.edu
+ * Date:        June 26, 2024
+ * 
+ * Description: PID controller class members.
+ * 
+ * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
+ **************************************************************************/
+
+/*
+  ______      .______      .______   .______   
+ /  __  \     |   _  \     |   _  \  |   _  \  
+|  |  |  |    |  |_)  |    |  |_)  | |  |_)  | 
+|  |  |  |    |      /     |   _  <  |   ___/  
+|  `--'  '--. |  |\  \----.|  |_)  | |  |      
+ \_____\_____\| _| `._____||______/  | _|      
+                                               
+*/
+
+#ifndef CONTROLLERS_MRAC_PID_MEMBERS_HPP_
+#define CONTROLLERS_MRAC_PID_MEMBERS_HPP_
+
+#include "Eigen/Dense"
+#include <chrono>
+
+using namespace Eigen;
+namespace _qrbp_{
+namespace _mrac_pid_{
+
+// Structure for all parameter members of the controller
+struct controller_internal_parameters
+{
+  // Proportional Gains for translational
+  Matrix<double, 3, 3> Kp_tran;
+
+  // Integral Gains for translational
+  Matrix<double, 3, 3> Ki_tran;
+
+  // Differential Gains for translational
+  Matrix<double, 3, 3> Kd_tran;
+
+  // Proportional Gains for rotational
+  Matrix<double, 3, 3> Kp_rot;
+
+  // Integral Gains for rotational
+  Matrix<double, 3, 3> Ki_rot;
+
+  // Differential Gains for rotational
+  Matrix<double, 3, 3> Kd_rot;
+
+};
+
+// Structure for all the aerodynamic members of the controller
+struct controller_internal_members_aero
+{
+  // Square of the norm of velocity
+  double v_norm_sq;
+
+  // Aerodynamic lift coefficient for upper wing
+  double Cl_up;
+
+  // Aerodynamic lift coefficient for lower wing
+  double Cl_lw;
+
+  // Aerodynamic lift coefficient for left stabilizer
+  double Cl_lt;
+
+  // Aerodynamic lift coefficient for right stabilizer
+  double Cl_rt;
+
+  // Aerodynamic drag coefficient for upper wing
+  double Cd_up;
+
+  // Aerodynamic drag coefficient for lower wing
+  double Cd_lw;
+
+  // Aerodynamic drag coefficient for left stabilizer
+  double Cd_lt;
+
+  // Aerodynamic drag coefficient for right stabilizer
+  double Cd_rt;
+
+  // Aerodynamic moment coefficient for upper wing
+  double Cm_up;
+
+  // Aerodynamic moment coefficient for lower wing
+  double Cm_lw;
+
+  // Aerodynamic moment coefficient for left stabilizer
+  double Cm_lt;
+
+  // Aerodynamic moment coefficient for right stabilizer
+  double Cm_rt;
+
+  // Aerodynamic Forces
+  Matrix<double, 3,1> F_aero;
+
+  // Aero Baseline dynamic inversion
+  Matrix<double, 3,1> dyn_inv_a;
+
+  // Aerodynamic Moments
+  Matrix<double, 3,1> M_aero;
+};
+
+// Structure for the members that are mapped to the rk4 vector after integration
+struct controller_integrated_state_members
+{
+  // Translational Integral error
+  Matrix<double, 3, 1> e_tran_pos_I;
+
+  // States for filter
+  Matrix<double, 2, 1> state_roll_d_filter;
+  Matrix<double, 2, 1> state_pitch_d_filter;
+
+  // Integral error in Euler angles
+  Matrix<double, 3, 1> e_eta_I;
+
+};
+
+// Structure for the internal members of the controller
+struct controller_internal_members
+{
+  // Time
+  double t; 
+
+  // Control execution duration
+  double alg_duration;
+  std::chrono::high_resolution_clock::time_point alg_start_time;
+  std::chrono::high_resolution_clock::time_point alg_end_time;
+
+  controller_internal_members_aero aero;
+
+  // Rotation matrices
+  Matrix<double, 3,3> R_J_I;
+  Matrix<double, 3,3> R_I_J;
+  Matrix<double, 3,3> R_W_J;
+
+  // Jacobian matrices
+  Matrix<double, 3,3> Jacobian;
+  Matrix<double, 3,3> Jacobian_inv;
+  
+  // Translational User Commands
+  Matrix<double, 3, 1> r_user;
+  Matrix<double, 3, 1> r_dot_user;
+  Matrix<double, 3, 1> r_ddot_user;
+
+  // Quaternion
+  Quaterniond q;
+
+  // Position in I
+  Matrix<double, 3, 1> x_tran_pos;
+
+  // Velocity in I
+  Matrix<double, 3, 1> x_tran_vel;
+
+  // Translational velocities in J
+  Matrix<double, 3,1> x_tran_vel_J;
+
+  // Translational error
+  Matrix<double, 3, 1> e_tran_pos;
+  Matrix<double, 3, 1> e_tran_vel;
+
+  // Translational baseline control input 
+  Matrix<double, 3, 1> mu_tran_baseline;
+
+  // Translational control input in the inertial frame
+  Matrix<double, 3, 1> mu_tran_I;
+
+  // Translational control input in the body frame
+  Matrix<double, 3, 1> mu_tran_J;
+
+  // Desired Euler Angles
+  Matrix<double, 3, 1> eta_rot_d;
+
+  // Desired Euler Rates
+  Matrix<double, 3, 1> eta_rot_rate_d;
+
+  // Desired Euler Acceleration
+  Matrix<double, 3, 1> eta_rot_acceleration_d;
+
+  // Internal States for filter
+  Matrix<double, 2, 1> internal_state_roll_d_filter;
+  Matrix<double, 2, 1> internal_state_pitch_d_filter;
+  
+  // Euler Angles
+  Matrix<double, 3, 1> eta_rot;
+
+  // Angular rates
+  Matrix<double, 3, 1> eta_rot_rate;
+
+  // Angular velocities
+  Matrix<double, 3, 1> omega_rot;
+
+  // Error in Euler angles and rates
+  Matrix<double, 3, 1> e_eta;
+  Matrix<double, 3, 1> e_eta_rate;
+
+  // Rotational Baseline control input
+  Matrix<double, 3, 1> tau_rot_baseline;
+
+  // Rotational control input
+  Matrix<double, 3, 1> tau_rot;
+  
+  // Final Control Input
+  Matrix<double, 4, 1> u;
+
+  // Thrust 
+  Matrix<double, 4,1> Thrust;
+
+  // Thrust after Saturation
+  Matrix<double, 4,1> Sat_Thrust;
+
+};
+
+} // namespace _mrac_pid_
+} // namespace _qrbp_
+
+#endif

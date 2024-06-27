@@ -1,10 +1,10 @@
 /**************************************************************************
- * File:        MRAC_PID.cpp
+ * File:        PID.cpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
- * Date:        June 20, 2024
+ * Date:        May 14, 2024
  * 
- * Description: MRAC_PID for the QRBP. Inherts the virtual class Blackbox for
+ * Description: PID for the QRBP. Inherts the virtual class Blackbox for
  *              logging and the the virtual class controller_base for the
  *              basic functionality that is to be used for all control 
  *              algorithms.
@@ -27,18 +27,14 @@
 namespace _qrbp_{
 namespace _mrac_pid_{
 
-// Constructor
-mrac_pid::mrac_pid() {
+// Constructor - Take care to initialize the logger
+mrac_pid::mrac_pid() : logger(&cim, &csm, &control_input) {
     
     // Reading in the parameters
     read_params("./src/acsl_flight/params/control_algorithms/MRAC_PID/gains_MRAC_PID.json");
 
     // Initial Conditions
-    init();
-
-    // Initilize the logging from blackbox class.
-    if(logInitLogging()) {std::cout << "mrac_pid Logger Created" << std::endl;};
-    
+    init();    
 }
 
 // Destructor
@@ -71,175 +67,7 @@ void mrac_pid::init(){
     dy.fill(0.0);
 }
 
-// Implementing virtual functions from Blackbox
-void mrac_pid::logInitHeaders() {
-    std::ostringstream oss;
-
-    oss << ", "
-        << "Controller Time [s], "
-        << "Position x [m], "
-        << "Position y [m], "
-        << "Position z [m], "
-        << "Velocity x [m/s], "
-        << "Velocity y [m/s], "
-        << "Velocity z [m/s], "
-        << "Phi [rad], "
-        << "Theta [rad], "
-        << "Psi [rad], "
-        << "Phi rate [rad/s], "
-        << "Theta rate [rad/s], "
-        << "Psi rate [rad/s], "
-        ;     
-
-
-    BOOST_LOG(logger_logdata) << oss.str();
-}
-
-// Implementing virtual functions from Blackbox
-bool mrac_pid::logInitLogging() {
-    try {
-        // Get the current time and date
-        auto now = std::chrono::system_clock::now();
-        std::time_t now_c = std::chrono::system_clock::to_time_t(now);
-
-        // Get the current date in the desired format
-        std::stringstream date_ss;
-        date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
-        std::string current_date = date_ss.str();
-
-        // Create the directory path for the logs
-        std::string log_directory = "./src/acsl_flight/flight_log/" + current_date;
-
-        // Check if the directory exists, and create it if it doesn't
-        if (!std::filesystem::exists(log_directory)) {
-          std::filesystem::create_directories(log_directory);
-        }
-
-        // Get the current time in the desired format
-        std::stringstream time_ss;
-        time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
-        std::string current_time = time_ss.str();
-
-        // Create the directory path for the flight run logs
-        std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
-
-        // Check if the directory exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_log_directory)) {
-          std::filesystem::create_directories(flight_run_log_directory);
-        }
-
-        // Create the directory path for the controller specific flight run logs
-        std::string flight_run_controller_specific_directory = flight_run_log_directory + "/" + "MRAC_PID";
-
-        // Check if the directory exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_controller_specific_directory))
-        {
-            std::filesystem::create_directories(flight_run_controller_specific_directory);
-        }
-
-        // Generate the log file name with a timestamp
-        std::stringstream log_ss;
-        log_ss << flight_run_controller_specific_directory << "/controller_log" << ".log";
-        std::string log_filename = log_ss.str();
-
-        // Add the "Tag" attribute with a constant value of "LogDataTag" to the logger
-        logger_logdata.add_attribute("Tag", attrs::constant<std::string>("LogDataTag"));
-
-        // Define a synchronous sink with a text ostream backend
-        typedef sinks::synchronous_sink<sinks::text_ostream_backend> text_sink;
-        boost::shared_ptr<text_sink> logdata_sink = boost::make_shared<text_sink>();
-
-        // Add a stream to the backend (in this case, a file stream)
-        logdata_sink->locked_backend()->add_stream(boost::make_shared<std::ofstream>(log_filename));
-
-        // Set the formatter for the sink
-        logdata_sink->set_formatter(
-            expr::stream
-            << "[" << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << "] " // Format date and time
-            << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] " // Current thread ID
-            << "[" << expr::attr<std::string>("Tag") << "] " // Tag attribute value
-            << "[" << expr::attr<boost::log::attributes::current_process_id::value_type>("ProcessID") << "] " // Current process ID
-            << "[" << expr::attr<unsigned int>("LineID") << "] " // Line ID
-            << expr::smessage // Log message
-        );
-
-        // Add the sink to the logging core
-        logging::core::get()->add_sink(logdata_sink);
-
-        // Set a filter for the sink
-        logdata_sink->set_filter(expr::has_attr("Tag") && expr::attr<std::string>("Tag") == "LogDataTag");
-
-        logging::add_common_attributes(); // Add attributes like timestamp
-
-        // Initilaize the logging headers
-        logInitHeaders();
-
-        // Create the directory path for the controller specific flight run for parameters and gains used
-        std::string flight_run_controller_specific_parameter_directory = flight_run_controller_specific_directory + "/" + "params";
-
-        // Check if the direcotry exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_controller_specific_parameter_directory))
-        {
-            std::filesystem::create_directories(flight_run_controller_specific_parameter_directory);
-        }
-
-        // Copy the flight parameters over
-        std::string params_source_file = "./src/acsl_flight/params/flight_params/flight_main_params.json";
-        std::stringstream params_target_ss;
-        params_target_ss << flight_run_controller_specific_parameter_directory << "/flight_main_params.json" ;
-        std::string params_target_file = params_target_ss.str();
-
-        if (!std::filesystem::exists(params_source_file)) {
-            std::cout << "MAIN PARAMS FILE NOT PRESENT" << std::endl;
-        }
-
-        if (std::filesystem::exists(params_source_file)) {
-            // std::cout << "MAIN PARAMS FILE PRESENT" << std::endl;
-            std::filesystem::copy(params_source_file, params_target_file);
-        }
-
-        // Copy the gains parameters over
-        std::string gains_source_file = "./src/acsl_flight/params/control_algorithms/MRAC_PID/gains_MRAC_PID.json";
-        std::stringstream gains_target_ss;
-        gains_target_ss << flight_run_controller_specific_parameter_directory << "/gains_MRAC_PID.json" ;
-        std::string gains_target_file = gains_target_ss.str();
-
-        if (!std::filesystem::exists(gains_source_file)) {
-            std::cout << "GAINS FILE NOT PRESENT" << std::endl;
-        }
-
-        if (std::filesystem::exists(gains_source_file)) {
-            // std::cout << "GAINS FILE PRESENT" << std::endl;
-            std::filesystem::copy(gains_source_file, gains_target_file);
-        }
-
-        // Return true if all successful
-        return true;       
-
-    } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << '\n';
-    } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
-    } 
-
-    return false; // IF there are errors
-}
-
-
-// Implementing virtual functions from Blackbox
-void mrac_pid::logLogData() {
-    // Log the data
-    std::ostringstream oss;
-
-    oss << ", "
-        << cim.t << ", "
-        ;
-
-    BOOST_LOG(logger_logdata) << oss.str();
-}
-
-
-// double mrac_pid::compute_cl(double angle)
+// double pid::compute_cl(double angle)
 // {
 //     Eigen::Matrix<double, 3, 1> Cl_alpha_coeff = Eigen::Matrix<double, 3, 1>::Zero();
 
@@ -301,7 +129,7 @@ void mrac_pid::logLogData() {
 //     return (Cl_alpha_coeff(0) + Cl_alpha_coeff(1)*angle + Cl_alpha_coeff(2)*angle*angle);
 // }
 
-// double mrac_pid::compute_cd(double angle)
+// double pid::compute_cd(double angle)
 // {
 
 //     Eigen::Matrix<double, 3, 1> Cd_alpha_coeff = Eigen::Matrix<double, 3, 1>::Zero();
@@ -324,7 +152,7 @@ void mrac_pid::logLogData() {
 //     return (Cd_alpha_coeff(0) + Cd_alpha_coeff(1)*angle + Cd_alpha_coeff(2)*angle*angle);
 // }
 
-// double mrac_pid::compute_cm(double angle)
+// double pid::compute_cm(double angle)
 // {
 //     Eigen::Matrix<double, 2, 1> Cm_alpha_coeff = Eigen::Matrix<double, 2, 1>::Zero();
 
@@ -366,7 +194,7 @@ void mrac_pid::logLogData() {
 //     return (Cm_alpha_coeff(0) + Cm_alpha_coeff(1)*angle);
 // }
 
-// void mrac_pid::compute_aero_coefficients()
+// void pid::compute_aero_coefficients()
 // {
 //     cim.aero.Cl_up = compute_cl(cim.aero.alpha_up);
 //     cim.aero.Cl_lw = compute_cl(cim.aero.alpha_lw);
@@ -384,7 +212,7 @@ void mrac_pid::logLogData() {
 //     cim.aero.Cm_rt = compute_cm(cim.aero.beta_rt);
 // }
 
-// void mrac_pid::compute_aerodynamic_forces()
+// void pid::compute_aerodynamic_forces()
 // {
 //     double dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.aero.v_norm_sq;
 //     double dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.aero.v_norm_sq;
@@ -399,7 +227,7 @@ void mrac_pid::logLogData() {
 //     cim.aero.dyn_inv_a(1) = 0.0;
 // }
 
-// void mrac_pid::compute_aerodynamic_moments(double alpha, double beta)
+// void pid::compute_aerodynamic_moments(double alpha, double beta)
 // {
 //     double dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.aero.v_norm_sq;
 //     double dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.aero.v_norm_sq;
@@ -419,24 +247,24 @@ void mrac_pid::logLogData() {
 // }
 
 void mrac_pid::update(double time, 
-                      double start_time,
-                      double end_time,
-                      double x,
-                      double y,
-                      double z,
-                      double vx,
-                      double vy,
-                      double vz,
-                      double q0,
-                      double q1,
-                      double q2,
-                      double q3,
-                      double roll,
-                      double pitch,
-                      double yaw,
-                      double w_x,
-                      double w_y,
-                      double w_z)                                           
+                 double start_time,
+                 double end_time,
+                 double x,
+                 double y,
+                 double z,
+                 double vx,
+                 double vy,
+                 double vz,
+                 double q0,
+                 double q1,
+                 double q2,
+                 double q3,
+                 double roll,
+                 double pitch,
+                 double yaw,
+                 double w_x,
+                 double w_y,
+                 double w_z)                                           
 {                                           
     // 1. Compute the rotation matrices
     cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
@@ -518,31 +346,22 @@ void mrac_pid::update(double time,
 
 void mrac_pid::assign_from_rk4()
 {
-    cim.e_tran_pos_I << y[0],y[1],y[2];
-
-    cim.state_roll_d_filter << y[3], y[4];
-
-    cim.state_pitch_d_filter << y[5], y[6];
-
-    cim.e_eta_I << y[7], y[8], y[9];
+    //------------ assign after integration  ------------//
+    int index = 0;
+    assignElementsToMembers(csm.e_tran_pos_I, y, index);
+    assignElementsToMembers(csm.state_roll_d_filter, y, index);
+    assignElementsToMembers(csm.state_pitch_d_filter, y, index);
+    assignElementsToMembers(csm.e_eta_I, y, index);
 }
 
 void mrac_pid::model([[maybe_unused]] const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
-    dy[0] = cim.e_tran_pos(0);
-    dy[1] = cim.e_tran_pos(1);
-    dy[2] = cim.e_tran_pos(2);
-
-    dy[3] = cim.internal_state_roll_d_filter(0);
-    dy[4] = cim.internal_state_roll_d_filter(1);
-
-    dy[5] = cim.internal_state_pitch_d_filter(0);
-    dy[6] = cim.internal_state_pitch_d_filter(1);
-
-    dy[7] = cim.e_eta(0);
-    dy[8] = cim.e_eta(1);
-    dy[9] = cim.e_eta(2);    
+    int index = 0;
+    assignElementsToDxdt(cim.e_tran_pos, dy, index);
+    assignElementsToDxdt(cim.internal_state_roll_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_d_filter, dy, index);
+    assignElementsToDxdt(cim.e_eta, dy, index);
 }
 
 
@@ -558,7 +377,7 @@ void mrac_pid::compute_translational_control_in_I()
     // Compute the baseline control input
     cim.mu_tran_baseline << MASS*( - cip.Kp_tran * cim.e_tran_pos 
                                    - cip.Kd_tran * cim.e_tran_vel
-                                   - cip.Ki_tran * cim.e_tran_pos_I
+                                   - cip.Ki_tran * csm.e_tran_pos_I
                                    + cim.r_ddot_user );
 
     // Compute with the dynamic inversion
@@ -582,23 +401,22 @@ void mrac_pid::compute_u1_eta_d()
     cim.eta_rot_acceleration_d(2) = 0.0;
 
     // Compute the desired roll
-    double r1 = -(1.0/cim.u(0)) * (cim.mu_tran_J(0) * sin(cim.eta_rot_d(2)) - cim.mu_tran_J(1) * cos(cim.eta_rot_d(2)));
+    double r1 = cim.mu_tran_J(1) / cim.u(0);
     cim.eta_rot_d(0) = atan2(r1, sqrt(1 - pow(r1,2)));
 
     // Compute the desired pitch
-    cim.eta_rot_d(1) = atan2( -( cim.mu_tran_J(0) * cos(cim.eta_rot_d(2)) + cim.mu_tran_J(1) * sin(cim.eta_rot_d(2)) ),
-                              -cim.mu_tran_J(2) );
+    cim.eta_rot_d(1) = atan2( -cim.mu_tran_J(0), -cim.mu_tran_J(2) );
 
     // Compute the internal state
-    cim.internal_state_roll_d_filter << A_filter_roll_ref * cim.state_roll_d_filter
+    cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
                                       + B_filter_roll_ref * cim.eta_rot_d(0);
 
-    cim.internal_state_pitch_d_filter << A_filter_pitch_ref * cim.state_pitch_d_filter
+    cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
 
     // Compute the desired pitch and roll rates
-    cim.eta_rot_rate_d(0) = C_filter_roll_ref * cim.state_roll_d_filter;    
-    cim.eta_rot_rate_d(1) = C_filter_pitch_ref * cim.state_pitch_d_filter;
+    cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
+    cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
 
     // Compute the desired pitch and roll acceleration
     cim.eta_rot_acceleration_d(0) = C_filter_roll_ref * cim.internal_state_roll_d_filter;
@@ -616,7 +434,7 @@ void mrac_pid::compute_rotational_control()
     // Compute the baseline control input
     cim.tau_rot_baseline << inertia_matrix * ( - cip.Kp_rot * cim.e_eta 
                                                - cip.Kd_rot * cim.e_eta_rate
-                                               - cip.Ki_rot * cim.e_eta_I
+                                               - cip.Ki_rot * csm.e_eta_I
                                                + cim.eta_rot_acceleration_d   
                                              );
 
@@ -650,12 +468,14 @@ void mrac_pid::compute_normalized_thrusts()
 
 void mrac_pid::debug2terminal()
 {
-    
-
+    std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
 }
 
 void mrac_pid::run(const double time_step_rk4_) {
     
+    // Capture the time before the execution of the controller
+    cim.alg_start_time = std::chrono::high_resolution_clock::now();
+
     // Process the dynamics --------------------------------------------------------
     // 1. Compute the aerodynamic forces in the wind frame
 
@@ -674,11 +494,18 @@ void mrac_pid::run(const double time_step_rk4_) {
     compute_normalized_thrusts();
 
     // 7. Do the integration
-     rk4.do_step(boost::bind(&mrac_pid::model, this, bph::_1, bph::_2, bph::_3),
-                 y, cim.t, time_step_rk4_);
+    rk4.do_step(boost::bind(&mrac_pid::model, this, bph::_1, bph::_2, bph::_3),
+                y, cim.t, time_step_rk4_);
     
+    // Capture the time after the execution of the controller
+    cim.alg_end_time = std::chrono::high_resolution_clock::now();
+    
+    // Calculate the duration of the execution 
+    cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
+                            cim.alg_end_time - cim.alg_start_time).count();
+
     // 8. Log the Data after all the calculataions
-    logLogData();
+    logger.logLogData();
 
     // optional debug
     debug2terminal();
@@ -719,5 +546,5 @@ float mrac_pid::get_t8() const {
 
 
 
-} // namespace _pid_
+} // namespace _mrac_pid_
 } // namespace _qrbp_

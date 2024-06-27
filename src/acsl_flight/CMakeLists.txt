@@ -60,7 +60,9 @@ set(SOURCES
   src/flight_params/flight_params.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID.cpp
+  src/control/platforms/qrbp/control_algorithms/PID/PID_logger.cpp
   src/control/platforms/qrbp/control_algorithms/MRAC_PID/MRAC_PID.cpp
+  src/control/platforms/qrbp/control_algorithms/MRAC_PID/MRAC_PID_logger.cpp
   )
 
 # add executable
