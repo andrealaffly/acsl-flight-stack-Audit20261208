@@ -40,7 +40,7 @@ namespace _qrbp_{
 
     // Vehicle and Environment Defines
     inline constexpr double MASS = 1.803466;                                       // mass of vehicle                [Kg]                                      
-    inline constexpr double LX = 0.18;                                             // dist to motor along x^J         [m]
+    inline constexpr double LX = 0.18;                                                    // dist to motor along x^J         [m]
     inline constexpr double LY = 0.17;                                             // dist to motor along y^J         [m]
     inline constexpr double LZ_S = 0.085;                                          // dist to aero center of stabs    [m]
     inline constexpr double SPAN_W = 0.75;                                         // span of wings                   [m]
@@ -214,6 +214,96 @@ namespace _qrbp_{
 
         return angles;
     }
+
+    // Inline function to compute the coefficient of lift for the NACA-0012 airfoil using polynomial approximations
+    inline double compute_cl(double angle)
+    {
+        using Eigen::Matrix;
+
+        static const struct {
+            double min_angle;
+            double max_angle;
+            Matrix<double, 3, 1> coeffs;
+        } angle_coeff_map[] = {
+            {-18 * DEG2RAD, -15 * DEG2RAD, Matrix<double, 3, 1>(-2.016727473, -0.040687912, 0.0)},
+            {-15 * DEG2RAD,  -7 * DEG2RAD, Matrix<double, 3, 1>(-0.339043494,  0.073185027, 0.0)},
+            { -7 * DEG2RAD,   7 * DEG2RAD, Matrix<double, 3, 1>( 0.0,          0.113305266, 0.0)},
+            {  7 * DEG2RAD,  15 * DEG2RAD, Matrix<double, 3, 1>( 0.344930022,  0.073338904, 0.0)},
+            { 15 * DEG2RAD,  17 * DEG2RAD, Matrix<double, 3, 1>( 2.007250549, -0.39995604,  0.0)},
+            { 17 * DEG2RAD,  27 * DEG2RAD, Matrix<double, 3, 1>( 4.98,        -0.378,       0.0087)},
+            { 27 * DEG2RAD,  95 * DEG2RAD, Matrix<double, 3, 1>( 0.43,         0.0303,     -0.000382)},
+            { 95 * DEG2RAD, 155 * DEG2RAD, Matrix<double, 3, 1>( 8.91,        -0.143,       0.000519)},
+            {155 * DEG2RAD, 180 * DEG2RAD, Matrix<double, 3, 1>(139,          -1.67,        0.00499)},
+            {-27 * DEG2RAD, -18 * DEG2RAD, Matrix<double, 3, 1>(-4.98,        -0.378,      -0.0087)},
+            {-95 * DEG2RAD, -27 * DEG2RAD, Matrix<double, 3, 1>(-0.43,         0.0303,      0.000382)},
+            {-155* DEG2RAD, -95 * DEG2RAD, Matrix<double, 3, 1>(-8.91,        -0.143,      -0.000519)},
+            {-180* DEG2RAD,-155* DEG2RAD, Matrix<double, 3, 1>(-139,         -1.67,       -0.00499)},
+        };
+
+        for (const auto& entry : angle_coeff_map) {
+            if (angle >= entry.min_angle && angle < entry.max_angle) {
+                return entry.coeffs(0) + entry.coeffs(1) * angle + entry.coeffs(2) * angle * angle;
+            }
+        }
+
+        return 0.0; // Default return if no range matches
+    }
+
+    // Inline function to compute the coefficient of drag for the NACA-0012 airfoil using polynomial approximations
+    inline double compute_cd(double angle)
+    {
+        using Eigen::Matrix;
+
+        static const struct {
+            double min_angle;
+            double max_angle;
+            Matrix<double, 3, 1> coeffs;
+        } angle_coeff_map[] = {
+            {-18 * DEG2RAD,  18 * DEG2RAD, Matrix<double, 3, 1>( 0.004705434,  0.0,        0.000199101)},
+            { 18 * DEG2RAD, 180 * DEG2RAD, Matrix<double, 3, 1>(-0.82,         0.0574,    -0.000319)},
+            {-180* DEG2RAD, -18 * DEG2RAD, Matrix<double, 3, 1>(-0.82,        -0.0574,    -0.000319)},
+        };
+
+        for (const auto& entry : angle_coeff_map) {
+            if (angle >= entry.min_angle && angle < entry.max_angle) {
+                return entry.coeffs(0) + entry.coeffs(1) * angle + entry.coeffs(2) * angle * angle;
+            }
+        }
+
+        return 0.0; // Default return if no range matches
+    }
+
+    // Inline function to compute the coefficient of aerodynamic moment for the NACA-0012 airfoil using polynomial 
+    // approximations
+    inline double compute_cm(double angle)
+    {
+        using Eigen::Matrix;
+
+        static const struct {
+            double min_angle;
+            double max_angle;
+            Matrix<double, 2, 1> coeffs;
+        } angle_coeff_map[] = {
+            {-18 * DEG2RAD, -15 * DEG2RAD, Matrix<double, 2, 1>(-0.154623077, -0.007923077)},
+            {-15 * DEG2RAD,  -6.75*DEG2RAD, Matrix<double, 2, 1>( 0.043910573,  0.004934576)},
+            { -6.75*DEG2RAD,  -4 * DEG2RAD, Matrix<double, 2, 1>(-0.029656624, -0.005647643)},
+            { -4 * DEG2RAD,   4 * DEG2RAD, Matrix<double, 2, 1>( 0.0,          0.001556935)},
+            {  4 * DEG2RAD,   7 * DEG2RAD, Matrix<double, 2, 1>( 0.027566825, -0.005293839)},
+            {  7 * DEG2RAD,  15 * DEG2RAD, Matrix<double, 2, 1>(-0.044215508,  0.004953476)},
+            { 15 * DEG2RAD,  18 * DEG2RAD, Matrix<double, 2, 1>( 0.168665618, -0.008760839)},
+            {-180* DEG2RAD, -18 * DEG2RAD, Matrix<double, 2, 1>(-0.3,          0.0)}, // Default case
+            { 18 * DEG2RAD,  180* DEG2RAD, Matrix<double, 2, 1>(-0.3,          0.0)}, // Default case
+        };
+
+        for (const auto& entry : angle_coeff_map) {
+            if (angle >= entry.min_angle && angle < entry.max_angle) {
+                return entry.coeffs(0) + entry.coeffs(1) * angle;
+            }
+        }
+
+        return 0.0; // Default return if no range matches
+    }
+
 
 } // namespace _qrbp_
 

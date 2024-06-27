@@ -128,6 +128,7 @@ void mrac_pid::init(){
 //     return (Cl_alpha_coeff(0) + Cl_alpha_coeff(1)*angle + Cl_alpha_coeff(2)*angle*angle);
 // }
 
+
 // double pid::compute_cd(double angle)
 // {
 
