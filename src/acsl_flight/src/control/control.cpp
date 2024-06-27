@@ -19,10 +19,6 @@ namespace _control_
     controlNode::controlNode(vehicle_states* d, flight_params* p)
     : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p)
     {
-
-        // Initialize the controller based on the selected type
-        controller_ = std::make_shared<_picked_controller_>();
-
         /// Set offboard flag to 0.
         offboard_flag_ = 0; 
 
@@ -304,39 +300,39 @@ namespace _control_
     void controlNode::compute_and_publish_control()
     {
         // Update the states and trajectories and compute some matrices.
-        controller_->update(vehicle_ptr->get_controltime(),
-                            flight_params_ptr->start_time,
-                            flight_params_ptr->end_time,
-                            vehicle_ptr->get_x(),
-                            vehicle_ptr->get_y(),
-                            vehicle_ptr->get_z(),
-                            vehicle_ptr->get_vx(),
-                            vehicle_ptr->get_vy(),
-                            vehicle_ptr->get_vz(),
-                            vehicle_ptr->get_q0(),
-                            vehicle_ptr->get_q1(),
-                            vehicle_ptr->get_q2(),
-                            vehicle_ptr->get_q3(),
-                            vehicle_ptr->get_roll(),
-                            vehicle_ptr->get_pitch(),
-                            vehicle_ptr->get_yaw(),
-                            vehicle_ptr->get_rollspeed(),
-                            vehicle_ptr->get_pitchspeed(),
-                            vehicle_ptr->get_yawspeed());
+        controller_.update(vehicle_ptr->get_controltime(),
+                           flight_params_ptr->start_time,
+                           flight_params_ptr->end_time,
+                           vehicle_ptr->get_x(),
+                           vehicle_ptr->get_y(),
+                           vehicle_ptr->get_z(),
+                           vehicle_ptr->get_vx(),
+                           vehicle_ptr->get_vy(),
+                           vehicle_ptr->get_vz(),
+                           vehicle_ptr->get_q0(),
+                           vehicle_ptr->get_q1(),
+                           vehicle_ptr->get_q2(),
+                           vehicle_ptr->get_q3(),
+                           vehicle_ptr->get_roll(),
+                           vehicle_ptr->get_pitch(),
+                           vehicle_ptr->get_yaw(),
+                           vehicle_ptr->get_rollspeed(),
+                           vehicle_ptr->get_pitchspeed(),
+                           vehicle_ptr->get_yawspeed());
 
         // Process the dynamics and do the integration.
-        controller_->run(get_rk4_timestep());
+        controller_.run(get_rk4_timestep());
 
         // Publish the command
         publish_offboard_control_mode();
-        publish_actuator_motors(controller_->get_t1(), 
-                                controller_->get_t2(), 
-                                controller_->get_t3(), 
-                                controller_->get_t4(), 
-                                get_zero_thrust(), 
-                                get_zero_thrust(), 
-                                get_zero_thrust(), 
-                                get_zero_thrust());
+        publish_actuator_motors(controller_.get_t1(), 
+                                controller_.get_t2(), 
+                                controller_.get_t3(), 
+                                controller_.get_t4(), 
+                                controller_.get_t5(), 
+                                controller_.get_t6(), 
+                                controller_.get_t7(), 
+                                controller_.get_t8());
     }
     
 

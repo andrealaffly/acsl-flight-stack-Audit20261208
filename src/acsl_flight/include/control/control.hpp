@@ -141,7 +141,7 @@ private:
   void debug2screen();
 
   /// ------- CREATE CONTROLLER OBJECT -------- ///
-  std::shared_ptr<_picked_controller_> controller_;
+  _picked_controller_ controller_;
 
 };
 }    // namespace _control_
