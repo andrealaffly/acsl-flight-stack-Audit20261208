@@ -103,7 +103,7 @@ private:
   /// Function that runs the control loop
   void run();
 
-  /// FUnction that computes the control from the control algorithms and publishes them
+  /// Function that computes the control from the control algorithms and publishes them
   void compute_and_publish_control();
 
   /// Function to arm the vehicle

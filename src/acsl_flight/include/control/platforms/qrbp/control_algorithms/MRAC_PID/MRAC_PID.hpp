@@ -1,13 +1,12 @@
 /**************************************************************************
- * File:        PID.hpp
+ * File:        MRAC_PID.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
  * Date:        May 06, 2024
  * 
- * Description: PID for the QRBP. Inherits the Blackbox for
- *              logging and the controller_base for the
- *              basic functionality that is to be used for all control 
- *              algorithms.
+ * Description: MRAC_PID for the QRBP. Inherits the controller_base class 
+ *              for the basic functionality that is to be used for all 
+ *              control algorithms.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/

@@ -4,8 +4,7 @@
  * Email:       girimugundan@vt.edu
  * Date:        May 06, 2024
  * 
- * Description: PID for the QRBP. Inherits the Blackbox for
- *              logging and the controller_base for the
+ * Description: PID for the QRBP. Inherits controller_base class for the
  *              basic functionality that is to be used for all control 
  *              algorithms.
  * 
@@ -81,11 +80,6 @@ class pid : public controller_base
     // Implementing functions from controller_base
     void read_params(const std::string& jsonFile); 
     void init();
-    
-    // Implementing functions from blackbox
-    // void logInitHeaders();
-    // bool logInitLogging();
-    // void logLogData();  
 
     // Initialize the logger
     pid_logger logger;

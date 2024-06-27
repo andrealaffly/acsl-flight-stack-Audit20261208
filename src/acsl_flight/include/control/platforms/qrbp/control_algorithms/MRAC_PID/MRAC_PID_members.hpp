@@ -4,7 +4,7 @@
  * Email:       girimugundan@vt.edu
  * Date:        June 26, 2024
  * 
- * Description: PID controller class members.
+ * Description: MRAC_PID controller class members.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/

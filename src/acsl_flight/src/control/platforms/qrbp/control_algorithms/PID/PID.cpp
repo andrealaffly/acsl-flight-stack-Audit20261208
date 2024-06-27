@@ -4,8 +4,7 @@
  * Email:       girimugundan@vt.edu
  * Date:        May 14, 2024
  * 
- * Description: PID for the QRBP. Inherts the virtual class Blackbox for
- *              logging and the the virtual class controller_base for the
+ * Description: PID for the QRBP. Inherts the class controller_base for the
  *              basic functionality that is to be used for all control 
  *              algorithms.
  * 
@@ -42,7 +41,7 @@ pid::~pid() {
     // Destructor implementation
 }
 
-// Implementing virtual functions from controller_base
+// Implementing functions from controller_base
 void pid::read_params(const std::string& jsonFile) {
     // Implementation here
     
@@ -60,7 +59,7 @@ void pid::read_params(const std::string& jsonFile) {
 
 }
 
-// Implementing virtual functions from controller_base
+// Implementing functions from controller_base
 void pid::init(){
     // Implementation here
     y.fill(0.0);
