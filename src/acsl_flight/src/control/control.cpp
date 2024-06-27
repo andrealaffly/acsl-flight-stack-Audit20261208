@@ -301,8 +301,6 @@ namespace _control_
     {
         // Update the states and trajectories and compute some matrices.
         controller_.update(vehicle_ptr->get_controltime(),
-                           flight_params_ptr->start_time,
-                           flight_params_ptr->end_time,
                            vehicle_ptr->get_x(),
                            vehicle_ptr->get_y(),
                            vehicle_ptr->get_z(),

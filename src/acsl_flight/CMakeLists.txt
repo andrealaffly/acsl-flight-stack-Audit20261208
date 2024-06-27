@@ -42,6 +42,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_params/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/user_defined_trajectory_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/MRAC_PID/)

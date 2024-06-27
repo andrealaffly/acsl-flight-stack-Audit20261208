@@ -247,24 +247,22 @@ void mrac_pid::init(){
 // }
 
 void mrac_pid::update(double time, 
-                 double start_time,
-                 double end_time,
-                 double x,
-                 double y,
-                 double z,
-                 double vx,
-                 double vy,
-                 double vz,
-                 double q0,
-                 double q1,
-                 double q2,
-                 double q3,
-                 double roll,
-                 double pitch,
-                 double yaw,
-                 double w_x,
-                 double w_y,
-                 double w_z)                                           
+                      double x,
+                      double y,
+                      double z,
+                      double vx,
+                      double vy,
+                      double vz,
+                      double q0,
+                      double q1,
+                      double q2,
+                      double q3,
+                      double roll,
+                      double pitch,
+                      double yaw,
+                      double w_x,
+                      double w_y,
+                      double w_z)                                           
 {                                           
     // 1. Compute the rotation matrices
     cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
@@ -301,6 +299,8 @@ void mrac_pid::update(double time,
     cim.q.y() = q2;
     cim.q.z() = q3;
     
+    double start_time = 10;
+    double end_time = 60;
     // 10. Get the reference trajectory ------------------------------------------
     if (cim.t <= start_time)
     {

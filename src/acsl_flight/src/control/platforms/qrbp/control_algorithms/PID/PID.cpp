@@ -119,8 +119,6 @@ void pid::init(){
 // }
 
 void pid::update(double time, 
-                 double start_time,
-                 double end_time,
                  double x,
                  double y,
                  double z,
@@ -173,6 +171,8 @@ void pid::update(double time,
     cim.q.y() = q2;
     cim.q.z() = q3;
     
+    double start_time = 10;
+    double end_time = 60;
     // 10. Get the reference trajectory ------------------------------------------
     if (cim.t <= start_time)
     {

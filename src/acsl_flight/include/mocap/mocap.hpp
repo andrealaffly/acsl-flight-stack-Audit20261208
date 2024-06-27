@@ -30,12 +30,22 @@
 #include "vehicle_class.hpp"
 #include "flight_log.hpp"
 
+#define TESTING true
+
 // -> IP of the Odroid M1s
 inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing 
 inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";
 // -> PORT of the Odroid M1s
 inline constexpr uint16_t ODROID_M1S_PORT = 52000;
 
+// Block of code that decides if we are testing using the ground station or running the mocap on the ODroid.
+#if TESTING
+  // For testing with internal port on groundstation
+  inline constexpr const char* IP_IN_USE = GROUND_STATION_IP;
+#else
+  // For implementation with VICON and ODroid M1s
+  inline constexpr const char* IP_IN_USE = ODROID_M1S_IP;
+#endif
 
 /// ------------- USER DEFINED ------------- ///
 // -> Pixhawk vehicle odometry pose frame message package definitions

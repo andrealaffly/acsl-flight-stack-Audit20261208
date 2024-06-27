@@ -47,8 +47,6 @@ class pid : public controller_base
     // Implementing functions from controller_base
     void run(const double time_step_rk4_);
     void update(double time, 
-                double start_time,
-                double end_time,
                 double x,
                 double y,
                 double z,

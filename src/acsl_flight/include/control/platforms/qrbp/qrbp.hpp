@@ -39,30 +39,32 @@ namespace _qrbp_{
     inline constexpr double RAD2DEG = (180/PI);
 
     // Vehicle and Environment Defines
-    inline constexpr double MASS = 1.803466;                                       // mass of vehicle                [Kg]                                      
-    inline constexpr double LX = 0.18;                                                    // dist to motor along x^J         [m]
-    inline constexpr double LY = 0.17;                                             // dist to motor along y^J         [m]
-    inline constexpr double LZ_S = 0.085;                                          // dist to aero center of stabs    [m]
-    inline constexpr double SPAN_W = 0.75;                                         // span of wings                   [m]
-    inline constexpr double CHORD_W = 0.18;                                        // chord of wings                  [m]
-    inline constexpr double SPAN_S = 0.255;                                        // span of stabs                   [m]
-    inline constexpr double CHORD_S = 0.0625;                                      // chord of stabs                  [m]
-    inline constexpr double PLANFORM_AREA_W = (2.0 * SPAN_W * CHORD_S);            // planform area of wings        [m^2]
-    inline constexpr double PLANFORM_AREA_S = (2.0 * SPAN_S * CHORD_S);            // planform area of stabs        [m^2]
+    inline constexpr double MASS = 1.803466;                                      // mass of vehicle                [Kg]                                      
+    inline constexpr double LX = 0.18;                                            // dist to motor along x^J         [m]
+    inline constexpr double LY = 0.17;                                            // dist to motor along y^J         [m]
+    inline constexpr double LZ_S = 0.085;                                         // dist to aero center of stabs    [m]
+    inline constexpr double SPAN_W = 0.75;                                        // span of wings                   [m]
+    inline constexpr double CHORD_W = 0.18;                                       // chord of wings                  [m]
+    inline constexpr double SPAN_S = 0.255;                                       // span of stabs                   [m]
+    inline constexpr double CHORD_S = 0.0625;                                     // chord of stabs                  [m]
+    inline constexpr double PLANFORM_AREA_W = (2.0 * SPAN_W * CHORD_S);           // planform area of wings        [m^2]
+    inline constexpr double PLANFORM_AREA_S = (2.0 * SPAN_S * CHORD_S);           // planform area of stabs        [m^2]
+    
+    // Aerodynamic Dynamic Coefficient Defines
     inline constexpr double DYN_PRESS_COEFF_W = (0.5 * RHO_HAT * PLANFORM_AREA_W);     
     inline constexpr double DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
 
     // Thrust Normalizeing polynomials are hardcoded!
     // Take care coding this from matlab. check the documentation for the polyval function.
     // The polynomails are reversed!.
-    inline constexpr double CT_MOTOR =  0.1017;                                    // motor torque coeff              [-]
-    inline constexpr double MAX_THRUST = 18;                                       // max allowed thrust per motor    [N]
-    inline constexpr double MIN_THRUST = 0.3;                                      // min allowed thrust per motor    [N]
+    inline constexpr double CT_MOTOR =  0.1017;                                   // motor torque coeff              [-]
+    inline constexpr double MAX_THRUST = 18;                                      // max allowed thrust per motor    [N]
+    inline constexpr double MIN_THRUST = 0.3;                                     // min allowed thrust per motor    [N]
 
     // A matrix of the roll_ref filter
     const Eigen::Matrix2d A_filter_roll_ref = (Eigen::Matrix2d() << 
                                                     -15, -225, 
-                                                    1,   0 
+                                                      1,    0 
                                                 ).finished(); 
 
     // B matrix of the roll_ref filter
@@ -77,7 +79,7 @@ namespace _qrbp_{
     // A matrix of the pitch_ref filter
     const Eigen::Matrix2d A_filter_pitch_ref = (Eigen::Matrix2d() << 
                                                     -15, -225, 
-                                                    1,   0 
+                                                      1,    0 
                                                 ).finished(); 
 
     // B matrix of the pitch_ref filter

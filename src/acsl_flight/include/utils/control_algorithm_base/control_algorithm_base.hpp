@@ -46,8 +46,6 @@ class controller_base
 
         // Controller Update state and trajectory
         void update(double time,
-                    double start_time,
-                    double end_time, 
                     double x,
                     double y,
                     double z,
