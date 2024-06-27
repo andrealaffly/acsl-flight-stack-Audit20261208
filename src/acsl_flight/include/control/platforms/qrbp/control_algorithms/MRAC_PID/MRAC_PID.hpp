@@ -222,8 +222,8 @@ class mrac_pid : public controller_base, public blackbox
     // Destructor
     ~ mrac_pid();
 
-    // Implementing virtual functions from controller_base
-    void run(const double time_step_rk4_) override;
+    // Implementing functions from controller_base
+    void run(const double time_step_rk4_);
     void update(double time, 
                 double start_time,
                 double end_time,
@@ -242,28 +242,28 @@ class mrac_pid : public controller_base, public blackbox
                 double yaw,
                 double w_x,
                 double w_y,
-                double w_z) override;
+                double w_z);
 
     // Implementing getter functions from controller_base
-    float get_t1() const override;
-    float get_t2() const override;
-    float get_t3() const override;
-    float get_t4() const override;
-    float get_t5() const override;
-    float get_t6() const override;
-    float get_t7() const override;
-    float get_t8() const override;
+    float get_t1() const;
+    float get_t2() const;
+    float get_t3() const;
+    float get_t4() const;
+    float get_t5() const;
+    float get_t6() const;
+    float get_t7() const;
+    float get_t8() const;
     
   private:     
-    // Implementing virtual functions from controller_base
-    void read_params(const std::string& jsonFile) override; 
-    void init() override;
+    // Implementing functions from controller_base
+    void read_params(const std::string& jsonFile); 
+    void init();
     
-    // Implementing virtual functions from blackbox
-    void logInitHeaders() override;
-    bool logInitLogging() override;
-    void logLogData() override;  
-
+    // Implementing functions from blackbox
+    void logInitHeaders();
+    bool logInitLogging();
+    void logLogData();  
+    
   private:
     // Define the state vector
     rk4_array<double, 10> y;

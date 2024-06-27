@@ -4,7 +4,7 @@
  * Email:       girimugundan@vt.edu
  * Date:        April 25, 2024
  * 
- * Description: Utilities for Controller Base Definition. Virtual class with
+ * Description: Utilities for Controller Base Definition. Class with
  *              fixed members that needs to be utilized with all the functions
  *              in each control algorithm.
  * 
@@ -20,68 +20,75 @@
 
 using namespace _utilities_;
 
-namespace _control_algorithm_base_
-{  
+namespace _control_algorithm_base_{  
 
-    /*******************************************************************************************/
-    //                                     CLASS DEFINITION
-    /*******************************************************************************************/
+/*******************************************************************************************/
+//                                     CLASS DEFINITION
+/*******************************************************************************************/
 
-    class controller_base
-    {
-        public:
-            // Constructor
-            controller_base() : control_input(Eigen::Vector<float, 8>::Zero()){}
+class controller_base
+{
+    public:
+        // Constructor
+        controller_base() : control_input(Eigen::Vector<float, 8>::Zero()){}
 
-            // Virutal Desctuctor
-            virtual ~controller_base() {}
+        // Destructor
+        ~controller_base() {}
 
-            // Read parameters
-            virtual void read_params(const std::string& jsonFile) = 0;
+        // Read parameters
+        void read_params(const std::string& jsonFile) {
+            // Default implementation or leave empty if to be overridden
+        }
 
-            // Initialize intial conditions
-            virtual void init() = 0;
+        // Initialize initial conditions
+        void init() {
+            // Default implementation or leave empty if to be overridden
+        }
 
-            // Controller Update state and trajectory
-            virtual void update(double time,
-                                double star_time,
-                                double end_time, 
-                                double x,
-                                double y,
-                                double z,
-                                double vx,
-                                double vy,
-                                double vz,
-                                double q0,
-                                double q1,
-                                double q2,
-                                double q3,
-                                double roll,
-                                double pitch,
-                                double yaw,
-                                double w_x,
-                                double w_y,
-                                double w_z) = 0;
+        // Controller Update state and trajectory
+        void update(double time,
+                    double start_time,
+                    double end_time, 
+                    double x,
+                    double y,
+                    double z,
+                    double vx,
+                    double vy,
+                    double vz,
+                    double q0,
+                    double q1,
+                    double q2,
+                    double q3,
+                    double roll,
+                    double pitch,
+                    double yaw,
+                    double w_x,
+                    double w_y,
+                    double w_z) {
+            // Default implementation or leave empty if to be overridden
+        }
 
-            // Controller run
-            virtual void run(const double time_step_rk4_) = 0;
+        // Controller run
+        void run(const double time_step_rk4_) {
+            // Default implementation or leave empty if to be overridden
+        }
 
-            // Getter functions for the thrust values
-            virtual float get_t1() const { return control_input(0);}
-            virtual float get_t2() const { return control_input(1);}
-            virtual float get_t3() const { return control_input(2);}
-            virtual float get_t4() const { return control_input(3);}
-            virtual float get_t5() const { return control_input(4);}
-            virtual float get_t6() const { return control_input(5);}
-            virtual float get_t7() const { return control_input(6);}
-            virtual float get_t8() const { return control_input(7);}
+        // Getter functions for the thrust values
+        float get_t1() const { return control_input(0);}
+        float get_t2() const { return control_input(1);}
+        float get_t3() const { return control_input(2);}
+        float get_t4() const { return control_input(3);}
+        float get_t5() const { return control_input(4);}
+        float get_t6() const { return control_input(5);}
+        float get_t7() const { return control_input(6);}
+        float get_t8() const { return control_input(7);}
 
-            
-        protected:
-            // Thrust values - Control Input from the controller.
-            Eigen::Vector<float, 8> control_input;             
+        
+    protected:
+        // Thrust values - Control Input from the controller.
+        Eigen::Vector<float, 8> control_input;             
 
-    };
+};
 
 } // namespace _control_algorithm_base_
 

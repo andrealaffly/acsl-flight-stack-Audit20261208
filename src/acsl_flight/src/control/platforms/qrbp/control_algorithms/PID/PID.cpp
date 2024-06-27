@@ -301,7 +301,7 @@ void pid::logLogData() {
 
     oss << ", "
         << cim.t << ", "
-        // << cim.alg_duration << ", "
+        << cim.alg_duration << ", "
         << cim.x_tran_pos(0) << ", "
         << cim.x_tran_pos(1) << ", "
         << cim.x_tran_pos(2) << ", "
@@ -804,6 +804,8 @@ void pid::debug2terminal()
     // {
     //     std::cout << "dy(" << i << "): " << dy[i]  << std::endl;
     // }   
+
+    std::cout << "Execution Time: " << cim.alg_duration << std::endl; 
     
 }
 

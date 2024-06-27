@@ -62,11 +62,11 @@ namespace _flight_log_
             blackbox() {}
 
             // Virutal Desctuctor
-            virtual ~blackbox() {}
+            ~blackbox() {}
 
-            virtual void logInitHeaders() = 0; 
-            virtual bool logInitLogging() = 0;
-            virtual void logLogData() = 0;   
+            void logInitHeaders(); 
+            bool logInitLogging();
+            void logLogData();   
 
         protected:
             // Define the logger for LogData

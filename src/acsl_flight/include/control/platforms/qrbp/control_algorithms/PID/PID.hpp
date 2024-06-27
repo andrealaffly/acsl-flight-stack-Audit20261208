@@ -4,8 +4,8 @@
  * Email:       girimugundan@vt.edu
  * Date:        May 06, 2024
  * 
- * Description: PID for the QRBP. Inherts the virtual class Blackbox for
- *              logging and the the virtual class controller_base for the
+ * Description: PID for the QRBP. Inherits the Blackbox for
+ *              logging and the controller_base for the
  *              basic functionality that is to be used for all control 
  *              algorithms.
  * 
@@ -27,7 +27,7 @@
 
 #include "qrbp.hpp"                   // Header file for vehicle specific information and some other functions
 #include "flight_log.hpp"             // Include for the virtual class for logging
-#include "control_algorithm_base.hpp" // Include for the virtual class for the basis of control algoritms
+#include "control_algorithm_base.hpp" // Include for the base class for the basis of control algorithms
 
 using namespace _control_algorithm_base_;
 using namespace _flight_log_;
@@ -37,7 +37,7 @@ namespace _qrbp_{
 namespace _pid_{
 
 // Structure for all parameter members of the controller
-struct controller_interal_parameters
+struct controller_internal_parameters
 {
   // Proportional Gains for translational
   Matrix<double, 3, 3> Kp_tran;
@@ -73,7 +73,7 @@ struct controller_internal_members_aero
   // Aerodynamic lift coefficient for lower wing
   double Cl_lw;
 
-  // Aerodynamic lift coefficeint for left stabilizer
+  // Aerodynamic lift coefficient for left stabilizer
   double Cl_lt;
 
   // Aerodynamic lift coefficient for right stabilizer
@@ -85,7 +85,7 @@ struct controller_internal_members_aero
   // Aerodynamic drag coefficient for lower wing
   double Cd_lw;
 
-  // Aerodynamic drag coefficeint for left stabilizer
+  // Aerodynamic drag coefficient for left stabilizer
   double Cd_lt;
 
   // Aerodynamic drag coefficient for right stabilizer
@@ -97,7 +97,7 @@ struct controller_internal_members_aero
   // Aerodynamic moment coefficient for lower wing
   double Cm_lw;
 
-  // Aerodynamic moment coefficeint for left stabilizer
+  // Aerodynamic moment coefficient for left stabilizer
   double Cm_lt;
 
   // Aerodynamic moment coefficient for right stabilizer
@@ -128,9 +128,8 @@ struct controller_integrated_state_members
 
 };
 
-
-// Structure for the interal members of the controller
-struct controller_interal_members
+// Structure for the internal members of the controller
+struct controller_internal_members
 {
   // Time
   double t; 
@@ -187,7 +186,7 @@ struct controller_interal_members
   // Desired Euler Rates
   Matrix<double, 3, 1> eta_rot_rate_d;
 
-  // Desired Euler Accelration
+  // Desired Euler Acceleration
   Matrix<double, 3, 1> eta_rot_acceleration_d;
 
   // Internal States for filter
@@ -207,7 +206,7 @@ struct controller_interal_members
   Matrix<double, 3, 1> e_eta;
   Matrix<double, 3, 1> e_eta_rate;
 
-  // Roataional Baseline control input
+  // Rotational Baseline control input
   Matrix<double, 3, 1> tau_rot_baseline;
 
   // Rotational control input
@@ -231,10 +230,10 @@ class pid : public controller_base, public blackbox
     pid();
 
     // Destructor
-    ~ pid();
+    ~pid();
 
-    // Implementing virtual functions from controller_base
-    void run(const double time_step_rk4_) override;
+    // Implementing functions from controller_base
+    void run(const double time_step_rk4_);
     void update(double time, 
                 double start_time,
                 double end_time,
@@ -253,27 +252,27 @@ class pid : public controller_base, public blackbox
                 double yaw,
                 double w_x,
                 double w_y,
-                double w_z) override;
+                double w_z);
 
     // Implementing getter functions from controller_base
-    float get_t1() const override;
-    float get_t2() const override;
-    float get_t3() const override;
-    float get_t4() const override;
-    float get_t5() const override;
-    float get_t6() const override;
-    float get_t7() const override;
-    float get_t8() const override;
+    float get_t1() const;
+    float get_t2() const;
+    float get_t3() const;
+    float get_t4() const;
+    float get_t5() const;
+    float get_t6() const;
+    float get_t7() const;
+    float get_t8() const;
     
   private:     
-    // Implementing virtual functions from controller_base
-    void read_params(const std::string& jsonFile) override; 
-    void init() override;
+    // Implementing functions from controller_base
+    void read_params(const std::string& jsonFile); 
+    void init();
     
-    // Implementing virtual functions from blackbox
-    void logInitHeaders() override;
-    bool logInitLogging() override;
-    void logLogData() override;  
+    // Implementing functions from blackbox
+    void logInitHeaders();
+    bool logInitLogging();
+    void logLogData();  
 
   private:
     // Define the state vector
@@ -287,10 +286,10 @@ class pid : public controller_base, public blackbox
     boost::numeric::odeint::runge_kutta4<rk4_array<double, 10>> rk4;
 
     // Define the internal parameter members of the controller 
-    controller_interal_parameters cip;
+    controller_internal_parameters cip;
 
     // Define the internal members of the controller
-    controller_interal_members cim;   
+    controller_internal_members cim;   
 
     // Define the internal integrated state members of the controller
     controller_integrated_state_members csm; 
@@ -301,7 +300,7 @@ class pid : public controller_base, public blackbox
     // double compute_cd(double angle);
     // double compute_cm(double angle);
 
-    // // Function to compute the aerodynamic coeffiecients 
+    // // Function to compute the aerodynamic coefficients 
     // void compute_aero_coefficients();
 
     // // Function to compute the aerodynamic forces in the wind frame
@@ -334,4 +333,3 @@ class pid : public controller_base, public blackbox
 } // namespace _qrbp_
 
 #endif  // CONTROLLERS_PID_HPP_
-

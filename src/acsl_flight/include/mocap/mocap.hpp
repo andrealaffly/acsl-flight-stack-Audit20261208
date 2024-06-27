@@ -142,9 +142,9 @@ private:
     void debugMocapData2screen();
 
     /// \brief Implementing virtual functions from blackbox
-    void logInitHeaders() override;
-    bool logInitLogging() override;
-    void logLogData() override;
+    void logInitHeaders();
+    bool logInitLogging();
+    void logLogData();
 
 
 };  
