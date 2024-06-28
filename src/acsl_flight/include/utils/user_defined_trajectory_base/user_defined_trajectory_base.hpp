@@ -51,24 +51,62 @@ class trajectory_base
         // Getter and setter functions for user_defined_angle
         inline const Vector3d& getUserDefinedAngle() const { return ud_angle; }
         inline void setUserDefinedAngle(const Vector3d& angle) { ud_angle = angle; }
+        
+        // Setter and getter function for individual angles
+        inline void setUserDefinedRoll(double x) { ud_angle.x() = x; }
+        inline void setUserDefinedPitch(double y) { ud_angle.y() = y; }
+        inline void setUserDefinedYaw(double z) { ud_angle.z() = z; }
+        inline double getUserDefinedRoll() const { return ud_angle.x(); }
+        inline double getUserDefinedPitch() const { return ud_angle.y(); }
+        inline double getUserDefinedYaw() const { return ud_angle.z(); }
 
         // Getter and setter functions for user_defined_angular_rate
         inline const Vector3d& getUserDefinedAngularRate() const { return ud_angular_rate; }
         inline void setUserDefinedAngularRate(const Vector3d& angular_rate) { ud_angular_rate = angular_rate; }
 
+        // Setter and getter function for individual angular rates
+        inline void setUserDefinedRollRate(double x) { ud_angular_rate.x() = x; }
+        inline void setUserDefinedPitchRate(double y) { ud_angular_rate.y() = y; }
+        inline void setUserDefinedYawRate(double z) { ud_angular_rate.z() = z; }
+        inline double getUserDefinedRollRate() const { return ud_angular_rate.x(); }
+        inline double getUserDefinedPitchRate() const { return ud_angular_rate.y(); }
+        inline double getUserDefinedYawRate() const { return ud_angular_rate.z(); }
+
         // Getter and setter functions for user_defined_angular_rate_dot
         inline const Vector3d& getUserDefinedAngularRateDot() const { return ud_angular_rate_dot; }
         inline void setUserDefinedAngularRateDot(const Vector3d& ang_rt_dot) { ud_angular_rate_dot = ang_rt_dot; }
+
+        // Setter and getter function for individual angular rate dot
+        inline void setUserDefinedRollRateDot(double x) { ud_angular_rate_dot.x() = x; }
+        inline void setUserDefinedPitchRateDot(double y) { ud_angular_rate_dot.y() = y; }
+        inline void setUserDefinedYawRateDot(double z) { ud_angular_rate_dot.z() = z; }
+        inline double getUserDefinedRollRateDot() const { return ud_angular_rate_dot.x(); }
+        inline double getUserDefinedPitchRateDot() const { return ud_angular_rate_dot.y(); }
+        inline double getUserDefinedYawRateDot() const { return ud_angular_rate_dot.z(); }
 
         // Getter and setter functions for user_defined_angular_velocity
         inline const Vector3d& getUserDefinedAngularVelocity() const { return ud_angular_vel; }
         inline void setUserDefinedAngularVelocity(const Vector3d& angular_vel) { ud_angular_vel = angular_vel; }
 
+        // Setter and getter function for individual angular velocity
+        inline void setUserDefinedOmegaX(double x) { ud_angular_vel.x() = x; }
+        inline void setUserDefinedOmegaY(double y) { ud_angular_vel.y() = y; }
+        inline void setUserDefinedOmegaZ(double z) { ud_angular_vel.z() = z; }
+        inline double getUserDefinedOmegaX() const { return ud_angular_vel.x(); }
+        inline double getUserDefinedOmegaY() const { return ud_angular_vel.y(); }
+        inline double getUserDefinedOmegaZ() const { return ud_angular_vel.z(); }
+
         // Getter and setter functions for user_defined_angular_acceleration
         inline const Vector3d& getUserDefinedAngularAcceleration() const { return ud_angular_acc; }
         inline void setUserDefinedAngularAcceleration(const Vector3d& angular_acc) { ud_angular_acc = angular_acc; }
 
-
+        // Setter and getter function for individual angular acceleration
+        inline void setUserDefinedAlphaX(double x) { ud_angular_acc.x() = x; }
+        inline void setUserDefinedAlphaY(double y) { ud_angular_acc.y() = y; }
+        inline void setUserDefinedAlphaZ(double z) { ud_angular_acc.z() = z; }
+        inline double getUserDefinedAlphaX() const { return ud_angular_acc.x(); }
+        inline double getUserDefinedAlphaY() const { return ud_angular_acc.y(); }
+        inline double getUserDefinedAlphaZ() const { return ud_angular_acc.z(); }
 
     protected:
 
