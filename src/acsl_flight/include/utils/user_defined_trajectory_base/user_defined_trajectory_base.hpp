@@ -15,8 +15,11 @@
 #define USER_DEFINED_TRAJECTORY_BASE_HPP_
 
 #include <Eigen/Dense>                   // Include the Eigen library
+#include "helper_functions.hpp"          // Include the helper functions library for the polynomial methods
 
 using namespace Eigen;
+using namespace _utilities_;
+
 namespace _user_defined_trajectory_base_{
 
 class trajectory_base

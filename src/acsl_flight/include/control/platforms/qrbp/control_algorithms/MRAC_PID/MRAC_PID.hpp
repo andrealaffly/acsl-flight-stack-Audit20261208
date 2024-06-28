@@ -24,10 +24,12 @@
 #ifndef CONTROLLERS_MRAC_PID_HPP_
 #define CONTROLLERS_MRAC_PID_HPP_
 
-#include "qrbp.hpp"                   // Header file for vehicle specific information and some other functions
-#include "control_algorithm_base.hpp" // Include for the base class for the basis of control algorithms
-#include "MRAC_PID_members.hpp"            // Include for all the members of the PID class
-#include "MRAC_PID_logger.hpp"             // Include for the logging.
+#include "qrbp.hpp"                         // Header file for vehicle specific information and some other functions
+#include "control_algorithm_base.hpp"       // Include for the base class for the basis of control algorithms
+#include "MRAC_PID_members.hpp"             // Include for all the members of the PID class
+#include "MRAC_PID_logger.hpp"              // Include for the logging.
+
+#include "piecewise_polynomial_trajectory.hpp" // Include for the minimum jerk polynomial trajectory
 
 using namespace _control_algorithm_base_;
 

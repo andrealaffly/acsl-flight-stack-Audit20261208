@@ -69,9 +69,13 @@ namespace _flight_params_
         file >> j;
         
         piecewise_polynomial_trajectory_info_.waypoint_times_ = 
-        j["waypoint_times"].get<std::vector<double>>();
+            j["waypoint_times"].get<std::vector<double>>();
+        
         piecewise_polynomial_trajectory_info_.piecewise_polynomial_coefficients_ = 
-        j["piecewise_polynomial_coefficients"].get<std::vector<std::vector<double>>>();
+            j["piecewise_polynomial_coefficients"].get<std::vector<std::vector<double>>>();
+        
+        piecewise_polynomial_trajectory_info_.num_waypts = 
+            piecewise_polynomial_trajectory_info_.waypoint_times_.size();
 
         return piecewise_polynomial_trajectory_info_;
     }

@@ -25,6 +25,9 @@ struct PiecewisePolynomialTrajectoryInfo {
 
     // matrix containing the piecewise polynomial coefficients
 	std::vector<std::vector<double>> piecewise_polynomial_coefficients_; 
+
+    // number of waypoints
+    int num_waypts;
 };
 
 // If you are adding more parameters to your flight in /src/acsl_flight/params/flight_params.json,

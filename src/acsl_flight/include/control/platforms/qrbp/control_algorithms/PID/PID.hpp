@@ -29,6 +29,8 @@
 #include "PID_members.hpp"            // Include for all the members of the PID class
 #include "PID_logger.hpp"             // Include for the logging.
 
+#include "piecewise_polynomial_trajectory.hpp" // Include for the minimum jerk polynomial trajectory
+
 using namespace _control_algorithm_base_;
 
 namespace _qrbp_{
