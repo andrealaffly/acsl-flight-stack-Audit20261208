@@ -27,7 +27,7 @@ namespace _qrbp_{
 namespace _pid_{
 
 // Constructor - Take care to initialize the logger
-pid::pid() : logger(&cim, &csm, &control_input) {
+pid::pid(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
     
     // Reading in the parameters
     read_params("./src/acsl_flight/params/control_algorithms/PID/gains_PID.json");
@@ -170,47 +170,17 @@ void pid::update(double time,
     cim.q.z() = q1;
     cim.q.y() = q2;
     cim.q.z() = q3;
-    
-    double start_time = 10;
-    double end_time = 60;
+
     // 10. Get the reference trajectory ------------------------------------------
-    if (cim.t <= start_time)
-    {
-        cim.r_user << 0.0,0.0,0.0;
-        cim.r_dot_user << 0.0,0.0,0.0;
-        cim.r_ddot_user << 0.0,0.0,0.0;
-    }
-    else if (cim.t > start_time && cim.t <= start_time + 5)
-    {
-        cim.r_user << 0.0,0.0,-0.04*(cim.t - start_time)*(cim.t - start_time);
-        cim.r_dot_user << 0.0,0.0,-0.08*(cim.t - start_time);
-        cim.r_ddot_user << 0.0,0.0,-0.08;
-    }
-    else if (cim.t > start_time + 5 && cim.t <= start_time + 20)
-    {
-        cim.r_user << 0.0,0.0,-1.0;
-        cim.r_dot_user << 0.0,0.0,0.0;
-        cim.r_ddot_user << 0.0,0.0,0.0;
-    }
-    else if (cim.t > start_time + 20 && cim.t <= start_time + 30)
-    {
-        cim.r_user << 0.0,0.0, -1.0 + 0.01*(cim.t - start_time - 20)*(cim.t - start_time - 20);
-        cim.r_dot_user << 0.0,0.0,0.02*(cim.t - start_time - 20);
-        cim.r_ddot_user << 0.0,0.0,0.02;
-    }
-    else if (cim.t > start_time + 30 && cim.t <= end_time)
-    {
-        cim.r_user << 0.0,0.0,0.0;
-        cim.r_dot_user << 0.0,0.0,0.0;
-        cim.r_ddot_user << 0.0,0.0,0.0;
-    }
-    else 
-    {
-        cim.r_user << 0.0,0.0,0.0;
-        cim.r_dot_user << 0.0,0.0,0.0;
-        cim.r_ddot_user << 0.0,0.0,0.0;
-    }
-    
+    ud.updateUserDefinedTrajectory(time);
+    cim.r_user = ud.getUserDefinedPosition();
+    cim.r_dot_user = ud.getUserDefinedVelocity();
+    cim.r_ddot_user = ud.getUserDefinedAcceleration();    
+
+    // Set the desired yaw, yaw rate and yaw acceleration
+    cim.eta_rot_d(2) = ud.getUserDefinedYaw();
+    cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
+    cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
 
     // 11. Assign the values from the integrator ---------------------------------
     assign_from_rk4();
@@ -266,11 +236,6 @@ void pid::compute_u1_eta_d()
                     + pow(cim.mu_tran_J(1), 2)
                     + pow(cim.mu_tran_J(2), 2)
                     );
-
-    // Set the desired yaw, yaw rate and yaw acceleration
-    cim.eta_rot_d(2) = 0.0;
-    cim.eta_rot_rate_d(2) = 0.0;
-    cim.eta_rot_acceleration_d(2) = 0.0;
 
     // Compute the desired roll
     double r1 = cim.mu_tran_J(1) / cim.u(0);

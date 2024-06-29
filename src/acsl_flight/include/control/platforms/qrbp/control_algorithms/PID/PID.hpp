@@ -29,9 +29,10 @@
 #include "PID_members.hpp"            // Include for all the members of the PID class
 #include "PID_logger.hpp"             // Include for the logging.
 
-#include "piecewise_polynomial_trajectory.hpp" // Include for the minimum jerk polynomial trajectory
+#include "piecewise_polynomial_trajectory.hpp" // Include for the piecwise polynomial trajectory
 
 using namespace _control_algorithm_base_;
+using namespace _piecewise_polynomial_trajectory_;
 
 namespace _qrbp_{
 namespace _pid_{
@@ -41,7 +42,7 @@ class pid : public controller_base
 {
   public:
     // Constructor
-    pid();
+    pid(flight_params* p);
 
     // Destructor
     ~pid();
@@ -103,6 +104,9 @@ class pid : public controller_base
 
     // Define the internal integrated state members of the controller
     controller_integrated_state_members csm; 
+
+    // Piecewise polynomial trajectory object
+    piecewise_polynomial_trajectory ud;
 
   private:
     // // Functions to estimate the aerodynamic coefficients

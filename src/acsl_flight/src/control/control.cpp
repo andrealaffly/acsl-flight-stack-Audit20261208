@@ -17,7 +17,7 @@ namespace _control_
     /*                                  NODE CONSTRUCTOR                                           */
     /***********************************************************************************************/
     controlNode::controlNode(vehicle_states* d, flight_params* p)
-    : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p)
+    : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p), controller_(p)
     {
         /// Set offboard flag to 0.
         offboard_flag_ = 0; 
@@ -48,8 +48,8 @@ namespace _control_
 
 
         /// Get the initial time stamp after the setup is done for more accuracy
-        timestamp_initial_ = this->get_clock()->now().seconds(); 
-        
+        timestamp_initial_ = this->get_clock()->now().seconds();     
+
         /// Print that control node started at initial timestamp
         RCLCPP_INFO(this->get_logger(), "Control Node Started at ROS2 Node time: %lu", timestamp_initial_.load());
     }

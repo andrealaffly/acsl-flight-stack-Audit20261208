@@ -15,6 +15,7 @@
 #define CONTROL_ALGORITHM_BASE_HPP_
 
 #include "vehicle_class.hpp"
+#include "flight_params.hpp"
 #include "helper_functions.hpp"
 
 using namespace _utilities_;
@@ -29,7 +30,7 @@ class controller_base
 {
     public:
         // Constructor
-        controller_base() : control_input(Eigen::Vector<float, 8>::Zero()){}
+        controller_base(flight_params* p) : control_input(Eigen::Vector<float, 8>::Zero()), flight_params_ptr(p){}
 
         // Destructor
         ~controller_base() {}
@@ -83,7 +84,11 @@ class controller_base
         
     protected:
         // Thrust values - Control Input from the controller.
-        Eigen::Vector<float, 8> control_input;             
+        Eigen::Vector<float, 8> control_input;      
+
+        // Instance of the flight_params_ptr to point to the flight_parameter object in
+        // flight_main.cpp
+        flight_params* flight_params_ptr;      
 
 };
 

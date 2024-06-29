@@ -21,11 +21,11 @@ using namespace _user_defined_trajectory_base_;
 
 namespace _piecewise_polynomial_trajectory_{
 
-class piecewice_polynomial_trajectory : public trajectory_base
+class piecewise_polynomial_trajectory : public trajectory_base
 {
     public:
         // Constructor
-        piecewice_polynomial_trajectory(flight_params* p);
+        piecewise_polynomial_trajectory(flight_params* p);
 
         // Function to update the user defined trajectory according to the controller time
         void updateUserDefinedTrajectory(double controller_time);

@@ -16,7 +16,7 @@
 namespace _piecewise_polynomial_trajectory_{
 
 // Constructor
-piecewice_polynomial_trajectory::piecewice_polynomial_trajectory(flight_params* p) : 
+piecewise_polynomial_trajectory::piecewise_polynomial_trajectory(flight_params* p) : 
 flight_params_ptr(p),
 internal_time(0.0),
 internal_time_adjusted(0.0),
@@ -30,7 +30,7 @@ norm_velocity_XY_(0.0)
 }
 
 // Function to assign polynomial coefficients to designated variables
-std::vector<Eigen::MatrixXd> piecewice_polynomial_trajectory::polyCoefAssigning
+std::vector<Eigen::MatrixXd> piecewise_polynomial_trajectory::polyCoefAssigning
 (const std::vector<std::vector<double>>& poly_coeff_matrix_in) 
 {
     // Get the size of the input matrix
@@ -59,7 +59,7 @@ std::vector<Eigen::MatrixXd> piecewice_polynomial_trajectory::polyCoefAssigning
 }
 
 // Function to extract and set the polynomial coefficient matrices
-void piecewice_polynomial_trajectory::setPolynomialCoefficientMatrices()
+void piecewise_polynomial_trajectory::setPolynomialCoefficientMatrices()
 {
     const auto& pp_coefficients = flight_params_ptr->traj_params.piecewise_polynomial_coefficients_;
     
@@ -86,10 +86,18 @@ void piecewice_polynomial_trajectory::setPolynomialCoefficientMatrices()
     jerk_coef_y_ = polyDerMatrix(acceleration_coef_y_);
     jerk_coef_z_ = polyDerMatrix(acceleration_coef_z_);
 
+    // Debug Message
+    std::cout << "Flying with position coeffs: " << std::endl;
+    std::cout << "coefficients x: " << std::endl;
+    std::cout << position_coef_x_ << std::endl;
+    std::cout << "coefficients y: " << std::endl;
+    std::cout << position_coef_y_ << std::endl;
+    std::cout << "coefficients z: " << std::endl;
+    std::cout << position_coef_z_ << std::endl;
 }
 
 // Adjusts the time to be fed to the various polynomials and identifies the segment of the trajectory
-std::pair<double, int> piecewice_polynomial_trajectory::polynomialTimeAdjusted(double time)
+std::pair<double, int> piecewise_polynomial_trajectory::polynomialTimeAdjusted(double time)
 {
     int segment = 0;
     double time_adjusted = 0.0;
@@ -110,7 +118,7 @@ std::pair<double, int> piecewice_polynomial_trajectory::polynomialTimeAdjusted(d
 
 
 // Function that updates the user-defined trajectory based on the time at which it is requested to be evaluated
-void piecewice_polynomial_trajectory::updateUserDefinedTrajectory(double controller_time)
+void piecewise_polynomial_trajectory::updateUserDefinedTrajectory(double controller_time)
 {
     // Adjust the current controller time so that the piecewise polynomial trajectory starts at 0s. 
     // The coefffiecnts are generated in matlab assuming we start at 0.
@@ -189,7 +197,7 @@ void piecewice_polynomial_trajectory::updateUserDefinedTrajectory(double control
 
 // Function that updates the user-defined yaw, yaw_dot, and yaw_dot_dot based on the time at which it is requested 
 // to be evaluated
-void piecewice_polynomial_trajectory::updateUserDefinedYaw()
+void piecewise_polynomial_trajectory::updateUserDefinedYaw()
 {
     // Compute the 2D norm of the trajectory velocity in the XY plane
     norm_velocity_XY_ = norm2D<Eigen::VectorXd, double>(velocity_coef_x_.row(segment_),
@@ -234,7 +242,7 @@ void piecewice_polynomial_trajectory::updateUserDefinedYaw()
 }
 
 // Compute the user-defined yaw from the trajectory velocity in the XY plane
-double piecewice_polynomial_trajectory::yawComputation(const VectorXd& Vx_coef, const VectorXd& Vy_coef, double t)
+double piecewise_polynomial_trajectory::yawComputation(const VectorXd& Vx_coef, const VectorXd& Vy_coef, double t)
 {
     // Compute the velocity components Vx and Vy at time t using polynomial coefficients
     double Vx = evaluatePolynomial(Vx_coef, t);
@@ -247,7 +255,7 @@ double piecewice_polynomial_trajectory::yawComputation(const VectorXd& Vx_coef, 
 }
 
 // Compute the user-defined yaw_dot from the trajectory velocity in the XY plane
-double piecewice_polynomial_trajectory:: yawDotComputation(const VectorXd& Vx_coef, const VectorXd& Vy_coef,
+double piecewise_polynomial_trajectory:: yawDotComputation(const VectorXd& Vx_coef, const VectorXd& Vy_coef,
                                                            const VectorXd& Ax_coef, const VectorXd& Ay_coef, 
                                                            double t)
 {
@@ -272,7 +280,7 @@ double piecewice_polynomial_trajectory:: yawDotComputation(const VectorXd& Vx_co
 }
 
 // Compute the user-defined yaw_dot_dot from the trajectory velocity in the XY plane
-double piecewice_polynomial_trajectory::yawDotDotComputation(const VectorXd& Vx_coef, const VectorXd& Vy_coef,
+double piecewise_polynomial_trajectory::yawDotDotComputation(const VectorXd& Vx_coef, const VectorXd& Vy_coef,
                                                              const VectorXd& Ax_coef, const VectorXd& Ay_coef,
                                                              const VectorXd& Jx_coef, const VectorXd& Jy_coef,
                                                              double t)
