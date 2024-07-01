@@ -393,7 +393,10 @@ void mrac_pid::compute_u1_eta_d()
 void mrac_pid::compute_rotational_control()
 {
     // Compute the error in the rotational states
-    cim.e_eta << cim.eta_rot - cim.eta_rot_d;
+    cim.e_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
+    cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
+    cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2)); 
+    
     cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
 
     // Compute the baseline control input
