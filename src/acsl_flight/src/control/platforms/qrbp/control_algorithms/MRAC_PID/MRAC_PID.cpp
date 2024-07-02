@@ -361,7 +361,7 @@ void mrac_pid::compute_u1_eta_d()
     cim.mu_tran_J << cim.R_I_J * cim.mu_tran_I;
 
     // Compute u1 - Total Thrust
-    cim.u(0) = sqrt( pow(cim.mu_tran_J(0), 2)
+    cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
                     + pow(cim.mu_tran_J(1), 2)
                     + pow(cim.mu_tran_J(2), 2)
                     );

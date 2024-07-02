@@ -30,7 +30,7 @@
 #include "vehicle_class.hpp"
 #include "flight_log.hpp"
 
-#define TESTING true
+#define TESTING false
 
 // -> IP of the Odroid M1s
 inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing 

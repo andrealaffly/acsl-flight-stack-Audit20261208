@@ -79,7 +79,7 @@ namespace _read_pix_
         if (dcm20 > 1.0f) dcm20 = 1.0f;
 
         // Compute the Euler angles from DCM
-        output[1] = asinf(-dcm20);
+        output[1] = asinf(-dcm20); // Pitch
 
         // Handle gimbal lock cases
         if (fabs(output[1] - M_PI / 2) < 1.0e-3) {
