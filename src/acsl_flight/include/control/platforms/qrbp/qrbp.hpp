@@ -115,32 +115,32 @@ namespace _qrbp_{
     // Mixer Matrix - This captures the necessary constants within the lambda function and initializes the
     // mixer_matrix_quadcopter with the resulting matrix.
     // [1/4, -1/(4*l_y),  1/(4*l_x),  1/(4*c_t)]
-    // [1/4,  1/(4*l_y),  1/(4*l_x), -1/(4*c_t)]
     // [1/4,  1/(4*l_y), -1/(4*l_x),  1/(4*c_t)]
+    // [1/4,  1/(4*l_y),  1/(4*l_x), -1/(4*c_t)]
     // [1/4, -1/(4*l_y), -1/(4*l_x), -1/(4*c_t)]
     const Eigen::Matrix4d mixer_matrix_qrbp = []() {
         Eigen::Matrix4d mat; // 4 rows, 4 columns
             
         // Assign values element-by-element
-        mat(0, 0) =  1.0f / 4.0f;
-        mat(0, 1) = -1.0f / (4.0f * LY);
-        mat(0, 2) =  1.0f / (4.0f * LX);
-        mat(0, 3) =  1.0f / (4.0f * CT_MOTOR); 
+        mat(0, 0) =  1.0 / 4.0;
+        mat(0, 1) = -1.0 / (4.0 * LY);
+        mat(0, 2) =  1.0 / (4.0 * LX);
+        mat(0, 3) =  1.0 / (4.0 * CT_MOTOR); 
 
-        mat(1, 0) =  1.0f / 4.0f;
-        mat(1, 1) =  1.0f / (4.0f * LY);
-        mat(1, 2) = -1.0f / (4.0f * LX);
-        mat(1, 3) =  1.0f / (4.0f * CT_MOTOR); 
+        mat(1, 0) =  1.0 / 4.0;
+        mat(1, 1) =  1.0 / (4.0 * LY);
+        mat(1, 2) = -1.0 / (4.0 * LX);
+        mat(1, 3) =  1.0 / (4.0 * CT_MOTOR); 
 
-        mat(2, 0) =  1.0f / 4.0f;
-        mat(2, 1) =  1.0f / (4.0f * LY);
-        mat(2, 2) =  1.0f / (4.0f * LX);
-        mat(2, 3) = -1.0f / (4.0f * CT_MOTOR); 
+        mat(2, 0) =  1.0 / 4.0;
+        mat(2, 1) =  1.0 / (4.0 * LY);
+        mat(2, 2) =  1.0 / (4.0 * LX);
+        mat(2, 3) = -1.0 / (4.0 * CT_MOTOR); 
 
-        mat(3, 0) =  1.0f / 4.0f;
-        mat(3, 1) = -1.0f / (4.0f * LY);
-        mat(3, 2) = -1.0f / (4.0f * LX);
-        mat(3, 3) = -1.0f / (4.0f * CT_MOTOR); 
+        mat(3, 0) =  1.0 / 4.0;
+        mat(3, 1) = -1.0 / (4.0 * LY);
+        mat(3, 2) = -1.0 / (4.0 * LX);
+        mat(3, 3) = -1.0 / (4.0 * CT_MOTOR); 
 
         return mat; 
     }();
@@ -318,4 +318,4 @@ namespace _qrbp_{
 
 } // namespace _qrbp_
 
-#endif  // CONTROLLERS_PID_HPP_
+#endif  // QRBP_HPP_
