@@ -263,28 +263,8 @@ void mrac_pid::update(double time,
                       double w_x,
                       double w_y,
                       double w_z)                                           
-{                                           
-    // 1. Compute the rotation matrices
-    cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
-    cim.R_I_J = rotationMatrix321GlobalToLocal(roll, pitch, yaw);
-
-    // 2. Compute the jacobian    
-    cim.Jacobian_inv = jacobianMatrixInverse(roll, pitch);
-
-    // 3. Compute the angular rates from the angular velocities
-    cim.omega_rot << w_x, w_y, w_z;
-    cim.eta_rot = cim.R_J_I*cim.omega_rot;
-    
-    // 4. Compute the body velocities from the inertial velocities
-
-    // 6. Compute the square of the norm of velocity
-
-    // 7. Compute the aerodynamic angles
-
-    // 8. Compute the aerodynamic coefficeints
-
-    // 9. Assign all the state matrices ------------------------------------------
-    // Assign the time
+{                                   
+    // 1. Assign all the states ----------------------------------------------------
     cim.t = time;
 
     // Assign the Translational States 
@@ -293,24 +273,45 @@ void mrac_pid::update(double time,
 
     // Assign the Rotational States
     cim.eta_rot << roll,pitch,yaw;
-    
+    cim.omega_rot << w_x, w_y, w_z;
+
+    // Assign the quaternions
     cim.q.w() = q0;
     cim.q.z() = q1;
     cim.q.y() = q2;
     cim.q.z() = q3;
-    
-    // 10. Get the reference trajectory ------------------------------------------
+
+    // 2. Get the reference trajectory ---------------------------------------------
     ud.updateUserDefinedTrajectory(time);
     cim.r_user = ud.getUserDefinedPosition();
     cim.r_dot_user = ud.getUserDefinedVelocity();
-    cim.r_ddot_user = ud.getUserDefinedAcceleration();   
-    
+    cim.r_ddot_user = ud.getUserDefinedAcceleration();    
+
     // Set the desired yaw, yaw rate and yaw acceleration
     cim.eta_rot_d(2) = ud.getUserDefinedYaw();
     cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
     cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
 
-    // 11. Assign the values from the integrator ---------------------------------
+    // 3. Capture the time before the execution of the controller ------------------
+    cim.alg_start_time = std::chrono::high_resolution_clock::now();
+
+    // 3. Compute the rotation matrices and the jacobian Inverse
+    cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
+    cim.R_I_J = rotationMatrix321GlobalToLocal(roll, pitch, yaw);
+    cim.Jacobian_inv = jacobianMatrixInverse(roll, pitch);
+
+    // 4. Compute the angular rates from the angular velocities
+    cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot;
+    
+    // 5. Compute the body velocities from the inertial velocities
+
+    // 6. Compute the square of the norm of velocity
+
+    // 7. Compute the aerodynamic angles
+
+    // 8. Compute the aerodynamic coefficeints    
+
+    // 9. Assign the values from the integrator -------------------------------------
     assign_from_rk4();
 }
 
@@ -396,7 +397,7 @@ void mrac_pid::compute_rotational_control()
     cim.e_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
     cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
     cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2)); 
-    
+
     cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
 
     // Compute the baseline control input
@@ -441,9 +442,6 @@ void mrac_pid::debug2terminal()
 
 void mrac_pid::run(const double time_step_rk4_) {
     
-    // Capture the time before the execution of the controller
-    cim.alg_start_time = std::chrono::high_resolution_clock::now();
-
     // Process the dynamics --------------------------------------------------------
     // 1. Compute the aerodynamic forces in the wind frame
 
