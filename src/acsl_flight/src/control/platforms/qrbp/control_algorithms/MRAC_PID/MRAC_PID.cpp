@@ -401,14 +401,14 @@ void mrac_pid::compute_rotational_control()
     cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
 
     // Compute the baseline control input
-    cim.tau_rot_baseline << inertia_matrix * ( - cip.Kp_rot * cim.e_eta 
+    cim.tau_rot_baseline << inertia_matrix_q * ( - cip.Kp_rot * cim.e_eta 
                                                - cip.Kd_rot * cim.e_eta_rate
                                                - cip.Ki_rot * csm.e_eta_I
                                                + cim.eta_rot_acceleration_d   
                                              );
 
     // Compute with dynamic inversion
-    cim.tau_rot << cim.tau_rot_baseline + cim.omega_rot.cross(inertia_matrix * cim.omega_rot);
+    cim.tau_rot << cim.tau_rot_baseline + cim.omega_rot.cross(inertia_matrix_q * cim.omega_rot);
 
     // Assign the control inputs
     cim.u(1) = cim.tau_rot(0);

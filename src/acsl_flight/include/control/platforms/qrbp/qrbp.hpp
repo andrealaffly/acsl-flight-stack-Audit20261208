@@ -39,14 +39,14 @@ namespace _qrbp_{
     inline constexpr double RAD2DEG = (180/PI);
 
     // Vehicle and Environment Defines
-    inline constexpr double MASS = 1.803466;                                      // mass of vehicle                [Kg]                                      
-    inline constexpr double LX = 0.18;                                            // dist to motor along x^J         [m]
-    inline constexpr double LY = 0.17;                                            // dist to motor along y^J         [m]
-    inline constexpr double LZ_S = 0.085;                                         // dist to aero center of stabs    [m]
-    inline constexpr double SPAN_W = 0.75;                                        // span of wings                   [m]
-    inline constexpr double CHORD_W = 0.18;                                       // chord of wings                  [m]
-    inline constexpr double SPAN_S = 0.255;                                       // span of stabs                   [m]
-    inline constexpr double CHORD_S = 0.0625;                                     // chord of stabs                  [m]
+    inline constexpr double MASS = 1.95056951;                                    // mass of vehicle                [Kg]                                      
+    inline constexpr double LX = 0.097509;                                        // dist to motor along x^J         [m]
+    inline constexpr double LY = 0.110688;                                        // dist to motor along y^J         [m]
+    inline constexpr double LZ_S = 0.038779;                                      // dist to aero center of stabs    [m]
+    inline constexpr double SPAN_W = 0.50;                                        // span of wings                   [m]
+    inline constexpr double CHORD_W = 0.12;                                       // chord of wings                  [m]
+    inline constexpr double SPAN_S = 0.175;                                       // span of stabs                   [m]
+    inline constexpr double CHORD_S = 0.02;                                       // chord of stabs                  [m]
     inline constexpr double PLANFORM_AREA_W = (2.0 * SPAN_W * CHORD_S);           // planform area of wings        [m^2]
     inline constexpr double PLANFORM_AREA_S = (2.0 * SPAN_S * CHORD_S);           // planform area of stabs        [m^2]
     
@@ -147,14 +147,23 @@ namespace _qrbp_{
 
 
 
-    // Matrix of inertia
+    // Matrix of inertia of the quadcopter frame
     // [kg*m^2] inertia matrix of the vehicle system (drone frame + box + propellers) expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
-    const Eigen::Matrix3d inertia_matrix = (Eigen::Matrix3d() << 
-                                                0.051121,  0.000023,  0.000035,
-                                                0.000023,  0.038007, -0.000028,
-                                                0.000035, -0.000028,  0.073081
-                                            ).finished(); 
+    const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
+                                                 0.03093953,  -0.00000662,  0.00005560,
+                                                -0.00000662,   0.01964797, -0.00000339,
+                                                 0.00005560,  -0.00000339,  0.03676930
+                                             ).finished(); 
+
+    // Matrix of inertia of the biplane frame
+    // [kg*m^2] inertia matrix of the vehicle system (drone frame + box + propellers) expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
+                                                 0.03676930,  0.00000339, -0.00005560,
+                                                 0.00000339,  0.01964797, -0.00000662,
+                                                -0.00005560, -0.00000662,  0.03093953
+                                             ).finished();                                     
 
 
 
