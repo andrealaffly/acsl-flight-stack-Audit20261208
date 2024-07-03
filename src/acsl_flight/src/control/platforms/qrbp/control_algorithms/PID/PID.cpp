@@ -271,9 +271,9 @@ void pid::compute_rotational_control()
 
     // Compute the baseline control input
     cim.tau_rot_baseline << inertia_matrix_q * ( - cip.Kp_rot * cim.e_eta 
-                                               - cip.Kd_rot * cim.e_eta_rate
-                                               - cip.Ki_rot * csm.e_eta_I
-                                               + cim.eta_rot_acceleration_d   
+                                                 - cip.Kd_rot * cim.e_eta_rate
+                                                 - cip.Ki_rot * csm.e_eta_I
+                                                 + cim.eta_rot_acceleration_d   
                                              );
 
     // Compute with dynamic inversion
@@ -292,10 +292,7 @@ void pid::compute_normalized_thrusts()
     cim.Thrust << mixer_matrix_qrbp * cim.u;
 
     // Saturate each element of the Thrust vector between MIN_THRUST and MAX_THRUST
-    cim.Sat_Thrust(0) = std::min(std::max(cim.Thrust(0), MIN_THRUST), MAX_THRUST);
-    cim.Sat_Thrust(1) = std::min(std::max(cim.Thrust(1), MIN_THRUST), MAX_THRUST);
-    cim.Sat_Thrust(2) = std::min(std::max(cim.Thrust(2), MIN_THRUST), MAX_THRUST);
-    cim.Sat_Thrust(3) = std::min(std::max(cim.Thrust(3), MIN_THRUST), MAX_THRUST);
+    cim.Sat_Thrust = (cim.Thrust.cwiseMin(MAX_THRUST).cwiseMax(MIN_THRUST));
 
     // Compute the final control inputs
     control_input(0) = evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(0));
