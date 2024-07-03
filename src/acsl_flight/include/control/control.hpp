@@ -57,7 +57,7 @@ inline constexpr bool OFFBOARD_DIRECT_ACT_CTRL_BOOL = true;
 inline constexpr float MOTOR_ZERO_THRUST = 0.0;
 
 // -> Define for publishing data to motors
-#define PUBLISH_ACTUATOR false
+#define PUBLISH_ACTUATOR true
 
 
 namespace _control_
