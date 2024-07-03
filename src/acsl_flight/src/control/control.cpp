@@ -246,15 +246,31 @@ namespace _control_
                 if (time_current_ > flight_params_ptr->arm_time && time_current_ < flight_params_ptr->start_time)
                 {
                     // Publish least motor spin for quadcopters
-                    publish_offboard_control_mode();                    
-                    publish_actuator_motors(get_min_thrust(),
-                                            get_min_thrust(),
-                                            get_min_thrust(),
-                                            get_min_thrust(),
-                                            get_zero_thrust(),
-                                            get_zero_thrust(),
-                                            get_zero_thrust(),
-                                            get_zero_thrust());
+                    publish_offboard_control_mode();      
+
+                    if (PUBLISH_ACTUATOR)
+                    {              
+                        publish_actuator_motors(get_min_thrust(),
+                                                get_min_thrust(),
+                                                get_min_thrust(),
+                                                get_min_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust());
+                    }
+                    else
+                    {
+                        publish_actuator_motors(get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust(),
+                                                get_zero_thrust());
+                    }
+
                 } else if (time_current_ > flight_params_ptr->start_time) {
                     // Change the state machine to state 2
                     offboard_flag_ = 2;
@@ -321,16 +337,30 @@ namespace _control_
         // Process the dynamics and do the integration.
         controller_.run(get_rk4_timestep());
 
-        // Publish the command
+        // Publish the command if you set it to publish
         publish_offboard_control_mode();
-        publish_actuator_motors(controller_.get_t1(), 
-                                controller_.get_t2(), 
-                                controller_.get_t3(), 
-                                controller_.get_t4(), 
-                                controller_.get_t5(), 
-                                controller_.get_t6(), 
-                                controller_.get_t7(), 
-                                controller_.get_t8());
+        if (PUBLISH_ACTUATOR)
+        {
+            publish_actuator_motors(controller_.get_t1(), 
+                                    controller_.get_t2(), 
+                                    controller_.get_t3(), 
+                                    controller_.get_t4(), 
+                                    controller_.get_t5(), 
+                                    controller_.get_t6(), 
+                                    controller_.get_t7(), 
+                                    controller_.get_t8());
+        }
+        else
+        {
+            publish_actuator_motors(get_zero_thrust(), 
+                                    get_zero_thrust(), 
+                                    get_zero_thrust(), 
+                                    get_zero_thrust(), 
+                                    get_zero_thrust(), 
+                                    get_zero_thrust(), 
+                                    get_zero_thrust(), 
+                                    get_zero_thrust());
+        }
     }
     
 

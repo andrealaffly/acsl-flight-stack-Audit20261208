@@ -306,7 +306,7 @@ void pid::compute_normalized_thrusts()
 
 void pid::debug2terminal()
 {
-    std::cout << "Execution Time: " << cim.alg_duration << std::endl;
+    // std::cout << "Execution Time: " << cim.alg_duration << std::endl;
     // std::cout << "eta_rot: " << cim.eta_rot << std::endl;
     // std::cout << "mu_tran_I: " << cim.mu_tran_I << std::endl;
     // std::cout << "mu_tran_J: " << cim.mu_tran_J << std::endl;
