@@ -18,15 +18,17 @@ class vehicle_states {
 public:
     // Constructor with default values.
     vehicle_states(uint64_t intial_pix_time = 0, double initital_control_time = 0,
-                   double initial_x = 0.0f, double initial_y = 0.0f, double initial_z = 0.0f,
-                   double initial_q0 = 1.0f, double initial_q1 = 0.0f, double initial_q2 = 0.0f, double initial_q3 = 0.0f,
-                   double initial_vx = 0.0f, double initial_vy = 0.0f, double initial_vz = 0.0f,
-                   double initial_rollspeed = 0.0f, double initial_pitchspeed = 0.0f, double initial_yawspeed = 0.0f) :
+                   double initial_x = 0.0, double initial_y = 0.0, double initial_z = 0.0,
+                   double initial_q0 = 1.0, double initial_q1 = 0.0, double initial_q2 = 0.0, double initial_q3 = 0.0,
+                   double initial_vx = 0.0, double initial_vy = 0.0, double initial_vz = 0.0,
+                   double initial_rollspeed = 0.0, double initial_pitchspeed = 0.0, double initial_yawspeed = 0.0,
+                   double initial_roll = 0.0, double initial_pitch = 0.0, double initial_yaw = 0.0) :
                    pixtime(intial_pix_time), control_time(initital_control_time),
                    x(initial_x), y(initial_y), z(initial_z),
                    q0(initial_q0), q1(initial_q1), q2(initial_q2), q3(initial_q3),
                    vx(initial_vx), vy(initial_vy), vz(initial_vz),
-                   rollspeed(initial_rollspeed), pitchspeed(initial_pitchspeed), yawspeed(initial_yawspeed) {}
+                   rollspeed(initial_rollspeed), pitchspeed(initial_pitchspeed), yawspeed(initial_yawspeed),
+                   roll(initial_roll), pitch(initial_pitch), yaw(initial_yaw) {}
 
     // Getter and setter function for pixhawk timestamp
     uint64_t get_pixhawktime() const;

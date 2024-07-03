@@ -352,7 +352,7 @@ void mrac_pid::compute_translational_control_in_I()
                                    + cim.r_ddot_user );
 
     // Compute with the dynamic inversion
-    cim.mu_tran_I << cim.mu_tran_baseline - weight_vect;
+    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis;
 }
 
 void mrac_pid::compute_u1_eta_d()

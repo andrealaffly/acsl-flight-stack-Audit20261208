@@ -74,7 +74,7 @@ namespace _qrbp_{
     const Eigen::RowVector2d C_filter_roll_ref = Eigen::RowVector2d(225, 0); 
 
     // D matrix of the roll_ref filter
-    const int D_filter_roll_ref = 0; 
+    const double D_filter_roll_ref = 0.0; 
 
     // A matrix of the pitch_ref filter
     const Eigen::Matrix2d A_filter_pitch_ref = (Eigen::Matrix2d() << 
@@ -89,7 +89,7 @@ namespace _qrbp_{
     const Eigen::RowVector2d C_filter_pitch_ref = Eigen::RowVector2d(225, 0); 
 
     // D matrix of the pitch_ref filter
-    const int D_filter_pitch_ref = 0; 
+    const double D_filter_pitch_ref = 0.0; 
     
     // Polynomial coefficients vector to evaluate the Commanded Thrust [-] based on the Thrust in Newton
     // TMotor F35A - Velox V2808 Kv1300
@@ -105,11 +105,7 @@ namespace _qrbp_{
                                                         ).finished();
 
     // Weight vector of the qrbp
-    const Eigen::VectorXd weight_vect = (Eigen::VectorXd(3) << 
-                                            0.0,
-                                            0.0,
-                                            MASS * G
-                                        ).finished();
+    static inline const Eigen::Vector3d e3_basis = Eigen::Vector3d(0.0, 0.0, 1.0);
 
     
     // Mixer Matrix - This captures the necessary constants within the lambda function and initializes the

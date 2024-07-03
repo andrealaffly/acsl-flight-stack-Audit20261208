@@ -75,22 +75,22 @@ namespace _read_pix_
         double dcm22 = aa - bb - cc + dd;
 
         // Clamp the value of dcm20 to the range [-1, 1] to avoid domain errors with asinf
-        if (dcm20 < -1.0f) dcm20 = -1.0f;
-        if (dcm20 > 1.0f) dcm20 = 1.0f;
+        if (dcm20 < -1.0) dcm20 = -1.0;
+        if (dcm20 > 1.0) dcm20 = 1.0;
 
         // Compute the Euler angles from DCM
-        output[1] = asinf(-dcm20); // Pitch
+        output[1] = asin(-dcm20); // Pitch
 
         // Handle gimbal lock cases
         if (fabs(output[1] - M_PI / 2) < 1.0e-3) {
-            output[0] = 0.0f; // Roll
-            output[2] = atan2f(dcm12, dcm02); // Yaw
+            output[0] = 0.0; // Roll
+            output[2] = atan2(dcm12, dcm02); // Yaw
         } else if (fabs(output[1] + M_PI / 2) < 1.0e-3) {
-            output[0] = 0.0f; // Roll
-            output[2] = atan2f(-dcm12, -dcm02); // Yaw
+            output[0] = 0.0; // Roll
+            output[2] = atan2(-dcm12, -dcm02); // Yaw
         } else {
-            output[0] = atan2f(dcm21, dcm22); // Roll
-            output[2] = atan2f(dcm10, dcm00); // Yaw
+            output[0] = atan2(dcm21, dcm22); // Roll
+            output[2] = atan2(dcm10, dcm00); // Yaw
         }
 
 

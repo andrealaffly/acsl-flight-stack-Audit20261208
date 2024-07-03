@@ -221,7 +221,7 @@ void pid::compute_translational_control_in_I()
                                    + cim.r_ddot_user );
 
     // Compute with the dynamic inversion
-    cim.mu_tran_I << cim.mu_tran_baseline - weight_vect;
+    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis;
 }
 
 void pid::compute_u1_eta_d()
@@ -306,7 +306,17 @@ void pid::compute_normalized_thrusts()
 
 void pid::debug2terminal()
 {
-    std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
+    std::cout << "Execution Time: " << cim.alg_duration << std::endl;
+    // std::cout << "eta_rot: " << cim.eta_rot << std::endl;
+    // std::cout << "mu_tran_I: " << cim.mu_tran_I << std::endl;
+    // std::cout << "mu_tran_J: " << cim.mu_tran_J << std::endl;
+    // std::cout << "cim.u(0): " << cim.u(0) << std::endl;
+    // std::cout << "phi_d: " << cim.eta_rot_d(0)*RAD2DEG << std::endl;
+    // std::cout << "theta_d: " << cim.eta_rot_d(1)*RAD2DEG << std::endl;
+    // std::cout << "phi_dot_d: " << cim.eta_rot_rate_d(0)*RAD2DEG << std::endl;
+    // std::cout << "theta_dot_d: " << cim.eta_rot_rate_d(1)*RAD2DEG << std::endl;
+    // std::cout << "phi_dot_dot_d: " << cim.eta_rot_acceleration_d(0)*RAD2DEG << std::endl;  
+    // std::cout << "theta_dot_dot_d: " << cim.eta_rot_acceleration_d(1)*RAD2DEG << std::endl;  
 }
 
 void pid::run(const double time_step_rk4_) {
