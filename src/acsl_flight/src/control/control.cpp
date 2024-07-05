@@ -292,6 +292,16 @@ namespace _control_
             // -------------------------------------------------------------
             case 3: // Logic after end time
 
+                // Publish zero thrust before disarming the vehicle
+                publish_actuator_motors(get_zero_thrust(),
+                                        get_zero_thrust(),
+                                        get_zero_thrust(),
+                                        get_zero_thrust(),
+                                        get_zero_thrust(),
+                                        get_zero_thrust(),
+                                        get_zero_thrust(),
+                                        get_zero_thrust());
+
                 // Disarm the vehicle
                 this->disarm();
 

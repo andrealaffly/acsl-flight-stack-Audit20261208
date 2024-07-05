@@ -54,6 +54,13 @@ namespace _qrbp_{
     inline constexpr double DYN_PRESS_COEFF_W = (0.5 * RHO_HAT * PLANFORM_AREA_W);     
     inline constexpr double DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
 
+    // Switch over angle of QRBP
+    inline constexpr double AoS = 70*DEG2RAD;
+
+    // vairbales for switching mechanism
+    inline bool is_biplane;        // Boolean to tell the controller if it is in biplane mode
+    inline bool momentary_button;  // Boolean to tell the controller to reset conditions
+
     // Thrust Normalizeing polynomials are hardcoded!
     // Take care coding this from matlab. check the documentation for the polyval function.
     // The polynomails are reversed!.
@@ -309,6 +316,27 @@ namespace _qrbp_{
         }
 
         return 0.0; // Default return if no range matches
+    }
+
+    // Inline function to compute the switch from Quadcopter mode to Biplane Mode and vice versa
+    inline void QRBPswitchFun(double pitch, bool& is_biplane, bool& mnt_btn)
+    {
+        double abs_pitch = abs(pitch);
+
+        if (abs_pitch >= AoS && !is_biplane)
+        {
+            is_biplane = true;
+            mnt_btn = true;
+        }
+        else if (abs_pitch < AoS && is_biplane)
+        {
+            is_biplane = false;
+            mnt_btn = true;
+        }
+        else
+        {
+            mnt_btn = false;
+        }
     }
 
 

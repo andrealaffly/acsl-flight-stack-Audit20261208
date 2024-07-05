@@ -89,6 +89,9 @@ class pid : public controller_base
     // Define the state vector
     rk4_array<double, 10> y;
     rk4_array<double, 10> dy;
+    
+    // Define a dummy state vector filled with zeros;
+    rk4_array<double, 10> zeros;
 
     // Define the model
     void model(const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, double t);

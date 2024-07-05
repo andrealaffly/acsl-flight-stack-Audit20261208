@@ -61,9 +61,18 @@ void pid::read_params(const std::string& jsonFile) {
 
 // Implementing functions from controller_base
 void pid::init(){
-    // Implementation here
+    // Fill up the Initial Condition
     y.fill(0.0);
     dy.fill(0.0);
+    
+    // Fill up the zeros Vector for resetting events in the Integrator
+    zeros.fill(0.0);
+
+    // Set the mode of the controller 
+    is_biplane = false;             // We start in Quadcopter mode
+
+    // We do not want the momentary button to be switched on to reset states till we switch
+    momentary_button = false;       
 }
 
 // void pid::compute_aero_coefficients()
@@ -167,23 +176,26 @@ void pid::update(double time,
     // 3. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
 
-    // 3. Compute the rotation matrices and the jacobian Inverse
-    cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
-    cim.R_I_J = rotationMatrix321GlobalToLocal(roll, pitch, yaw);
-    cim.Jacobian_inv = jacobianMatrixInverse(roll, pitch);
+    // 4. Check if you are in biplane or Quadcopter mode ---------------------------
+    QRBPswitchFun(pitch, is_biplane, momentary_button);
 
-    // 4. Compute the angular rates from the angular velocities
+    // 5. Compute the rotation matrices and the jacobian Inverse -------------------
+    cim.R_J_I = rotationMatrix321LocalToGlobal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
+    cim.R_I_J = rotationMatrix321GlobalToLocal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
+    cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot(0), cim.eta_rot(1));
+
+    // 6. Compute the angular rates from the angular velocities --------------------
     cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot;
     
-    // 5. Compute the body velocities from the inertial velocities
+    // 7. Compute the body velocities from the inertial velocities -----------------
 
-    // 6. Compute the square of the norm of velocity
+    // 8. Compute the square of the norm of velocity -------------------------------
 
-    // 7. Compute the aerodynamic angles
+    // 9. Compute the aerodynamic angles -------------------------------------------
 
-    // 8. Compute the aerodynamic coefficeints    
+    // 9. Compute the aerodynamic coefficeints -------------------------------------
 
-    // 9. Assign the values from the integrator -------------------------------------
+    // 10. Assign the values from the integrator -----------------------------------
     assign_from_rk4();
 }
 
