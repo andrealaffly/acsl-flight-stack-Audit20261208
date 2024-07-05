@@ -295,10 +295,10 @@ void pid::compute_normalized_thrusts()
     cim.Sat_Thrust = (cim.Thrust.cwiseMin(MAX_THRUST).cwiseMax(MIN_THRUST));
 
     // Compute the final control inputs
-    control_input(0) = evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(0));
-    control_input(1) = evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(1));
-    control_input(2) = evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(2));
-    control_input(3) = evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(3));
+    control_input(0) = (float) evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(0));
+    control_input(1) = (float) evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(1));
+    control_input(2) = (float) evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(2));
+    control_input(3) = (float) evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(3));
 }
 
 void pid::debug2terminal()
@@ -314,6 +314,7 @@ void pid::debug2terminal()
     // std::cout << "theta_dot_d: " << cim.eta_rot_rate_d(1)*RAD2DEG << std::endl;
     // std::cout << "phi_dot_dot_d: " << cim.eta_rot_acceleration_d(0)*RAD2DEG << std::endl;  
     // std::cout << "theta_dot_dot_d: " << cim.eta_rot_acceleration_d(1)*RAD2DEG << std::endl;  
+    // std::cout << "Mixer: \n" << mixer_matrix_qrbp << std::endl;
 }
 
 void pid::run(const double time_step_rk4_) {

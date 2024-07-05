@@ -86,14 +86,14 @@ void piecewise_polynomial_trajectory::setPolynomialCoefficientMatrices()
     jerk_coef_y_ = polyDerMatrix(acceleration_coef_y_);
     jerk_coef_z_ = polyDerMatrix(acceleration_coef_z_);
 
-    // Debug Message
-    std::cout << "Flying with position coeffs: " << std::endl;
-    std::cout << "coefficients x: " << std::endl;
-    std::cout << position_coef_x_ << std::endl;
-    std::cout << "coefficients y: " << std::endl;
-    std::cout << position_coef_y_ << std::endl;
-    std::cout << "coefficients z: " << std::endl;
-    std::cout << position_coef_z_ << std::endl;
+    // // Debug Message
+    // std::cout << "Flying with position coeffs: " << std::endl;
+    // std::cout << "coefficients x: " << std::endl;
+    // std::cout << position_coef_x_ << std::endl;
+    // std::cout << "coefficients y: " << std::endl;
+    // std::cout << position_coef_y_ << std::endl;
+    // std::cout << "coefficients z: " << std::endl;
+    // std::cout << position_coef_z_ << std::endl;
 }
 
 // Adjusts the time to be fed to the various polynomials and identifies the segment of the trajectory
