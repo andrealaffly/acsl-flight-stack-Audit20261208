@@ -327,6 +327,9 @@ void pid::debug2terminal()
     // std::cout << "phi_dot_dot_d: " << cim.eta_rot_acceleration_d(0)*RAD2DEG << std::endl;  
     // std::cout << "theta_dot_dot_d: " << cim.eta_rot_acceleration_d(1)*RAD2DEG << std::endl;  
     // std::cout << "Mixer: \n" << mixer_matrix_qrbp << std::endl;
+    // std::cout << "A_filter_roll_ref: \n" << A_filter_roll_ref << std::endl;
+    // std::cout << "B_filter_roll_ref: \n" << B_filter_roll_ref << std::endl;
+    // std::cout << "C_filter_roll_ref: \n" << C_filter_roll_ref << std::endl;
 }
 
 void pid::run(const double time_step_rk4_) {
