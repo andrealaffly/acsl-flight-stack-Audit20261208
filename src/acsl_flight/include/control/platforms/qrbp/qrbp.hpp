@@ -97,6 +97,36 @@ namespace _qrbp_{
 
     // D matrix of the pitch_ref filter
     const double D_filter_pitch_ref = 0.0; 
+
+    // A matrix of the roll_ref filter
+    const Eigen::Matrix2d A_filter_roll_dot_ref = (Eigen::Matrix2d() << 
+                                                    -15.0, -225.0, 
+                                                      1.0,    0.0 
+                                                ).finished(); 
+
+    // B matrix of the roll_ref filter
+    const Eigen::Vector2d B_filter_roll_dot_ref = Eigen::Vector2d(1.0, 0); 
+
+    // C matrix of the roll_ref filter
+    const Eigen::RowVector2d C_filter_roll_dot_ref = Eigen::RowVector2d(225.0, 0); 
+
+    // D matrix of the roll_ref filter
+    const double D_filter_roll_dot_ref = 0.0; 
+
+    // A matrix of the pitch_ref filter
+    const Eigen::Matrix2d A_filter_pitch_dot_ref = (Eigen::Matrix2d() << 
+                                                    -15.0, -225.0, 
+                                                      1.0,    0.0
+                                                ).finished(); 
+
+    // B matrix of the pitch_ref filter
+    const Eigen::Vector2d B_filter_pitch_dot_ref = Eigen::Vector2d(1.0, 0); 
+
+    // C matrix of the pitch_ref filter
+    const Eigen::RowVector2d C_filter_pitch_dot_ref = Eigen::RowVector2d(225.0, 0); 
+
+    // D matrix of the pitch_ref filter
+    const double D_filter_pitch_dot_ref = 0.0; 
     
     // Polynomial coefficients vector to evaluate the Commanded Thrust [-] based on the Thrust in Newton
     // TMotor F35A - Velox V2808 Kv1300

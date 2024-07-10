@@ -99,6 +99,9 @@ void pid_logger::logInitHeaders() {
         << "Normalized Thrust Motor 2 [-], "
         << "Normalized Thrust Motor 3 [-], "
         << "Normalized Thrust Motor 4 [-], "
+        << "Desired Phi dot dot [rad/s^2], "
+        << "Desired Theta dot dot [rad/s^2], "
+        << "Desired Psi dot dot [rad/s^2], "
         ;     
 
 
@@ -303,6 +306,9 @@ void pid_logger::logLogData() {
         << (*cntrl_input)(1) << ", "
         << (*cntrl_input)(2) << ", "
         << (*cntrl_input)(3) << ", "
+        << CIM->eta_rot_acceleration_d(0) << ", "
+        << CIM->eta_rot_acceleration_d(1) << ", "
+        << CIM->eta_rot_acceleration_d(2) << ", "
         ;
 
     BOOST_LOG(logger_logdata) << oss.str();

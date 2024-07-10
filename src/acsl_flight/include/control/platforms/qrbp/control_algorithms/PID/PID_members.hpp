@@ -114,6 +114,9 @@ struct controller_integrated_state_members
   Matrix<double, 2, 1> state_roll_d_filter;
   Matrix<double, 2, 1> state_pitch_d_filter;
 
+  Matrix<double, 2, 1> state_roll_dot_d_filter;
+  Matrix<double, 2, 1> state_pitch_dot_d_filter;
+
   // Integral error in Euler angles
   Matrix<double, 3, 1> e_eta_I;
 
@@ -183,6 +186,9 @@ struct controller_internal_members
   // Internal States for filter
   Matrix<double, 2, 1> internal_state_roll_d_filter;
   Matrix<double, 2, 1> internal_state_pitch_d_filter;
+
+  Matrix<double, 2, 1> internal_state_roll_dot_d_filter;
+  Matrix<double, 2, 1> internal_state_pitch_dot_d_filter;
   
   // Euler Angles
   Matrix<double, 3, 1> eta_rot;

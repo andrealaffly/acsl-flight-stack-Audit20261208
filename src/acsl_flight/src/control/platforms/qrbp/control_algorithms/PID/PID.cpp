@@ -203,19 +203,23 @@ void pid::assign_from_rk4()
 {
     //------------ assign after integration  ------------//
     int index = 0;
-    assignElementsToMembers(csm.e_tran_pos_I, y, index);
     assignElementsToMembers(csm.state_roll_d_filter, y, index);
     assignElementsToMembers(csm.state_pitch_d_filter, y, index);
+    assignElementsToMembers(csm.state_roll_dot_d_filter, y, index);
+    assignElementsToMembers(csm.state_pitch_dot_d_filter, y, index);
+    assignElementsToMembers(csm.e_tran_pos_I, y, index);
     assignElementsToMembers(csm.e_eta_I, y, index);
 }
 
-void pid::model([[maybe_unused]] const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, [[maybe_unused]] const double t)
+void pid::model([[maybe_unused]] const rk4_array<double, 14> &y, rk4_array<double, 14> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
     int index = 0;
-    assignElementsToDxdt(cim.e_tran_pos, dy, index);
     assignElementsToDxdt(cim.internal_state_roll_d_filter, dy, index);
     assignElementsToDxdt(cim.internal_state_pitch_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_roll_dot_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_dot_d_filter, dy, index);
+    assignElementsToDxdt(cim.e_tran_pos, dy, index);
     assignElementsToDxdt(cim.e_eta, dy, index);
 }
 
@@ -261,13 +265,19 @@ void pid::compute_u1_eta_d()
     cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
 
+    cim.internal_state_roll_dot_d_filter << A_filter_roll_dot_ref * csm.state_roll_dot_d_filter
+                                          + B_filter_roll_dot_ref * cim.eta_rot_rate_d(0);
+
+    cim.internal_state_pitch_dot_d_filter << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter
+                                           + B_filter_pitch_dot_ref * cim.eta_rot_rate_d(1); 
+
     // Compute the desired pitch and roll rates
     cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
     cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
 
     // Compute the desired pitch and roll acceleration
-    cim.eta_rot_acceleration_d(0) = C_filter_roll_ref * cim.internal_state_roll_d_filter;
-    cim.eta_rot_acceleration_d(1) = C_filter_pitch_ref * cim.internal_state_pitch_d_filter;
+    cim.eta_rot_acceleration_d(0) = C_filter_roll_ref * csm.state_roll_dot_d_filter;
+    cim.eta_rot_acceleration_d(1) = C_filter_pitch_ref * csm.state_pitch_dot_d_filter;
 
 
 }

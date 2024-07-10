@@ -87,17 +87,17 @@ class pid : public controller_base
 
   private:
     // Define the state vector
-    rk4_array<double, 10> y;
-    rk4_array<double, 10> dy;
+    rk4_array<double, 14> y;
+    rk4_array<double, 14> dy;
     
     // Define a dummy state vector filled with zeros;
-    rk4_array<double, 10> zeros;
+    rk4_array<double, 14> zeros;
 
     // Define the model
-    void model(const rk4_array<double, 10> &y, rk4_array<double, 10> &dy, double t);
+    void model(const rk4_array<double, 14> &y, rk4_array<double, 14> &dy, double t);
 
     // Create a RungeKutta object.
-    boost::numeric::odeint::runge_kutta4<rk4_array<double, 10>> rk4;
+    boost::numeric::odeint::runge_kutta4<rk4_array<double, 14>> rk4;
 
     // Define the internal parameter members of the controller 
     controller_internal_parameters cip;
