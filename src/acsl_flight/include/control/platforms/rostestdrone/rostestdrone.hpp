@@ -56,7 +56,7 @@ namespace _rostestdrone_{
 
     // A matrix of the roll_ref filter
     const Eigen::Matrix2d A_filter_roll_ref = (Eigen::Matrix2d() << 
-                                                    -15.0, -225.0, 
+                                                    -54.0, -2025.0, 
                                                       1.0,    0.0 
                                                 ).finished(); 
 
@@ -64,14 +64,14 @@ namespace _rostestdrone_{
     const Eigen::Vector2d B_filter_roll_ref = Eigen::Vector2d(1.0, 0); 
 
     // C matrix of the roll_ref filter
-    const Eigen::RowVector2d C_filter_roll_ref = Eigen::RowVector2d(225.0, 0); 
+    const Eigen::RowVector2d C_filter_roll_ref = Eigen::RowVector2d(2025.0, 0); 
 
     // D matrix of the roll_ref filter
     const double D_filter_roll_ref = 0.0; 
 
     // A matrix of the pitch_ref filter
     const Eigen::Matrix2d A_filter_pitch_ref = (Eigen::Matrix2d() << 
-                                                    -15.0, -225.0, 
+                                                    -54.0, -2025.0, 
                                                       1.0,    0.0
                                                 ).finished(); 
 
@@ -79,14 +79,14 @@ namespace _rostestdrone_{
     const Eigen::Vector2d B_filter_pitch_ref = Eigen::Vector2d(1.0, 0); 
 
     // C matrix of the pitch_ref filter
-    const Eigen::RowVector2d C_filter_pitch_ref = Eigen::RowVector2d(225.0, 0); 
+    const Eigen::RowVector2d C_filter_pitch_ref = Eigen::RowVector2d(2025.0, 0); 
 
     // D matrix of the pitch_ref filter
     const double D_filter_pitch_ref = 0.0; 
 
     // A matrix of the roll_ref filter
     const Eigen::Matrix2d A_filter_roll_dot_ref = (Eigen::Matrix2d() << 
-                                                    -15.0, -225.0, 
+                                                    -50.0, -2500.0, 
                                                       1.0,    0.0 
                                                 ).finished(); 
 
@@ -94,14 +94,14 @@ namespace _rostestdrone_{
     const Eigen::Vector2d B_filter_roll_dot_ref = Eigen::Vector2d(1.0, 0); 
 
     // C matrix of the roll_ref filter
-    const Eigen::RowVector2d C_filter_roll_dot_ref = Eigen::RowVector2d(225.0, 0); 
+    const Eigen::RowVector2d C_filter_roll_dot_ref = Eigen::RowVector2d(0.2*2500.0, 0); 
 
     // D matrix of the roll_ref filter
     const double D_filter_roll_dot_ref = 0.0; 
 
     // A matrix of the pitch_ref filter
     const Eigen::Matrix2d A_filter_pitch_dot_ref = (Eigen::Matrix2d() << 
-                                                    -15.0, -225.0, 
+                                                    -50.0, -2500.0, 
                                                       1.0,    0.0
                                                 ).finished(); 
 
@@ -109,7 +109,7 @@ namespace _rostestdrone_{
     const Eigen::Vector2d B_filter_pitch_dot_ref = Eigen::Vector2d(1.0, 0); 
 
     // C matrix of the pitch_ref filter
-    const Eigen::RowVector2d C_filter_pitch_dot_ref = Eigen::RowVector2d(225.0, 0); 
+    const Eigen::RowVector2d C_filter_pitch_dot_ref = Eigen::RowVector2d(0.2*2500.0, 0); 
 
     // D matrix of the pitch_ref filter
     const double D_filter_pitch_dot_ref = 0.0; 
