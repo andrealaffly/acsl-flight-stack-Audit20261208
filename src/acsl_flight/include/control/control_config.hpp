@@ -21,7 +21,6 @@
 #define __QRBP__ 1
 #define __ROSTESTDRONE__ 2
 
-
 /*********************************************************************************************************************
   CONTROLLER selection
 **********************************************************************************************************************
@@ -31,7 +30,7 @@
 #define __MRAC_PID__ 2
 
 // SELECT here the PLATFORM you are using ---------------------------------------------------------------------------
-#define SELECTED_PLATFORM __QRBP__
+#define SELECTED_PLATFORM __ROSTESTDRONE__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
 #define SELECTED_CONTROLLER __PID__
@@ -41,7 +40,8 @@
 #if SELECTED_PLATFORM == __QRBP__
 
     // Define the platform of choice for sending to the mocap file.
-    constexpr const char* platform_of_choice = "qrbp";
+    // This directory name should be used in the logger for all your controllers! - DO NOT FORGET
+    constexpr const char* platform_of_choice = "qrbp"; 
 
     // Define ControlType based on SELECTED_CONTROLLER using type aliasing
     #if SELECTED_CONTROLLER == __PID__ 
@@ -66,6 +66,7 @@
 #elif SELECTED_PLATFORM == __ROSTESTDRONE__
 
     // Define the platform of choice for sending to the mocap file.
+    // This directory name should be used in the logger for all your controllers! - DO NOT FORGET
     constexpr const char* platform_of_choice = "rostestdrone";
 
     // Define ControlType based on SELECTED_CONTROLLER using type aliasing
