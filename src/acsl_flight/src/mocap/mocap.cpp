@@ -56,7 +56,8 @@ bool UdpReceiverNode::logInitLogging() {
         std::string current_date = date_ss.str();
 
         // Create the directory path for the logs
-        std::string log_directory = "./src/acsl_flight/flight_log/" + current_date;
+        std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
+                                    + "/" + current_date;
 
         // Check if the directory exists, and create it if it doesn't
         if (!std::filesystem::exists(log_directory)) {

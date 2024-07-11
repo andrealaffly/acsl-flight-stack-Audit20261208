@@ -119,7 +119,7 @@ bool mrac_pid_logger::logInitLogging() {
         std::string current_date = date_ss.str();
 
         // Create the directory path for the logs
-        std::string log_directory = "./src/acsl_flight/flight_log/" + current_date;
+        std::string log_directory = "./src/acsl_flight/flight_log/qrbp/" + current_date;
 
         // Check if the directory exists, and create it if it doesn't
         if (!std::filesystem::exists(log_directory)) {
@@ -210,7 +210,7 @@ bool mrac_pid_logger::logInitLogging() {
         }
 
         // Copy the gains parameters over
-        std::string gains_source_file = "./src/acsl_flight/params/control_algorithms/MRAC_PID/gains_MRAC_PID.json";
+        std::string gains_source_file = "./src/acsl_flight/params/control_algorithms/qrbp/MRAC_PID/gains_MRAC_PID.json";
         std::stringstream gains_target_ss;
         gains_target_ss << flight_run_controller_specific_parameter_directory << "/gains_MRAC_PID.json" ;
         std::string gains_target_file = gains_target_ss.str();

@@ -10,13 +10,16 @@
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/
 
+#ifndef CONTROL_CONFIG_HPP_
+#define CONTROL_CONFIG_HPP_
+
 /*********************************************************************************************************************
   PLATFORM selection
 **********************************************************************************************************************
 */
 // Define named constants for controller types
 #define __QRBP__ 1
-#define __X8COPTER__ 2
+#define __ROSTESTDRONE__ 2
 
 
 /*********************************************************************************************************************
@@ -36,6 +39,10 @@
 
 /// ------- INITIALIZING THE CONTROLLER -------- ///
 #if SELECTED_PLATFORM == __QRBP__
+
+    // Define the platform of choice for sending to the mocap file.
+    constexpr const char* platform_of_choice = "qrbp";
+
     // Define ControlType based on SELECTED_CONTROLLER using type aliasing
     #if SELECTED_CONTROLLER == __PID__ 
 
@@ -56,11 +63,36 @@
 
     #endif
 
-// #elif PICKED_PLATFORM == X8COPTER  --- just an example
+#elif SELECTED_PLATFORM == __ROSTESTDRONE__
 
+    // Define the platform of choice for sending to the mocap file.
+    constexpr const char* platform_of_choice = "rostestdrone";
+
+    // Define ControlType based on SELECTED_CONTROLLER using type aliasing
+    #if SELECTED_CONTROLLER == __PID__ 
+
+        #include "PID_TD.hpp"
+        // Remember the class name you used in control_algorithms
+        using _picked_controller_ = _rostestdrone_::_pid_::pid;    
+        
+
+    #elif  SELECTED_CONTROLLER == __MRAC_PID__ 
+
+        #include "MRAC_PID_TD.hpp"
+        // Remember the class name you used in control_algorithms
+        using _picked_controller_ = _rostestdrone_::_mrac_pid_::mrac_pid;    
+
+    #else 
+
+        #error "ERROR: Unsupported controller type selected"
+
+    #endif
 
 #else 
 
     #error "ERROR: Platform not defined"
 
 #endif
+
+
+#endif  // CONTROL_CONFIG_HPP_

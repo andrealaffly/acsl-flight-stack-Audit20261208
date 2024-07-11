@@ -30,7 +30,7 @@ namespace _mrac_pid_{
 mrac_pid::mrac_pid(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
     
     // Reading in the parameters
-    read_params("./src/acsl_flight/params/control_algorithms/MRAC_PID/gains_MRAC_PID.json");
+    read_params("./src/acsl_flight/params/control_algorithms/qrbp/MRAC_PID/gains_MRAC_PID.json");
 
     // Initial Conditions
     init();    

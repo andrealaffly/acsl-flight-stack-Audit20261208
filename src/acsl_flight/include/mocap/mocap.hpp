@@ -14,6 +14,7 @@
 #define MOCAP_HPP_
 
 #include "udp_driver.hpp"
+#include "control_config.hpp"                     // Include this for creating the logging file.
 
 #include <chrono>
 #include <memory>
@@ -162,4 +163,4 @@ private:
 }   // namespace _udp_driver_
 }   // namesapce _drivers_
 
-#endif  // CONTROL_HPP_
+#endif  // MOCAP_HPP_

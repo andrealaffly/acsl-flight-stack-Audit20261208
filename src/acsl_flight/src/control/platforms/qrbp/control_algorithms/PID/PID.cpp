@@ -30,7 +30,7 @@ namespace _pid_{
 pid::pid(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
     
     // Reading in the parameters
-    read_params("./src/acsl_flight/params/control_algorithms/PID/gains_PID.json");
+    read_params("./src/acsl_flight/params/control_algorithms/qrbp/PID/gains_PID.json");
 
     // Initial Conditions
     init();    
