@@ -1,12 +1,12 @@
 /**************************************************************************
- * File:        MRAC_PID_logger.cpp
+ * File:        MRAC_PID_TD_logger.cpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
- * Date:        June 26, 2024
+ * Date:        July 10, 2024
  * 
- * Description: logging for the MRAC_PID controller. Inherits the Blackbox 
- *              class for logging and takes in the internal members for 
- *              MRAC_PID.
+ * Description: logging for the MRAC_PID_TD controller. Inherits the 
+ *              Blackbox class for logging and takes in the internal 
+ *              members for MRAC_PID_TD.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/

@@ -1,8 +1,8 @@
 /**************************************************************************
- * File:        PID_members.hpp
+ * File:        PID_TD_members.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
- * Date:        June 26, 2024
+ * Date:        July 10, 2024
  * 
  * Description: PID controller class members.
  * 

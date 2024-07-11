@@ -1,12 +1,11 @@
 /**************************************************************************
- * File:        qrbp.hpp
+ * File:        rostestdrone.hpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
- * Date:        May 29, 2024
+ * Date:        July 10, 2024
  * 
- * Description: Vehicle Information of the QRBP with the NACA 0012 wings 
- *              and the Velox V2808 kv1300 motors used in all the control
- *              algorithms
+ * Description: Vehicle Information of the rostestdrone with the T-Motor
+ *              P2305 kv2550 motors used in all the control algorithms
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/

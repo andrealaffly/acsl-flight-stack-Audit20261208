@@ -1,12 +1,12 @@
 /**************************************************************************
- * File:        PID.cpp
+ * File:        PID_TD.cpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
- * Date:        May 14, 2024
+ * Date:        July 10, 2024
  * 
- * Description: PID for the QRBP. Inherts the class controller_base for the
- *              basic functionality that is to be used for all control 
- *              algorithms.
+ * Description: PID for the rostestdrone. Inherts the class controller_base
+ *              for the basic functionality that is to be used for all 
+ *              control algorithms.
  * 
  * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
  **************************************************************************/

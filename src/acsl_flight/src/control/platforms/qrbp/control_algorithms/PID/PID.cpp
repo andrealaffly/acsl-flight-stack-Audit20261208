@@ -279,7 +279,6 @@ void pid::compute_u1_eta_d()
     cim.eta_rot_acceleration_d(0) = C_filter_roll_ref * csm.state_roll_dot_d_filter;
     cim.eta_rot_acceleration_d(1) = C_filter_pitch_ref * csm.state_pitch_dot_d_filter;
 
-
 }
 
 void pid::compute_rotational_control()

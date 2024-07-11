@@ -1,8 +1,8 @@
 /**************************************************************************
- * File:        PID_logger.cpp
+ * File:        PID_TD_logger.cpp
  * Author:      girimugundankumar
  * Email:       girimugundan@vt.edu
- * Date:        June 26, 2024
+ * Date:        July 10, 2024
  * 
  * Description: logging for the PID controller. Inherits the Blackbox class
  *              for logging and takes in the internal members for the PID.
