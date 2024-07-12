@@ -274,8 +274,8 @@ void pid::compute_u1_eta_d()
     cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
 
     // Compute the desired pitch and roll acceleration
-    cim.eta_rot_acceleration_d(0) = C_filter_roll_ref * csm.state_roll_dot_d_filter;
-    cim.eta_rot_acceleration_d(1) = C_filter_pitch_ref * csm.state_pitch_dot_d_filter;
+    cim.eta_rot_acceleration_d(0) = C_filter_roll_dot_ref * csm.state_roll_dot_d_filter;
+    cim.eta_rot_acceleration_d(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter;
 
 
 }
