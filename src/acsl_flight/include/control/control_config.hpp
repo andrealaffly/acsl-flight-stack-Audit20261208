@@ -30,7 +30,7 @@
 #define __MRAC_PID__ 2
 
 // SELECT here the PLATFORM you are using ---------------------------------------------------------------------------
-#define SELECTED_PLATFORM __ROSTESTDRONE__
+#define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
 #define SELECTED_CONTROLLER __PID__
