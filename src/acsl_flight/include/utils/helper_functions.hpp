@@ -175,6 +175,30 @@ namespace _utilities_
         return matrix;
     }
 
+    // Helper funtion to extract matrices with a scaling factor from json files.
+    // Example usage: Eigen::Matrix<double, 3, 3> matrix3x3_double = jsonToScaledMatrix<double, 3, 3>(jsonMatrix);
+    // Example usage: Eigen::Matrix<float, 3, 3> matrix3x3_double = jsonToScaledMatrix<float, 3, 3>(jsonMatrix);
+    template<typename Scalar, int Rows, int Cols>
+    inline Eigen::Matrix<Scalar, Rows, Cols> jsonToScaledMatrix(const nlohmann::json& jsonMatrix) {
+        
+        // Extract the scaling coefficient
+        Scalar scaling_coef = jsonMatrix["scaling_coef"];
+
+        // Iniliatize the Eigen matrix
+        Eigen::Matrix<Scalar, Rows, Cols> matrix;
+
+        // Populate the Eigen matrix with the values form the JSON, sclaed by the scaling coefficient
+        for (int i = 0; i < Rows; ++i) {
+		    for (int j = 0; j < Cols; ++j) {
+			    matrix(i, j) = jsonMatrix["matrix"][i][j];
+            }
+	    }
+
+        matrix *= scaling_coef;
+
+        return matrix;
+    }
+
     // Inline template function to check NaN for scalar values
     template <typename T>
     inline void checkNaN(T value, const char* message) {
