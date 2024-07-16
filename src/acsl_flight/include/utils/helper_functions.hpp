@@ -46,6 +46,11 @@ using namespace _lyapunov_solver_;
 
 namespace _utilities_
 {
+    // Function to print the matrix out to the terminal for debugging
+    template<typename T, int Rows, int Cols>
+    inline void printMatrix(const Eigen::Matrix<T, Rows, Cols>& mat, const std::string& name) {
+        std::cout << name << ":\n" << mat << "\n\n";
+    }
 
     // Function to evaluate a polynomial given its coefficients and a value at which to evaluate the polynomial
     // Example usage: double value = 3.0;
@@ -356,8 +361,7 @@ namespace _utilities_
         current_index += elements_to_copy;
     }
 
-    // Assigna a map for elements from the boost array to the states after integration.
-    // Done during initialization
+    // Assign a map for elements from the boost array to the states after integration.
     template<typename T, int Rows, int Cols, std::size_t N>
     inline void assignElementsToMembers(Eigen::Matrix<T, Rows, Cols>& entity, boost::array<T, N>& x,
                                         int& current_index)
@@ -369,6 +373,24 @@ namespace _utilities_
         // Update the current index by the number of elements in the matrix
         current_index += Rows * Cols;
     }
+
+    // Assign a map for elements from the boost array to the states after integration with the option to reset the 
+    // elements 
+    template<typename T, int Rows, int Cols, std::size_t N>
+    inline void resetElementsToMembers(Eigen::Matrix<T, Rows, Cols>& entity, boost::array<T, N>& x,
+                                       int& current_index, boost::array<T, N>& zeros)
+    {
+        // Map the segment of the boost array to the Eigen matrix
+        Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(entity.data(), Rows, Cols) = 
+            Eigen::Map<Eigen::Matrix<T, Rows, Cols>>(zeros.data() + current_index, Rows, Cols);
+
+        // If reset_elements is true, set the elements in the boost array to zero
+        std::fill(x.data() + current_index, x.data() + current_index + Rows * Cols, static_cast<T>(0));
+
+        // Update the current index by the number of elements in the matrix
+        current_index += Rows * Cols;
+}
+
 
 
 } // namespace _utilities_

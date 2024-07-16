@@ -24,9 +24,10 @@
 #ifndef QRBP_HPP_
 #define QRBP_HPP_
 
-#include <Eigen/Dense>           // Include the Eigen library
+#include <Eigen/Dense>             // Include the Eigen library
 #include <cmath>
 #include <math.h>
+#include "helper_functions.hpp"  // Include the helper functions for using the rotation matrices
 
 namespace _qrbp_{
         
@@ -198,7 +199,11 @@ namespace _qrbp_{
                                                 -0.00005560, -0.00000662,  0.03093953
                                              ).finished();                                     
 
-
+    // Matrix that rotates from quadcopter to biplane mode
+    const Eigen::Matrix3d R_q_b = (Eigen::Matrix3d() << 
+                                        0,0,1,
+                                        0,1,0,
+                                       -1,0,0).finished();
 
     // Angles for the wings and stabilizers
     struct AeroAngles {
@@ -366,6 +371,80 @@ namespace _qrbp_{
         else
         {
             mnt_btn = false;
+        }
+    }
+
+    // Inline Function to update the biplane mode states - Goes in the inner loop bridge.
+    inline void update_states_to_biplane_mode(Vector3d& eta, Vector3d& eta_dot, Vector3d& omega) {
+
+        // Compute the right hand side of the equation
+        Eigen::Matrix<double, 3, 3>  RHS = _utilities_::rotationMatrix321LocalToGlobal(eta(0), eta(1), eta(2))*R_q_b;
+
+        // Matlab code to follow
+        // if RHS(3,1) == 1
+        //     theta_B = -pi/2;
+        //     psi_B = atan2(-RHS(2,3),-RHS(1,3));
+        //     phi_B = 0;
+        // elseif RHS(3,1) == -1
+        //     theta_B = pi/2;
+        //     psi_B = atan2(RHS(1,2),RHS(2,2));
+        //     phi_B = 0;
+        // else
+        //     theta_B(2,1) = atan2(-RHS(3,1),sqrt(1-RHS(3,1)^2));
+        //     theta_B(1,1) = atan2(-RHS(3,1),-sqrt(1-RHS(3,1)^2));
+            
+        //     phi_B(2,1) = atan2(RHS(3,2),RHS(3,3));
+        //     phi_B(1,1) = atan2(-RHS(3,2),-RHS(3,3));
+            
+        //     psi_B(2,1) = atan2(RHS(2,1),RHS(1,1));
+        //     psi_B(1,1) = atan2(-RHS(2,1),-RHS(1,1));
+        // end
+
+        // Some vectors and temprory variables
+        Vector2d phi_b, theta_b, psi_b;             // Resultant angle pair for biplane
+        
+        double abs0, abs1;                          // Temp variables for caluclating the smallest rotation
+        double rhs20 = RHS(2, 0);                   // caching variable
+        double rhs20_sqrt = sqrt(1 - rhs20*rhs20);  // caching variable
+        double rhs21 = RHS(2,1);                    // caching variable
+        double rhs22 = RHS(2,2);                    // caching variable
+        double rhs10 = RHS(1,0);                    // caching variable
+        double rhs00 = RHS(0,0);                    // caching variable
+
+        if (abs(rhs20) != 1)
+        {
+            /// The state we usually will be in
+            // Find the pitch for biplane
+            theta_b(0)  = atan2( -rhs20,  rhs20_sqrt );
+            theta_b(1)  = atan2( -rhs20, -rhs20_sqrt );
+            abs0 = std::fabs(theta_b(0));
+            abs1 = std::fabs(theta_b(1));
+            eta(1) = (abs0 < abs1) ? theta_b(0) : theta_b(1);
+
+            // Find the roll for biplane
+            phi_b(0) = atan2(  rhs21,  rhs22 );
+            phi_b(1) = atan2( -rhs21, -rhs22 );
+            abs0 = std::fabs(phi_b(0));
+            abs1 = std::fabs(phi_b(1));
+            eta(0) = (abs0 < abs1) ? phi_b(0) : phi_b(1);
+
+            // Find the yaw for biplane
+            psi_b(0) = atan2(  rhs10,  rhs00 );
+            psi_b(1) = atan2( -rhs10, -rhs00 );
+
+            abs0 = std::fabs(psi_b(0));
+            abs1 = std::fabs(psi_b(1));
+
+            eta(2) = (abs0 < abs1) ? psi_b(0) : psi_b(1);
+        }
+        // Conditions for if we are hovering and if we are pointing the propeller's axis to the ground. 
+        // This is not going to happen and therfore the if statements are put under another if statement 
+        // To save compute
+        else
+        {
+            eta(1) = (rhs20 == 1) ? -PIHALF : PIHALF;
+            eta(2) = (rhs20 == 1) ? atan2(-RHS(1,2), -RHS(0,2)) : atan2(RHS(0,1), RHS(1,1));
+            eta(0) = 0.0;
         }
     }
 

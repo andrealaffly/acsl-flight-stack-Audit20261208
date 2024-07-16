@@ -32,23 +32,99 @@ namespace _mrac_pid_{
 // Structure for all parameter members of the controller
 struct controller_internal_parameters
 {
-  // Proportional Gains for translational
+  // Outerloop parameters ----------------------------------------------------------------------------------------------
+  /// Baseline Parameters
+  // Translational gains to let the refernce model follow the user-defined trajectory
+  Matrix<double, 3, 3> Kp_refmod_tran;
+  Matrix<double, 3, 3> Ki_refmod_tran;
+  Matrix<double, 3, 3> Kd_refmod_tran;
+
+  // Translational gains for the Baseline controller to follow the reference model
   Matrix<double, 3, 3> Kp_tran;
-
-  // Integral Gains for translational
   Matrix<double, 3, 3> Ki_tran;
-
-  // Differential Gains for translational
   Matrix<double, 3, 3> Kd_tran;
 
-  // Proportional Gains for rotational
-  Matrix<double, 3, 3> Kp_rot;
+  /// Adaptive parameters - Translational
+  // Translational Adaptive gains
+  Matrix<double, 6, 6> Gamma_x_tran;
+  Matrix<double, 3, 3> Gamma_r_tran;
+  Matrix<double, 27, 27> Gamma_Theta_tran;
 
-  // Integral Gains for rotational
-  Matrix<double, 3, 3> Ki_rot;
+  // Transnaltional parameters Lyapunov equation
+  Matrix<double, 6, 6> Q_tran;
+  Matrix<double, 6, 6> P_tran;
 
-  // Differential Gains for rotational
-  Matrix<double, 3, 3> Kd_rot;
+  // Translational dynamics plant parameters
+  Matrix<double, 6, 6> A_tran;
+  Matrix<double, 6, 3> B_tran;
+
+  // Translational reference model parameters
+  Matrix<double, 6, 6> A_ref_tran;
+  Matrix<double, 6, 3> B_ref_tran;
+
+  // Quadcopter frame --------------------------------------------------------------------------------------------------
+  // Rotational gains to generate a command angular velocity to let the current attitude track the desired attitude
+  Matrix<double, 3, 3> Kp_omega_cmd_rot_q;
+  Matrix<double, 3, 3> Ki_omega_cmd_rot_q;
+
+  // Rotational gains to let the reference model track the command angular velocity
+  Matrix<double, 3, 3> Kp_omega_ref_rot_q;
+  Matrix<double, 3, 3> Ki_omega_ref_rot_q;
+
+  // Rotational gains for the baseline controller to follow the reference model
+  Matrix<double, 3, 3> Kp_rot_q;
+  Matrix<double, 3, 3> Ki_rot_q;
+  Matrix<double, 3, 3> Kd_rot_q;
+
+  /// Adaptive parameters - Rotational
+  // Roational Adaptive gains
+  Matrix<double, 3, 3> Gamma_x_rot_q;
+  Matrix<double, 3, 3> Gamma_r_rot_q;
+  Matrix<double, 6, 6> Gamma_Theta_rot_q;
+
+  // Rotational parameters Lyapunov equation
+  Matrix<double, 3, 3> Q_rot_q;
+  Matrix<double, 3, 3> P_rot_q;
+
+  // Rotaional dynamics plant parameters
+  Matrix<double, 3, 3> A_rot_q;
+  Matrix<double, 3, 3> B_rot_q;
+
+  // Rotational reference model parameters
+  Matrix<double, 3, 3> A_ref_rot_q;
+  Matrix<double, 3, 3> B_ref_rot_q;
+
+  // Biplane frame -----------------------------------------------------------------------------------------------------
+  // Rotational gains to generate a command angular velocity to let the current attitude track the desired attitude
+  Matrix<double, 3, 3> Kp_omega_cmd_rot_b;
+  Matrix<double, 3, 3> Ki_omega_cmd_rot_b;
+
+  // Rotational gains to let the reference model track the command angular velocity
+  Matrix<double, 3, 3> Kp_omega_ref_rot_b;
+  Matrix<double, 3, 3> Ki_omega_ref_rot_b;
+
+  // Rotational gains for the baseline controller to follow the reference model
+  Matrix<double, 3, 3> Kp_rot_b;
+  Matrix<double, 3, 3> Ki_rot_b;
+  Matrix<double, 3, 3> Kd_rot_b;
+  
+  /// Adaptive parameters - Rotational
+  // Roational Adaptive gains
+  Matrix<double, 3, 3> Gamma_x_rot_b;
+  Matrix<double, 3, 3> Gamma_r_rot_b;
+  Matrix<double, 6, 6> Gamma_Theta_rot_b;
+
+  // Rotational parameters Lyapunov equation
+  Matrix<double, 3, 3> Q_rot_b;
+  Matrix<double, 3, 3> P_rot_b;
+
+  // Rotaional dynamics plant parameters
+  Matrix<double, 3, 3> A_rot_b;
+  Matrix<double, 3, 3> B_rot_b;
+
+  // Rotational reference model parameters
+  Matrix<double, 3, 3> A_ref_rot_b;
+  Matrix<double, 3, 3> B_ref_rot_b;
 
 };
 
@@ -113,6 +189,9 @@ struct controller_integrated_state_members
   // States for filter
   Matrix<double, 2, 1> state_roll_d_filter;
   Matrix<double, 2, 1> state_pitch_d_filter;
+
+  Matrix<double, 2, 1> state_roll_dot_d_filter;
+  Matrix<double, 2, 1> state_pitch_dot_d_filter;
 
   // Integral error in Euler angles
   Matrix<double, 3, 1> e_eta_I;
@@ -183,6 +262,9 @@ struct controller_internal_members
   // Internal States for filter
   Matrix<double, 2, 1> internal_state_roll_d_filter;
   Matrix<double, 2, 1> internal_state_pitch_d_filter;
+
+  Matrix<double, 2, 1> internal_state_roll_dot_d_filter;
+  Matrix<double, 2, 1> internal_state_pitch_dot_d_filter;
   
   // Euler Angles
   Matrix<double, 3, 1> eta_rot;

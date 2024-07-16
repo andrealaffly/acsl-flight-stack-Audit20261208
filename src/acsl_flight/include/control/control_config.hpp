@@ -33,7 +33,7 @@
 #define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __PID__
+#define SELECTED_CONTROLLER __MRAC_PID__
 
 
 /// ------- INITIALIZING THE CONTROLLER -------- ///

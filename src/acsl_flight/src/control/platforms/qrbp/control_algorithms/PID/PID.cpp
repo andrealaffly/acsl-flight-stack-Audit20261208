@@ -176,22 +176,19 @@ void pid::update(double time,
     // 3. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
 
-    // 4. Check if you are in biplane or Quadcopter mode ---------------------------
-    QRBPswitchFun(pitch, is_biplane, momentary_button);
-
-    // 5. Compute the rotation matrices and the jacobian Inverse -------------------
+    // 4. Compute the rotation matrices and the jacobian Inverse -------------------
     cim.R_J_I = rotationMatrix321LocalToGlobal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
     cim.R_I_J = rotationMatrix321GlobalToLocal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
     cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot(0), cim.eta_rot(1));
 
-    // 6. Compute the angular rates from the angular velocities --------------------
+    // 5. Compute the angular rates from the angular velocities --------------------
     cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot;
     
-    // 7. Compute the body velocities from the inertial velocities -----------------
+    // 6. Compute the body velocities from the inertial velocities -----------------
 
-    // 8. Compute the square of the norm of velocity -------------------------------
+    // 7. Compute the square of the norm of velocity -------------------------------
 
-    // 9. Compute the aerodynamic angles -------------------------------------------
+    // 8. Compute the aerodynamic angles -------------------------------------------
 
     // 9. Compute the aerodynamic coefficeints -------------------------------------
 
