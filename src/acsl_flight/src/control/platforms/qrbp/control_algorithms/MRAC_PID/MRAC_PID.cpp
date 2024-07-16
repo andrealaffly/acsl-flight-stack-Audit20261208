@@ -555,7 +555,7 @@ void mrac_pid::compute_normalized_thrusts()
 
 void mrac_pid::debug2terminal()
 {
-    std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
+    // std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
 }
 
 void mrac_pid::run(const double time_step_rk4_) {
