@@ -24,7 +24,6 @@
 #ifndef CONTROLLERS_PID_HPP_
 #define CONTROLLERS_PID_HPP_
 
-#include "qrbp.hpp"                   // Header file for vehicle specific information and some other functions
 #include "control_algorithm_base.hpp" // Include for the base class for the basis of control algorithms
 #include "PID_members.hpp"            // Include for all the members of the PID class
 #include "PID_logger.hpp"             // Include for the logging.

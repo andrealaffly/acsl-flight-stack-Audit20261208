@@ -24,7 +24,6 @@
 #ifndef CONTROLLERS_MRAC_PID_LOGGER_HPP_
 #define CONTROLLERS_MRAC_PID_LOGGER_HPP_
 
-#include "qrbp.hpp"                   // Header file for vehicle specific information and some other functions
 #include "MRAC_PID_members.hpp"            // Include for all the members of the PID class
 #include "flight_log.hpp"             // Include for the virtual class for logging
 

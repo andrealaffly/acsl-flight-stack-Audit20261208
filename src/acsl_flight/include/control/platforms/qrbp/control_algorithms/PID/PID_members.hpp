@@ -24,6 +24,7 @@
 
 #include "Eigen/Dense"
 #include <chrono>
+#include "qrbp.hpp"                   // Header file for vehicle specific information and some other functions
 
 using namespace Eigen;
 namespace _qrbp_{

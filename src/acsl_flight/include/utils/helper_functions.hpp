@@ -345,6 +345,28 @@ namespace _utilities_
         return DCMQuadNED;
     }
 
+    // Function that returns a 3x3 Aerodynamic rotation matrix from Wind to Local frame.
+    // Example usage: float alpha
+    //                float beta
+    //                Eigen::Matrix3f R_W_J = aeroDCMBiplaneNED(alpha, eta)
+    template <typename Scalar>
+    inline Eigen::Matrix<Scalar, 3, 3> aeroDCMBiplaneNED(const Scalar alpha, const Scalar beta) {
+
+        Eigen::Matrix<Scalar, 3, 3> DCMBiplaneNED;
+
+        DCMBiplaneNED(0,0) = (std::cos(alpha) * std::cos(beta));
+        DCMBiplaneNED(0,1) = -(std::cos(alpha) * std::sin(beta));
+        DCMBiplaneNED(0,2) = -(std::sin(alpha));
+
+        DCMBiplaneNED(1,0) = std::sin(beta);
+        DCMBiplaneNED(1,1) = std::cos(beta);
+        DCMBiplaneNED(1,2) = static_cast<Scalar>(0.0);
+        
+        DCMBiplaneNED(2,0) = (std::sin(alpha) * std::cos(beta));
+        DCMBiplaneNED(2,1) = -(std::sin(alpha) * std::sin(beta));
+        DCMBiplaneNED(2,2) = std::cos(alpha);
+    }
+
     // Define the state vector as a template
     // Example usage : state_int<double, 78> state_vector_double;
     // Example usage : state_int<float, 100> state_vector_float;

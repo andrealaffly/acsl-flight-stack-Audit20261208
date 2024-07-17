@@ -200,7 +200,7 @@ namespace _qrbp_{
                                              ).finished();                                     
 
     // Matrix that rotates from quadcopter to biplane mode
-    const Eigen::Matrix3d R_q_b = (Eigen::Matrix3d() << 
+    const Eigen::Matrix3d R_Jq_Jb = (Eigen::Matrix3d() << 
                                         0,0,1,
                                         0,1,0,
                                        -1,0,0).finished();
@@ -218,8 +218,8 @@ namespace _qrbp_{
 
 
     // Inline function to compute the Aerodynamic angles for the NACA-0012 airfoil
-    inline AeroAngles computeAeroAnglesNACA0012(const double u, const double v, const double w, 
-                                                const double w_x, const double w_y, const double w_z)
+    inline AeroAngles computeAeroAnglesNACA0012Quad(const double u, const double v, const double w, 
+                                                    const double w_x, const double w_y, const double w_z)
     {
         AeroAngles angles;
         
@@ -375,10 +375,11 @@ namespace _qrbp_{
     }
 
     // Inline Function to update the biplane mode states - Goes in the inner loop bridge.
-    inline void update_states_to_biplane_mode(Vector3d& eta, Vector3d& eta_dot, Vector3d& omega) {
+    // Need to modify. This function is written assuming that we are only going in forward flight in a straight line!!!
+    inline void update_states_to_biplane_mode(Vector3d& eta, Vector3d& omega, Vector3d& eta_b, Vector3d& omega_b) {
 
         // Compute the right hand side of the equation
-        Eigen::Matrix<double, 3, 3>  RHS = _utilities_::rotationMatrix321LocalToGlobal(eta(0), eta(1), eta(2))*R_q_b;
+        Eigen::Matrix<double, 3, 3>  RHS = _utilities_::rotationMatrix321LocalToGlobal(eta(0), eta(1), eta(2))*R_Jq_Jb;
 
         // Matlab code to follow
         // if RHS(3,1) == 1
@@ -419,14 +420,14 @@ namespace _qrbp_{
             theta_b(1)  = atan2( -rhs20, -rhs20_sqrt );
             abs0 = std::fabs(theta_b(0));
             abs1 = std::fabs(theta_b(1));
-            eta(1) = (abs0 < abs1) ? theta_b(0) : theta_b(1);
+            eta_b(1) = (abs0 < abs1) ? theta_b(0) : theta_b(1);
 
             // Find the roll for biplane
             phi_b(0) = atan2(  rhs21,  rhs22 );
             phi_b(1) = atan2( -rhs21, -rhs22 );
             abs0 = std::fabs(phi_b(0));
             abs1 = std::fabs(phi_b(1));
-            eta(0) = (abs0 < abs1) ? phi_b(0) : phi_b(1);
+            eta_b(0) = (abs0 < abs1) ? phi_b(0) : phi_b(1);
 
             // Find the yaw for biplane
             psi_b(0) = atan2(  rhs10,  rhs00 );
@@ -435,17 +436,20 @@ namespace _qrbp_{
             abs0 = std::fabs(psi_b(0));
             abs1 = std::fabs(psi_b(1));
 
-            eta(2) = (abs0 < abs1) ? psi_b(0) : psi_b(1);
+            eta_b(2) = (abs0 < abs1) ? psi_b(0) : psi_b(1);
         }
         // Conditions for if we are hovering and if we are pointing the propeller's axis to the ground. 
         // This is not going to happen and therfore the if statements are put under another if statement 
         // To save compute
         else
         {
-            eta(1) = (rhs20 == 1) ? -PIHALF : PIHALF;
-            eta(2) = (rhs20 == 1) ? atan2(-RHS(1,2), -RHS(0,2)) : atan2(RHS(0,1), RHS(1,1));
-            eta(0) = 0.0;
+            eta_b(1) = (rhs20 == 1) ? -PIHALF : PIHALF;
+            eta_b(2) = (rhs20 == 1) ? atan2(-RHS(1,2), -RHS(0,2)) : atan2(RHS(0,1), RHS(1,1));
+            eta_b(0) = 0.0;
         }
+
+        // Compute the angular velocities in the biplane frame
+        omega_b = R_Jq_Jb * omega;
     }
 
 

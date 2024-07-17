@@ -149,185 +149,73 @@ void mrac_pid::init(){
     cip.P_rot_b = RealContinuousLyapunovEquation(cip.A_ref_rot_b, cip.Q_rot_b);
 }
 
-// double pid::compute_cl(double angle)
-// {
-//     Eigen::Matrix<double, 3, 1> Cl_alpha_coeff = Eigen::Matrix<double, 3, 1>::Zero();
 
-//     // Picking the Regime of lift w.r.t \alpha. This numbers were taken from XFOIL data of NACA 0012
-// 	// at 10^6 Reynold's number.
-// 	if ((angle >= -18*DEG2RAD) && (angle < -15*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << -2.016727473, -0.040687912, 0.0;
-// 	}
-// 	else if ((angle >= -15*DEG2RAD) && (angle < -7*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << -0.339043494, 0.073185027, 0.0;
-// 	}
-// 	else if ((angle >= -7*DEG2RAD) && (angle < 7*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 0.0, 0.113305266, 0.0;
-// 	}
-// 	else if ((angle >= 7*DEG2RAD) && (angle < 15*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 0.344930022, 0.073338904, 0.0;
-// 	}
-// 	else if ((angle >= 15*DEG2RAD) && (angle < 17*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 2.007250549, -0.39995604, 0.0;
-// 	}
-// 	else if ((angle >= 17*DEG2RAD) && (angle < 27*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 4.98, -0.378, 0.0087;
-// 	}
-// 	else if ((angle >= 27*DEG2RAD) && (angle < 95*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 0.43, 0.0303, -0.000382;
-// 	}
-// 	else if ((angle >= 95*DEG2RAD) && (angle < 155*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 8.91, -0.143, 0.000519;
-// 	}
-// 	else if ((angle >= 155*DEG2RAD) && (angle <= 180*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << 139, -1.67, 0.00499;
-// 	}
-// 	else if ((angle >= -27*DEG2RAD) && (angle < -18*DEG2RAD))
-// 	{
-// 		Cl_alpha_coeff << -4.98, -0.378, -0.0087;
-// 	}
-// 	else if ((angle >= -95*DEG2RAD) && (angle < -27*DEG2RAD))
-// 	{
-// 		Cl_alpha_coeff << -0.43, 0.0303, 0.000382;
-// 	}
-// 	else if ((angle >= -155*DEG2RAD) && (angle < -95*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << -8.91, -0.143, -0.000519;
-// 	}
-// 	else if ((angle >= -180*DEG2RAD) && (angle < -155*DEG2RAD)) 
-// 	{
-// 		Cl_alpha_coeff << -139, -1.67, -0.00499;
-// 	}
+void mrac_pid::compute_aero_coefficients()
+{
+    cim.aero.Cl_up = compute_cl(cim.aero.angles.alpha_up);
+    cim.aero.Cl_lw = compute_cl(cim.aero.angles.alpha_lw);
+    cim.aero.Cl_lt = compute_cl(cim.aero.angles.beta_lt);
+    cim.aero.Cl_rt = compute_cl(cim.aero.angles.beta_rt);
 
-//     return (Cl_alpha_coeff(0) + Cl_alpha_coeff(1)*angle + Cl_alpha_coeff(2)*angle*angle);
-// }
+    cim.aero.Cd_up = compute_cd(cim.aero.angles.alpha_up);
+    cim.aero.Cd_lw = compute_cd(cim.aero.angles.alpha_lw);
+    cim.aero.Cd_lt = compute_cd(cim.aero.angles.beta_lt);
+    cim.aero.Cd_rt = compute_cd(cim.aero.angles.beta_rt);
 
+    cim.aero.Cm_up = compute_cm(cim.aero.angles.alpha_up);
+    cim.aero.Cm_lw = compute_cm(cim.aero.angles.alpha_lw);
+    cim.aero.Cm_lt = compute_cm(cim.aero.angles.beta_lt);
+    cim.aero.Cm_rt = compute_cm(cim.aero.angles.beta_rt);
+}
 
-// double pid::compute_cd(double angle)
-// {
+// Function to compute the aerodynamic forces in the wind frame
+void mrac_pid::compute_aerodynamic_forces()
+{
+    double dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.aero.v_norm_sq;
+    double dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.aero.v_norm_sq;
 
-//     Eigen::Matrix<double, 3, 1> Cd_alpha_coeff = Eigen::Matrix<double, 3, 1>::Zero();
+    cim.aero.F_aero(0) =  -1*(dynamic_pressure_wings*(cim.aero.Cl_up + cim.aero.Cl_lw));
+    cim.aero.F_aero(1) = -1*(dynamic_pressure_wings*(cim.aero.Cd_up + cim.aero.Cd_lw)
+                        + dynamic_pressure_stabs*(cim.aero.Cd_lt  +cim.aero.Cd_rt));
+    cim.aero.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.aero.Cl_lt + cim.aero.Cl_rt));
 
-//     // Picking the Regime of lift w.r.t \alpha. This numbers were taken from XFOIL data of NACA 0012
-// 	// at 10^6 Reynold's number.
-// 	if ((angle >= -18*DEG2RAD) && (angle < 18*DEG2RAD))
-// 	{
-// 		Cd_alpha_coeff << 0.004705434, 0.0, 0.000199101;
-// 	}
-// 	else if ((angle >= 18*DEG2RAD) && (angle < 180*DEG2RAD))
-// 	{
-// 		Cd_alpha_coeff << -0.82, 0.0574, -0.000319;
-// 	}
-// 	else if ((angle >= -180*DEG2RAD) && (angle < -18*DEG2RAD))
-// 	{
-// 		Cd_alpha_coeff << -0.82, -0.0574, -0.000319;
-// 	}
+    cim.aero.outer_loop_dynamic_inv(0) = cim.aero.F_aero(0);
+    cim.aero.outer_loop_dynamic_inv(1) = cim.aero.F_aero(1);
+    cim.aero.outer_loop_dynamic_inv(2) = 0.0;
+}
 
-//     return (Cd_alpha_coeff(0) + Cd_alpha_coeff(1)*angle + Cd_alpha_coeff(2)*angle*angle);
-// }
+// Function to compute the aerodynamic moments in the quadcopter body frame
+void mrac_pid::compute_aerodynamic_moments()
+{
+    double dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.aero.v_norm_sq;
+    double dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.aero.v_norm_sq;
 
-// double pid::compute_cm(double angle)
-// {
-//     Eigen::Matrix<double, 2, 1> Cm_alpha_coeff = Eigen::Matrix<double, 2, 1>::Zero();
+    double calpha = cos(cim.aero.angles.alpha);
+    double salpha = sin(cim.aero.angles.alpha);
 
-//     // Picking the Regime of moment due to aerodynamic forces w.r.t \alpha. This numbers 
-// 	// were taken from XFOIL data of NACA 0012 at 10^6 Reynold's number.
-// 	if ((angle >= -18*DEG2RAD) && (angle < -15*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << -0.154623077, -0.007923077;
-// 	}
-// 	else if ((angle >= -15*DEG2RAD) && (angle < -6.75*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << 0.043910573, 0.004934576;
-// 	}
-// 	else if ((angle >= -6.75*DEG2RAD) && (angle < -4*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << -0.029656624,-0.005647643;
-// 	}
-// 	else if ((angle >= -4*DEG2RAD) && (angle < 4*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << 0.0, 0.001556935;
-// 	}
-// 	else if ((angle >= 4*DEG2RAD) && (angle < 7*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << 0.027566825, -0.005293839;
-// 	}
-// 	else if ((angle >= 7*DEG2RAD) && (angle < 15*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << -0.044215508, 0.004953476;
-// 	}
-// 	else if ((angle >= 15*DEG2RAD) && (angle < 18*DEG2RAD)) 
-// 	{
-// 		Cm_alpha_coeff << 0.168665618, -0.008760839;
-// 	}
-// 	else
-// 	{
-// 		Cm_alpha_coeff << -0.3, 0.0;
-// 	}
+    double cbeta = cos(cim.aero.angles.beta);
+    double sbeta = sin(cim.aero.angles.beta);
 
-//     return (Cm_alpha_coeff(0) + Cm_alpha_coeff(1)*angle);
-// }
+    cim.aero.M_aero(0) = dynamic_pressure_mom_stabs*(cim.aero.Cm_lt + cim.aero.Cm_rt) 
+                    - 2*LZ_S*(cim.aero.F_aero(1)*cbeta + cim.aero.F_aero(0)*sbeta);
+    cim.aero.M_aero(1) = dynamic_pressure_mom_wings*(cim.aero.Cm_lw + cim.aero.Cm_up)
+                    - 2*LZ_S*(cim.aero.F_aero(2)*calpha + cim.aero.F_aero(0)*cbeta*salpha 
+                    - cim.aero.F_aero(1)*salpha*sbeta);
+    cim.aero.M_aero(2) = 0.0;
 
-// void pid::compute_aero_coefficients()
-// {
-//     cim.aero.Cl_up = compute_cl(cim.aero.alpha_up);
-//     cim.aero.Cl_lw = compute_cl(cim.aero.alpha_lw);
-//     cim.aero.Cl_lt = compute_cl(cim.aero.beta_lt);
-//     cim.aero.Cl_rt = compute_cl(cim.aero.beta_rt);
+    if (is_biplane)
+    {
+        // Rotate to Biplane body frame if you are in biplane mode as the aerodynamic moments are calculated in the 
+        // quadcopter frame
+        cim.aero.outer_loop_dynamic_inv << R_Jq_Jb*cim.aero.M_aero;
+    }
+    else 
+    {
+        // If in quadcopter frame just pass it straight through to the baseline for dynamic inversion
+        cim.aero.outer_loop_dynamic_inv = cim.aero.M_aero;
+    }
 
-//     cim.aero.Cd_up = compute_cd(cim.aero.alpha_up);
-//     cim.aero.Cd_lw = compute_cd(cim.aero.alpha_lw);
-//     cim.aero.Cd_lt = compute_cd(cim.aero.beta_lt);
-//     cim.aero.Cd_rt = compute_cd(cim.aero.beta_rt);
-
-//     cim.aero.Cm_up = compute_cm(cim.aero.alpha_up);
-//     cim.aero.Cm_lw = compute_cm(cim.aero.alpha_lw);
-//     cim.aero.Cm_lt = compute_cm(cim.aero.beta_lt);
-//     cim.aero.Cm_rt = compute_cm(cim.aero.beta_rt);
-// }
-
-// void pid::compute_aerodynamic_forces()
-// {
-//     double dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.aero.v_norm_sq;
-//     double dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.aero.v_norm_sq;
-
-//     cim.aero.F_aero(0) =  -1*(dynamic_pressure_wings*(cim.aero.Cl_up + cim.aero.Cl_lw));
-//     cim.aero.F_aero(1) = -1*(dynamic_pressure_wings*(cim.aero.Cd_up + cim.aero.Cd_lw)
-//                         + dynamic_pressure_stabs*(cim.aero.Cd_lt  +cim.aero.Cd_rt));
-//     cim.aero.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.aero.Cl_lt + cim.aero.Cl_rt));
-
-//     cim.aero.dyn_inv_a(0) = cim.aero.F_aero(0);
-//     cim.aero.dyn_inv_a(1) = cim.aero.F_aero(1);
-//     cim.aero.dyn_inv_a(1) = 0.0;
-// }
-
-// void pid::compute_aerodynamic_moments(double alpha, double beta)
-// {
-//     double dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.aero.v_norm_sq;
-//     double dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.aero.v_norm_sq;
-
-//     double calpha = cos(alpha);
-//     double salpha = sin(alpha);
-
-//     double cbeta = cos(beta);
-//     double sbeta = sin(beta);
-
-//     cim.aero.M_aero(0) = dynamic_pressure_mom_stabs*(cim.aero.Cm_lt + cim.aero.Cm_rt) 
-//                     - 2*LZ_S*(cim.aero.F_aero(1)*cbeta + cim.aero.F_aero(0)*sbeta);
-//     cim.aero.M_aero(1) = dynamic_pressure_mom_wings*(cim.aero.Cm_lw + cim.aero.Cm_up)
-//                     - 2*LZ_S*(cim.aero.F_aero(2)*calpha + cim.aero.F_aero(0)*cbeta*salpha 
-//                     - cim.aero.F_aero(1)*salpha*sbeta);
-
-// }
+}
 
 void mrac_pid::update(double time, 
                       double x,
@@ -355,8 +243,9 @@ void mrac_pid::update(double time,
     cim.x_tran_vel << vx,vy,vz;
 
     // Assign the Rotational States
-    cim.eta_rot << roll,pitch,yaw;
-    cim.omega_rot << w_x, w_y, w_z;
+    cim.eta_rot_q << roll,pitch,yaw;
+    cim.omega_rot_q << w_x, w_y, w_z;
+    update_states_to_biplane_mode(cim.eta_rot_q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
 
     // Assign the quaternions
     cim.q.w() = q0;
@@ -367,12 +256,6 @@ void mrac_pid::update(double time,
     // 2. Check if you are in biplane or Quadcopter mode ---------------------------
     QRBPswitchFun(pitch, is_biplane, momentary_button);
 
-    // If you are in biplane mode change the eta
-    if (is_biplane)
-    {
-
-    }
-
     // 3. Get the reference trajectory ---------------------------------------------
     ud.updateUserDefinedTrajectory(time);
     cim.r_user = ud.getUserDefinedPosition();
@@ -380,30 +263,61 @@ void mrac_pid::update(double time,
     cim.r_ddot_user = ud.getUserDefinedAcceleration();    
 
     // Set the desired yaw, yaw rate and yaw acceleration
-    cim.eta_rot_d(2) = ud.getUserDefinedYaw();
-    cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
-    cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
+    if (is_biplane)
+    {
+        // If biplane mode, the biplane roll = -desired yaw of quadcopter
+        cim.eta_rot_d(1) = -ud.getUserDefinedYaw();
+        cim.eta_rot_rate_d(1) = -ud.getUserDefinedYawRate();
+        cim.eta_rot_acceleration_d(1) = -ud.getUserDefinedYawRateDot();
+    }
+    else
+    {
+        cim.eta_rot_d(2) = ud.getUserDefinedYaw();
+        cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
+        cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
+    }
 
     // 4. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
 
-    // 5. Compute the rotation matrices and the jacobian Inverse
-    cim.R_J_I = rotationMatrix321LocalToGlobal(roll, pitch, yaw);
-    cim.R_I_J = rotationMatrix321GlobalToLocal(roll, pitch, yaw);
-    cim.Jacobian_inv = jacobianMatrixInverse(roll, pitch);
-
-    // 6. Compute the angular rates from the angular velocities
-    cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot;
+    // 5. Compute the rotation matrices
+    cim.R_Jq_I = rotationMatrix321LocalToGlobal(cim.eta_rot_q(0), cim.eta_rot_q(1), cim.eta_rot_q(2));
+    cim.R_I_Jq = rotationMatrix321GlobalToLocal(cim.eta_rot_q(0), cim.eta_rot_q(1), cim.eta_rot_q(2));
+    cim.R_Jb_I = rotationMatrix321LocalToGlobal(cim.eta_rot_b(0), cim.eta_rot_b(1), cim.eta_rot_b(2));
+    cim.R_I_Jb = rotationMatrix321GlobalToLocal(cim.eta_rot_b(0), cim.eta_rot_b(1), cim.eta_rot_b(2));
     
-    // 7. Compute the body velocities from the inertial velocities
+    // 6. Compute the angular rates from the angular velocities AND the Jacobian Inverse matrix 
+    if (is_biplane)
+    {
+        cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot_b(0), cim.eta_rot_b(1));
+        cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot_b;
+    }
+    else
+    {
+        cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot_q(0), cim.eta_rot_q(1));
+        cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot_q;
+    }        
+    
+    // 7. Compute the body velocities in the quadcopter frame from the inertial velocities
+    cim.x_tran_vel_Jq = cim.R_I_Jq * cim.x_tran_vel;
 
-    // 8. Compute the square of the norm of velocity
+    // 8. Compute the square of the norm of velocity in the body frame - it is the same for both quadcopter and biplane
+    cim.aero.v_norm_sq =  cim.x_tran_vel_Jq(0) * cim.x_tran_vel_Jq(0) 
+                          + cim.x_tran_vel_Jq(1) * cim.x_tran_vel_Jq(1) 
+                          + cim.x_tran_vel_Jq(2) * cim.x_tran_vel_Jq(2);
 
     // 9. Compute the aerodynamic angles
+    cim.aero.angles = computeAeroAnglesNACA0012Quad(cim.x_tran_vel_Jq(0), cim.x_tran_vel_Jq(1), cim.x_tran_vel_Jq(2),
+                                                     cim.omega_rot_q(0),  cim.omega_rot_q(1),  cim.omega_rot_q(2));
+    
 
-    // 10. Compute the aerodynamic coefficeints    
+    // 10. Compute the Direction Cosine Matrix in the quadcopter frame at the center of gravity
+    cim.R_W_Jq = aeroDCMQuadNED(cim.aero.angles.alpha, cim.aero.angles.beta);
 
-    // 11. Assign the values from the integrator -------------------------------------
+    // 11. Compute the aerodynamic coefficeints    
+    compute_aero_coefficients();
+
+    // 12. Assign the values from the integrator -------------------------------------
     // If the momentary button to indicate a switch is hit reset the integrator to
     // emulate a start of a new mission in the inner loop or go ahead assigning the states as usual.
     if (momentary_button){ reset_integrator_states(); } else{ assign_from_rk4(); }
@@ -451,6 +365,50 @@ void mrac_pid::model([[maybe_unused]] const rk4_array<double, 14> &y, rk4_array<
 }
 
 
+// Function to compute the outerloop regressor vector
+void mrac_pid::compute_outer_loop_regressor()
+{
+    // Cahche the variables
+    double sph = sin(cim.eta_rot_q(0));
+    double cph = cos(cim.eta_rot_q(0));
+    double sth = sin(cim.eta_rot_q(1));
+    double cth = cos(cim.eta_rot_q(1));
+    double sps = sin(cim.eta_rot_q(2));
+    double cps = cos(cim.eta_rot_q(2));
+    double sa = sin(cim.aero.angles.alpha);
+    double ca = cos(cim.aero.angles.alpha);
+    double sb = sin(cim.aero.angles.beta);
+    double cb = cos(cim.aero.angles.beta);
+    double v_norm_sq = cim.aero.v_norm_sq;
+
+    cim.outer_loop_regressor << -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
+                                -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
+                                                                     v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
+                                -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
+                                 v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
+                                                                    -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
+                                                                   -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
+                                                                    v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
+                                                                                        v_norm_sq*(ca*sth - cph*sa*cth),
+                                -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
+                                -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
+                                                                     v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
+                                -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
+                                 v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
+                                                                    -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
+                                                                   -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
+                                                                    v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
+                                                                                        v_norm_sq*(ca*sth - cph*sa*cth),
+                                -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
+                                -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
+                                                                     v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
+                                -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
+                                 v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
+                                                                    -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
+                                                                   -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
+                                                                    v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
+                                                                                        v_norm_sq*(ca*sth - cph*sa*cth);
+}
 
 
 
@@ -473,7 +431,7 @@ void mrac_pid::compute_translational_control_in_I()
 void mrac_pid::compute_u1_eta_d()
 {
     // Compute the virtual forces in J
-    cim.mu_tran_J << cim.R_I_J * cim.mu_tran_I;
+    cim.mu_tran_J << cim.R_I_Jq * cim.mu_tran_I;
 
     // Compute u1 - Total Thrust
     cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
@@ -515,9 +473,9 @@ void mrac_pid::compute_u1_eta_d()
 void mrac_pid::compute_rotational_control()
 {
     // Compute the error in the rotational states
-    cim.e_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
-    cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
-    cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2)); 
+    cim.e_eta(0) = cim.eta_rot_q(0) - cim.eta_rot_d(0);
+    cim.e_eta(1) = cim.eta_rot_q(1) - cim.eta_rot_d(1);
+    cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot_q(2), cim.eta_rot_d(2)); 
 
     cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
 
@@ -529,7 +487,7 @@ void mrac_pid::compute_rotational_control()
                                              );
 
     // Compute with dynamic inversion
-    cim.tau_rot << cim.tau_rot_baseline + cim.omega_rot.cross(inertia_matrix_q * cim.omega_rot);
+    cim.tau_rot << cim.tau_rot_baseline + cim.omega_rot_q.cross(inertia_matrix_q * cim.omega_rot_q);
 
     // Assign the control inputs
     cim.u(1) = cim.tau_rot(0);
@@ -562,22 +520,29 @@ void mrac_pid::run(const double time_step_rk4_) {
     
     // Process the dynamics --------------------------------------------------------
     // 1. Compute the aerodynamic forces in the wind frame
+    compute_aerodynamic_forces();
 
-    // 2. Compute the translational control input
+    // 2. Compute the regressor vector for the outer loop
+    compute_outer_loop_regressor();
+
+    // 3. Compute the translational control input
     compute_translational_control_in_I();
 
-    // 3. Compute the thrust needed and the desired angles
+    // 4. Compute the thrust needed and the desired angles
     compute_u1_eta_d();
 
-    // 4. Compute the aerodynamic moments in the body frame
+    // 5. Compute the aerodynamic moments in the quadcopter body frame
+    compute_aerodynamic_moments();
    
-    // 5. Compute the rotational control input
+    // 6. Compute the regressor vector for the inner loop
+    
+    // 7. Compute the rotational control input
     compute_rotational_control();
 
-    // 6. Compute the normalized thrust - Final Step
+    // 8. Compute the normalized thrust - Final Step
     compute_normalized_thrusts();
 
-    // 7. Do the integration
+    // 9. Do the integration
     rk4.do_step(boost::bind(&mrac_pid::model, this, bph::_1, bph::_2, bph::_3),
                 y, cim.t, time_step_rk4_);
     
@@ -588,7 +553,7 @@ void mrac_pid::run(const double time_step_rk4_) {
     cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
                             cim.alg_end_time - cim.alg_start_time).count();
 
-    // 8. Log the Data after all the calculataions
+    // 10. Log the Data after all the calculataions
     logger.logLogData();
 
     // optional debug

@@ -24,6 +24,7 @@
 
 #include "Eigen/Dense"
 #include <chrono>
+#include "qrbp.hpp"                         // Header file for vehicle specific information and some other functions
 
 using namespace Eigen;
 namespace _qrbp_{
@@ -134,6 +135,9 @@ struct controller_internal_members_aero
   // Square of the norm of velocity
   double v_norm_sq;
 
+  // Aero angles 
+  AeroAngles angles;
+
   // Aerodynamic lift coefficient for upper wing
   double Cl_up;
 
@@ -173,11 +177,14 @@ struct controller_internal_members_aero
   // Aerodynamic Forces
   Matrix<double, 3,1> F_aero;
 
-  // Aero Baseline dynamic inversion
-  Matrix<double, 3,1> dyn_inv_a;
+  // Aero Baseline dynamic inversion - outer loop
+  Matrix<double, 3,1> outer_loop_dynamic_inv;
 
   // Aerodynamic Moments
   Matrix<double, 3,1> M_aero;
+
+  // Aero Baseline dynamic inversion - inner loop
+  Matrix<double, 3,1> inner_loop_dynamic_inv;
 };
 
 // Structure for the members that are mapped to the rk4 vector after integration
@@ -212,9 +219,11 @@ struct controller_internal_members
   controller_internal_members_aero aero;
 
   // Rotation matrices
-  Matrix<double, 3,3> R_J_I;
-  Matrix<double, 3,3> R_I_J;
-  Matrix<double, 3,3> R_W_J;
+  Matrix<double, 3,3> R_Jq_I;
+  Matrix<double, 3,3> R_I_Jq;
+  Matrix<double, 3,3> R_Jb_I;
+  Matrix<double, 3,3> R_I_Jb;
+  Matrix<double, 3,3> R_W_Jq;
 
   // Jacobian matrices
   Matrix<double, 3,3> Jacobian;
@@ -235,7 +244,11 @@ struct controller_internal_members
   Matrix<double, 3, 1> x_tran_vel;
 
   // Translational velocities in J
-  Matrix<double, 3,1> x_tran_vel_J;
+  Matrix<double, 3,1> x_tran_vel_Jq;
+  Matrix<double, 3,1> x_tran_vel_Jb;
+
+  // Translational regressor vector
+  Matrix<double, 27, 1> outer_loop_regressor;
 
   // Translational error
   Matrix<double, 3, 1> e_tran_pos;
@@ -267,13 +280,15 @@ struct controller_internal_members
   Matrix<double, 2, 1> internal_state_pitch_dot_d_filter;
   
   // Euler Angles
-  Matrix<double, 3, 1> eta_rot;
+  Matrix<double, 3, 1> eta_rot_q;
+  Matrix<double, 3, 1> eta_rot_b;
 
   // Angular rates
   Matrix<double, 3, 1> eta_rot_rate;
 
   // Angular velocities
-  Matrix<double, 3, 1> omega_rot;
+  Matrix<double, 3, 1> omega_rot_q;
+  Matrix<double, 3, 1> omega_rot_b;
 
   // Error in Euler angles and rates
   Matrix<double, 3, 1> e_eta;

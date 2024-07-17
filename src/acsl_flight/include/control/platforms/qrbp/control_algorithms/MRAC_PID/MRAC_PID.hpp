@@ -24,7 +24,6 @@
 #ifndef CONTROLLERS_MRAC_PID_HPP_
 #define CONTROLLERS_MRAC_PID_HPP_
 
-#include "qrbp.hpp"                         // Header file for vehicle specific information and some other functions
 #include "control_algorithm_base.hpp"       // Include for the base class for the basis of control algorithms
 #include "MRAC_PID_members.hpp"             // Include for all the members of the PID class
 #include "MRAC_PID_logger.hpp"              // Include for the logging.
@@ -115,19 +114,17 @@ class mrac_pid : public controller_base
     piecewise_polynomial_trajectory ud;
 
   private:
-    // // Functions to estimate the aerodynamic coefficients
-    // double compute_cl(double angle);
-    // double compute_cd(double angle);
-    // double compute_cm(double angle);
+    // Function to compute the aerodynamic coefficients 
+    void compute_aero_coefficients();
 
-    // // Function to compute the aerodynamic coefficients 
-    // void compute_aero_coefficients();
-
-    // // Function to compute the aerodynamic forces in the wind frame
-    // void compute_aerodynamic_forces();
+    // Function to compute the aerodynamic forces in the wind frame
+    void compute_aerodynamic_forces();
 
     // Function to compute the aerodynamic moments in the body frame
-    // void compute_aerodynamic_moments(double alpha, double beta);
+    void compute_aerodynamic_moments();
+
+    // Function to compute the outer loop regressor vector
+    void compute_outer_loop_regressor();
 
     // Function to compute the translational control in the inertial frame
     void compute_translational_control_in_I();
