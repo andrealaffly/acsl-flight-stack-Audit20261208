@@ -132,6 +132,9 @@ class mrac_pid : public controller_base
     // Function to compute the thrust (u1) and the desired angles
     void compute_u1_eta_d();
 
+    // Function to compute the inner loop regressor vector
+    void compute_innner_loop_regressor();
+
     // Function to compute the rotational control input
     void compute_rotational_control();
 

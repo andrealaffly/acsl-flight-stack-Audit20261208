@@ -58,7 +58,7 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cip.Kd_tran = jsonToScaledMatrix<double, 3, 3>(j["TRANSLATIONAL"]["KD_translational"]);
     cip.Gamma_x_tran = jsonToScaledMatrix<double, 6, 6>(j["TRANSLATIONAL"]["Gamma_x_translational"]);
     cip.Gamma_r_tran = jsonToScaledMatrix<double, 3, 3>(j["TRANSLATIONAL"]["Gamma_r_translational"]);
-    cip.Gamma_Theta_tran = jsonToScaledMatrix<double, 27, 27>(j["TRANSLATIONAL"]["Gamma_Theta_translational"]);
+    cip.Gamma_Theta_tran = jsonToScaledMatrix<double, 30, 30>(j["TRANSLATIONAL"]["Gamma_Theta_translational"]);
     cip.Q_tran = jsonToScaledMatrix<double, 6, 6>(j["TRANSLATIONAL"]["Q_translational"]);
 
     // Quadcopter Parameters
@@ -71,7 +71,7 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cip.Kd_rot_q = jsonToScaledMatrix<double, 3, 3>(j["QUADCOPTER"]["KD_rotational_q"]);
     cip.Gamma_x_rot_q = jsonToScaledMatrix<double, 3, 3>(j["QUADCOPTER"]["Gamma_x_rotational_q"]);
     cip.Gamma_r_rot_q = jsonToScaledMatrix<double, 3, 3>(j["QUADCOPTER"]["Gamma_r_rotational_q"]);
-    cip.Gamma_Theta_rot_q = jsonToScaledMatrix<double, 6, 6>(j["QUADCOPTER"]["Gamma_Theta_rotational_q"]);
+    cip.Gamma_Theta_rot_q = jsonToScaledMatrix<double, 12, 12>(j["QUADCOPTER"]["Gamma_Theta_rotational_q"]);
     cip.Q_rot_q = jsonToScaledMatrix<double, 3, 3>(j["QUADCOPTER"]["Q_rotational_q"]);
 
     // Biplane Parameters
@@ -84,7 +84,7 @@ void mrac_pid::read_params(const std::string& jsonFile) {
     cip.Kd_rot_b = jsonToScaledMatrix<double, 3, 3>(j["BIPLANE"]["KD_rotational_b"]);
     cip.Gamma_x_rot_b = jsonToScaledMatrix<double, 3, 3>(j["BIPLANE"]["Gamma_x_rotational_b"]);
     cip.Gamma_r_rot_b = jsonToScaledMatrix<double, 3, 3>(j["BIPLANE"]["Gamma_r_rotational_b"]);
-    cip.Gamma_Theta_rot_b = jsonToScaledMatrix<double, 6, 6>(j["BIPLANE"]["Gamma_Theta_rotational_b"]);
+    cip.Gamma_Theta_rot_b = jsonToScaledMatrix<double, 12, 12>(j["BIPLANE"]["Gamma_Theta_rotational_b"]);
     cip.Q_rot_b = jsonToScaledMatrix<double, 3, 3>(j["BIPLANE"]["Q_rotational_b"]);
 }
 
@@ -368,7 +368,7 @@ void mrac_pid::model([[maybe_unused]] const rk4_array<double, 14> &y, rk4_array<
 // Function to compute the outerloop regressor vector
 void mrac_pid::compute_outer_loop_regressor()
 {
-    // Cahche the variables
+    // cache the variables
     double sph = sin(cim.eta_rot_q(0));
     double cph = cos(cim.eta_rot_q(0));
     double sth = sin(cim.eta_rot_q(1));
@@ -410,6 +410,41 @@ void mrac_pid::compute_outer_loop_regressor()
                                                                                         v_norm_sq*(ca*sth - cph*sa*cth);
 }
 
+// Function to compute the inner loop regressor vector
+void mrac_pid::compute_innner_loop_regressor()
+{
+    // cache the variables
+    double sa = sin(cim.aero.angles.alpha);
+    double ca = cos(cim.aero.angles.alpha);
+    double sb = sin(cim.aero.angles.beta);
+    double cb = cos(cim.aero.angles.beta);
+    double wx = 0.0;
+    double wy = 0.0;
+    double wz = 0.0;
+
+    if (is_biplane)
+    {
+        wx = cim.omega_rot_b(0);
+        wy = cim.omega_rot_b(1);
+        wz = cim.omega_rot_b(2);
+    }
+    else
+    {
+        wx = cim.omega_rot_q(0);
+        wy = cim.omega_rot_q(1);
+        wz = cim.omega_rot_q(2);
+    }
+
+    cim.inner_loop_regressor << wx*wy,
+                                wz*wx,
+                                wy*wx,
+                                cim.aero.v_norm_sq,
+                                cim.aero.v_norm_sq*ca,
+                                cim.aero.v_norm_sq*sb,
+                                cim.aero.v_norm_sq*cb,
+                                cim.aero.v_norm_sq*sa*sb,
+                                cim.aero.v_norm_sq*sa*cb;
+}
 
 
 void mrac_pid::compute_translational_control_in_I()
@@ -535,6 +570,7 @@ void mrac_pid::run(const double time_step_rk4_) {
     compute_aerodynamic_moments();
    
     // 6. Compute the regressor vector for the inner loop
+    compute_innner_loop_regressor();
     
     // 7. Compute the rotational control input
     compute_rotational_control();

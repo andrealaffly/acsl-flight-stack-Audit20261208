@@ -49,7 +49,7 @@ struct controller_internal_parameters
   // Translational Adaptive gains
   Matrix<double, 6, 6> Gamma_x_tran;
   Matrix<double, 3, 3> Gamma_r_tran;
-  Matrix<double, 27, 27> Gamma_Theta_tran;
+  Matrix<double, 30, 30> Gamma_Theta_tran;
 
   // Transnaltional parameters Lyapunov equation
   Matrix<double, 6, 6> Q_tran;
@@ -81,7 +81,7 @@ struct controller_internal_parameters
   // Roational Adaptive gains
   Matrix<double, 3, 3> Gamma_x_rot_q;
   Matrix<double, 3, 3> Gamma_r_rot_q;
-  Matrix<double, 6, 6> Gamma_Theta_rot_q;
+  Matrix<double, 12, 12> Gamma_Theta_rot_q;
 
   // Rotational parameters Lyapunov equation
   Matrix<double, 3, 3> Q_rot_q;
@@ -113,7 +113,7 @@ struct controller_internal_parameters
   // Roational Adaptive gains
   Matrix<double, 3, 3> Gamma_x_rot_b;
   Matrix<double, 3, 3> Gamma_r_rot_b;
-  Matrix<double, 6, 6> Gamma_Theta_rot_b;
+  Matrix<double, 12, 12> Gamma_Theta_rot_b;
 
   // Rotational parameters Lyapunov equation
   Matrix<double, 3, 3> Q_rot_b;
@@ -249,6 +249,11 @@ struct controller_internal_members
 
   // Translational regressor vector
   Matrix<double, 27, 1> outer_loop_regressor;
+  Matrix<double, 30, 1> augmented_outer_loop_regressor;
+
+  // Rotational regressor vector
+  Matrix<double, 9, 1> inner_loop_regressor;
+  Matrix<double, 12, 1> augmented_inner_loop_regressor;
 
   // Translational error
   Matrix<double, 3, 1> e_tran_pos;
