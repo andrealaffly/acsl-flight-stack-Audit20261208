@@ -373,6 +373,9 @@ struct controller_internal_members
   Matrix<double, 3, 1> e_eta;
   Matrix<double, 3, 1> e_eta_rate;
 
+  // Error in Angular velocities
+  Matrix<double, 3, 1> e_omega;
+
   // Rotational Adaptive gains for x for integration
   Matrix<double, 3, 3> K_hat_x_rot_dot;
 

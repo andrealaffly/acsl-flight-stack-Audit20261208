@@ -191,7 +191,7 @@ void mrac_pid::compute_aerodynamic_forces()
     // We can directly always use the quadcopter frame as the outerloop does not switch.
     cim.aero.outer_loop_dynamic_inv(0) = cim.aero.F_aero(0);
     cim.aero.outer_loop_dynamic_inv(1) = cim.aero.F_aero(1);
-    cim.aero.outer_loop_dynamic_inv(2) = 0.0;
+    cim.aero.outer_loop_dynamic_inv(2) = cim.aero.F_aero(2);
 }
 
 // Function to compute the aerodynamic moments in the quadcopter body frame
@@ -669,8 +669,11 @@ void mrac_pid::compute_rotational_control()
         cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
         cim.e_eta(2) = cim.eta_rot(2) - cim.eta_rot_d(2);
 
-        // Compute the error in the angular rate
-        cim.e_eta_rate << cim.omega_rot - csm.omega_ref_rot;
+        // Compute the error in the angular velocity
+        cim.e_omega << cim.omega_rot - csm.omega_ref_rot;
+
+        // Compute the error in the angular rates
+        cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
 
         // Compute command angular velocity
         cim.omega_cmd_rot << cim.Jacobian * (-cip.Kp_omega_cmd_rot_b * cim.e_eta
@@ -681,7 +684,7 @@ void mrac_pid::compute_rotational_control()
         cim.omega_cmd_dot_rot << cim.Jacobian_dot * (-cip.Kp_omega_cmd_rot_b * cim.e_eta
                                                      -cip.Ki_omega_cmd_rot_b * csm.e_eta_I
                                                      + cim.eta_rot_rate_d)
-                                   + cim.Jacobian * (-cip.Kp_omega_cmd_rot_b * (cim.eta_rot_rate - cim.eta_rot_rate_d)
+                                   + cim.Jacobian * (-cip.Kp_omega_cmd_rot_b * cim.e_eta_rate
                                                      -cip.Ki_omega_cmd_rot_b * cim.e_eta
                                                      + cim.eta_rot_acceleration_d);
 
@@ -690,14 +693,15 @@ void mrac_pid::compute_rotational_control()
 
         // Reference command input
         cim.r_cmd_rot << cip.Kp_omega_ref_rot_b * cim.omega_cmd_rot 
-                         -cip.Ki_omega_ref_rot_b * csm.e_omega_ref_I;
+                         -cip.Ki_omega_ref_rot_b * csm.e_omega_ref_I
+                         +cim.omega_cmd_dot_rot;
 
         // Reference model
         cim.omega_ref_dot_rot << -cip.Kp_omega_ref_rot_b * csm.omega_ref_rot + cim.r_cmd_rot;
 
         // Basline PID controller 
         cim.tau_rot_baseline << cip.inertia_matrix * ( -cip.Kp_rot_b * cim.e_eta               // Proportional term
-                                                       -cip.Kd_rot_b * cim.e_eta_rate          // Derivative term
+                                                       -cip.Kd_rot_b * cim.e_omega             // Derivative term
                                                        -cip.Ki_rot_b * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
                                 + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
@@ -706,7 +710,7 @@ void mrac_pid::compute_rotational_control()
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
 
         // cache the transpose of the tracking error * P * B
-        Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_eta_rate.transpose() * cip.P_rot_b * cip.B_rot_b; 
+        Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_omega.transpose() * cip.P_rot_b * cip.B_rot_b; 
 
         // Adaptive laws
         cim.K_hat_x_rot_dot << -cip.Gamma_x_rot_b *
@@ -739,8 +743,11 @@ void mrac_pid::compute_rotational_control()
         cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
         cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2));        
 
-        // Compute the error in the angular rate
-        cim.e_eta_rate << cim.omega_rot - csm.omega_ref_rot;
+        // Compute the error in the angular velocity
+        cim.e_omega << cim.omega_rot - csm.omega_ref_rot;
+
+        // Compute the error in the angular rates
+        cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
 
         // Compute command angular velocity
         cim.omega_cmd_rot << cim.Jacobian * (-cip.Kp_omega_cmd_rot_q * cim.e_eta
@@ -751,7 +758,7 @@ void mrac_pid::compute_rotational_control()
         cim.omega_cmd_dot_rot << cim.Jacobian_dot * (-cip.Kp_omega_cmd_rot_q * cim.e_eta
                                                      -cip.Ki_omega_cmd_rot_q * csm.e_eta_I
                                                      + cim.eta_rot_rate_d)
-                                   + cim.Jacobian * (-cip.Kp_omega_cmd_rot_q * (cim.eta_rot_rate - cim.eta_rot_rate_d)
+                                   + cim.Jacobian * (-cip.Kp_omega_cmd_rot_q * cim.e_eta_rate
                                                      -cip.Ki_omega_cmd_rot_q * cim.e_eta
                                                      + cim.eta_rot_acceleration_d);
 
@@ -760,14 +767,15 @@ void mrac_pid::compute_rotational_control()
 
         // Reference command input
         cim.r_cmd_rot << cip.Kp_omega_ref_rot_q * cim.omega_cmd_rot
-                         -cip.Ki_omega_ref_rot_q * csm.e_omega_ref_I;
+                         -cip.Ki_omega_ref_rot_q * csm.e_omega_ref_I
+                         +cim.omega_cmd_dot_rot;
 
         // Reference model
         cim.omega_ref_dot_rot << -cip.Kp_omega_ref_rot_q * csm.omega_ref_rot + cim.r_cmd_rot;
 
         // Basline PID controller 
         cim.tau_rot_baseline << cip.inertia_matrix * ( -cip.Kp_rot_q * cim.e_eta               // Proportional term
-                                                       -cip.Kd_rot_q * cim.e_eta_rate          // Derivative term
+                                                       -cip.Kd_rot_q * cim.e_omega             // Derivative term
                                                        -cip.Ki_rot_q * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
                                 + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
@@ -776,7 +784,7 @@ void mrac_pid::compute_rotational_control()
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
 
         // cache the transpose of the tracking error * P * B
-        Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_eta_rate.transpose() * cip.P_rot_q * cip.B_rot_q; 
+        Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_omega.transpose() * cip.P_rot_q * cip.B_rot_q; 
 
         // Adaptive laws
         cim.K_hat_x_rot_dot << -cip.Gamma_x_rot_q *
