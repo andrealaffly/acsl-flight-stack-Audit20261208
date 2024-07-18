@@ -69,6 +69,8 @@ namespace _qrbp_{
     inline constexpr double MAX_THRUST = 18;                                      // max allowed thrust per motor    [N]
     inline constexpr double MIN_THRUST = 0.3;                                     // min allowed thrust per motor    [N]
 
+
+    // Roll Rate Filter ------------------------------------------------------------------------------------------------
     // A matrix of the roll_ref filter
     const Eigen::Matrix2d A_filter_roll_ref = (Eigen::Matrix2d() << 
                                                     -72.0, -1600.0, 
@@ -84,6 +86,7 @@ namespace _qrbp_{
     // D matrix of the roll_ref filter
     const double D_filter_roll_ref = 0.0; 
 
+    // Pitch Rate Filter -----------------------------------------------------------------------------------------------
     // A matrix of the pitch_ref filter
     const Eigen::Matrix2d A_filter_pitch_ref = (Eigen::Matrix2d() << 
                                                     -72.0, -1600.0, 
@@ -98,22 +101,40 @@ namespace _qrbp_{
 
     // D matrix of the pitch_ref filter
     const double D_filter_pitch_ref = 0.0; 
+    
+    // Yaw Rate Filter -------------------------------------------------------------------------------------------------
+    // A matrix of the yaw_ref filter
+    const Eigen::Matrix2d A_filter_yaw_ref = (Eigen::Matrix2d() << 
+                                                    -72.0, -1600.0, 
+                                                      1.0,    0.0
+                                                ).finished(); 
 
-    // A matrix of the roll_ref filter
+    // B matrix of the yaw_ref filter
+    const Eigen::Vector2d B_filter_yaw_ref = Eigen::Vector2d(1.0, 0); 
+
+    // C matrix of the yaw_ref filter
+    const Eigen::RowVector2d C_filter_yaw_ref = Eigen::RowVector2d(1600.0, 0); 
+
+    // D matrix of the yaw_ref filter
+    const double D_filter_yaw_ref = 0.0; 
+
+    // Roll Acceleration Filter ----------------------------------------------------------------------------------------
+    // A matrix of the roll_dot_ref filter
     const Eigen::Matrix2d A_filter_roll_dot_ref = (Eigen::Matrix2d() << 
                                                     -50.0, -2500.0, 
                                                       1.0,    0.0 
                                                 ).finished(); 
 
-    // B matrix of the roll_ref filter
+    // B matrix of the roll_dot_ref filter
     const Eigen::Vector2d B_filter_roll_dot_ref = Eigen::Vector2d(1.0, 0); 
 
-    // C matrix of the roll_ref filter
+    // C matrix of the roll_dot_ref filter
     const Eigen::RowVector2d C_filter_roll_dot_ref = Eigen::RowVector2d(0.2*2500.0, 0); 
 
-    // D matrix of the roll_ref filter
+    // D matrix of the roll_dot_ref filter
     const double D_filter_roll_dot_ref = 0.0; 
 
+    // Pitch Acceleration Filter ---------------------------------------------------------------------------------------
     // A matrix of the pitch_ref filter
     const Eigen::Matrix2d A_filter_pitch_dot_ref = (Eigen::Matrix2d() << 
                                                     -50.0, -2500.0, 
@@ -128,7 +149,24 @@ namespace _qrbp_{
 
     // D matrix of the pitch_ref filter
     const double D_filter_pitch_dot_ref = 0.0; 
+
+    // Yaw Acceleration Filter -----------------------------------------------------------------------------------------
+    // A matrix of the yaw_ref filter
+    const Eigen::Matrix2d A_filter_yaw_dot_ref = (Eigen::Matrix2d() << 
+                                                    -50.0, -2500.0, 
+                                                      1.0,    0.0
+                                                ).finished(); 
+
+    // B matrix of the yaw_ref filter
+    const Eigen::Vector2d B_filter_yaw_dot_ref = Eigen::Vector2d(1.0, 0); 
+
+    // C matrix of the yaw_ref filter
+    const Eigen::RowVector2d C_filter_yaw_dot_ref = Eigen::RowVector2d(0.2*2500.0, 0); 
+
+    // D matrix of the yaw_ref filter
+    const double D_filter_yaw_dot_ref = 0.0; 
     
+    // Thrust Polynomial -----------------------------------------------------------------------------------------------
     // Polynomial coefficients vector to evaluate the Commanded Thrust [-] based on the Thrust in Newton
     // TMotor F35A - Velox V2808 Kv1300
     const Eigen::VectorXd thrust_polynomial_coeff_qrbp = (Eigen::VectorXd(8) << 
@@ -197,7 +235,7 @@ namespace _qrbp_{
                                                  0.03676930,  0.00000339, -0.00005560,
                                                  0.00000339,  0.01964797, -0.00000662,
                                                 -0.00005560, -0.00000662,  0.03093953
-                                             ).finished();                                     
+                                             ).finished();      
 
     // Matrix that rotates from quadcopter to biplane mode
     const Eigen::Matrix3d R_Jq_Jb = (Eigen::Matrix3d() << 

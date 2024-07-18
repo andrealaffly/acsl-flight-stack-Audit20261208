@@ -147,6 +147,15 @@ void mrac_pid::init(){
 
     // Solve the continuous Lyapunov equation to compute P_rotational biplane
     cip.P_rot_b = RealContinuousLyapunovEquation(cip.A_ref_rot_b, cip.Q_rot_b);
+
+    // Set the momentary button to false as the inital condition
+    momentary_button = false;
+
+    // Set the vehicle to quadcopter mode as the initial condition
+    is_biplane = false;
+
+    // Set the inertia matrix to the quadcopter mode as the initial condition
+    cip.inertia_matrix = inertia_matrix_q;
 }
 
 
@@ -179,6 +188,7 @@ void mrac_pid::compute_aerodynamic_forces()
                         + dynamic_pressure_stabs*(cim.aero.Cd_lt  +cim.aero.Cd_rt));
     cim.aero.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.aero.Cl_lt + cim.aero.Cl_rt));
 
+    // We can directly always use the quadcopter frame as the outerloop does not switch.
     cim.aero.outer_loop_dynamic_inv(0) = cim.aero.F_aero(0);
     cim.aero.outer_loop_dynamic_inv(1) = cim.aero.F_aero(1);
     cim.aero.outer_loop_dynamic_inv(2) = 0.0;
@@ -203,6 +213,7 @@ void mrac_pid::compute_aerodynamic_moments()
                     - cim.aero.F_aero(1)*salpha*sbeta);
     cim.aero.M_aero(2) = 0.0;
 
+    // We need a switching function here as the biplane and the quadcopter frame switch in the inner loop
     if (is_biplane)
     {
         // Rotate to Biplane body frame if you are in biplane mode as the aerodynamic moments are calculated in the 
@@ -239,12 +250,14 @@ void mrac_pid::update(double time,
     cim.t = time;
 
     // Assign the Translational States 
-    cim.x_tran_pos << x,y,z;
-    cim.x_tran_vel << vx,vy,vz;
+    cim.x_tran.head<3>() << x,y,z;
+    cim.x_tran.tail<3>() << vx,vy,vz;
 
     // Assign the Rotational States
     cim.eta_rot_q << roll,pitch,yaw;
     cim.omega_rot_q << w_x, w_y, w_z;
+
+    // Update the states to biplane mode. This function always measures the smallest angle.
     update_states_to_biplane_mode(cim.eta_rot_q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
 
     // Assign the quaternions
@@ -266,12 +279,18 @@ void mrac_pid::update(double time,
     if (is_biplane)
     {
         // If biplane mode, the biplane roll = -desired yaw of quadcopter
-        cim.eta_rot_d(1) = -ud.getUserDefinedYaw();
-        cim.eta_rot_rate_d(1) = -ud.getUserDefinedYawRate();
-        cim.eta_rot_acceleration_d(1) = -ud.getUserDefinedYawRateDot();
+        // cim.eta_rot_d(0) = -ud.getUserDefinedYaw();
+        // cim.eta_rot_rate_d(0) = -ud.getUserDefinedYawRate();
+        // cim.eta_rot_acceleration_d(0) = -ud.getUserDefinedYawRateDot();
+        
+        // If biplane mode, the biplane roll is always at 0.0 deg
+        cim.eta_rot_d(0) = 0.0;
+        cim.eta_rot_rate_d(0) = 0.0;
+        cim.eta_rot_acceleration_d(0) = 0.0; 
     }
     else
     {
+        // If we are in quadcopter mode, we can track the heading
         cim.eta_rot_d(2) = ud.getUserDefinedYaw();
         cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
         cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
@@ -286,20 +305,33 @@ void mrac_pid::update(double time,
     cim.R_Jb_I = rotationMatrix321LocalToGlobal(cim.eta_rot_b(0), cim.eta_rot_b(1), cim.eta_rot_b(2));
     cim.R_I_Jb = rotationMatrix321GlobalToLocal(cim.eta_rot_b(0), cim.eta_rot_b(1), cim.eta_rot_b(2));
     
-    // 6. Compute the angular rates from the angular velocities AND the Jacobian Inverse matrix 
+    // 6. Assign the rotation and the angular velocity for the inner loop here according to the mode
+    //    and compute the Jacobin inverse and the angular rates. Also assign the inertia matrix
     if (is_biplane)
     {
+        cim.eta_rot = cim.eta_rot_b;
+        cim.omega_rot = cim.omega_rot_b;
+        cim.Jacobian = jacobianMatrix(cim.eta_rot_b(0), cim.eta_rot_b(1));
         cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot_b(0), cim.eta_rot_b(1));
         cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot_b;
+        cim.Jacobian_dot = jacobianMatrixDerivative(cim.eta_rot(0), cim.eta_rot(1), 
+                                                    cim.eta_rot_rate(0), cim.eta_rot_rate(1));
+        cip.inertia_matrix = inertia_matrix_b;
     }
     else
     {
+        cim.eta_rot = cim.eta_rot_q;
+        cim.omega_rot = cim.omega_rot_q;
+        cim.Jacobian = jacobianMatrix(cim.eta_rot_q(0), cim.eta_rot_q(1));
         cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot_q(0), cim.eta_rot_q(1));
         cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot_q;
+        cim.Jacobian_dot = jacobianMatrixDerivative(cim.eta_rot(0), cim.eta_rot(1), 
+                                                    cim.eta_rot_rate(0), cim.eta_rot_rate(1));
+        cip.inertia_matrix = inertia_matrix_q;
     }        
     
     // 7. Compute the body velocities in the quadcopter frame from the inertial velocities
-    cim.x_tran_vel_Jq = cim.R_I_Jq * cim.x_tran_vel;
+    cim.x_tran_vel_Jq = cim.R_I_Jq * cim.x_tran.tail<3>();
 
     // 8. Compute the square of the norm of velocity in the body frame - it is the same for both quadcopter and biplane
     cim.aero.v_norm_sq =  cim.x_tran_vel_Jq(0) * cim.x_tran_vel_Jq(0) 
@@ -330,10 +362,22 @@ void mrac_pid::reset_integrator_states()
     int index = 0;
     resetElementsToMembers(csm.state_roll_d_filter, y, index, zeros);          // reset
     resetElementsToMembers(csm.state_pitch_d_filter, y, index, zeros);         // reset
+    resetElementsToMembers(csm.state_yaw_d_filter, y, index, zeros);           // reset
     resetElementsToMembers(csm.state_roll_dot_d_filter, y, index, zeros);      // reset
     resetElementsToMembers(csm.state_pitch_dot_d_filter, y, index, zeros);     // reset
+    resetElementsToMembers(csm.state_yaw_dot_d_filter, y, index, zeros);       // reset
     assignElementsToMembers(csm.e_tran_pos_I, y, index);                       // no action
     resetElementsToMembers(csm.e_eta_I, y, index, zeros);                      // reset
+    assignElementsToMembers(csm.x_tran_ref, y, index);                         // no action 
+    assignElementsToMembers(csm.e_tran_pos_ref_I, y, index);                   // no action
+    assignElementsToMembers(csm.K_hat_x_tran, y, index);                       // no action
+    assignElementsToMembers(csm.K_hat_r_tran, y, index);                       // no action
+    assignElementsToMembers(csm.Theta_hat_tran, y, index);                     // no action
+    resetElementsToMembers(csm.e_omega_ref_I, y, index, zeros);                // reset
+    resetElementsToMembers(csm.omega_ref_rot, y, index, zeros);                // reset
+    resetElementsToMembers(csm.K_hat_x_rot, y, index, zeros);                  // reset
+    resetElementsToMembers(csm.K_hat_r_rot, y, index, zeros);                  // reset
+    resetElementsToMembers(csm.Theta_hat_rot, y, index, zeros);                // reset
 
 }
 
@@ -344,24 +388,48 @@ void mrac_pid::assign_from_rk4()
     int index = 0;
     assignElementsToMembers(csm.state_roll_d_filter, y, index);
     assignElementsToMembers(csm.state_pitch_d_filter, y, index);
+    assignElementsToMembers(csm.state_yaw_d_filter, y, index);
     assignElementsToMembers(csm.state_roll_dot_d_filter, y, index);
     assignElementsToMembers(csm.state_pitch_dot_d_filter, y, index);
+    assignElementsToMembers(csm.state_yaw_dot_d_filter, y, index);
     assignElementsToMembers(csm.e_tran_pos_I, y, index);
     assignElementsToMembers(csm.e_eta_I, y, index);
+    assignElementsToMembers(csm.x_tran_ref, y, index);
+    assignElementsToMembers(csm.e_tran_pos_ref_I, y, index);
+    assignElementsToMembers(csm.K_hat_x_tran, y, index);
+    assignElementsToMembers(csm.K_hat_r_tran, y, index);
+    assignElementsToMembers(csm.Theta_hat_tran, y, index);
+    assignElementsToMembers(csm.e_omega_ref_I, y, index);
+    assignElementsToMembers(csm.omega_ref_rot, y, index);
+    assignElementsToMembers(csm.K_hat_x_rot, y, index);
+    assignElementsToMembers(csm.K_hat_r_rot, y, index);
+    assignElementsToMembers(csm.Theta_hat_rot, y, index);
 }
 
 
 // Model function for integration
-void mrac_pid::model([[maybe_unused]] const rk4_array<double, 14> &y, rk4_array<double, 14> &dy, [[maybe_unused]] const double t)
+void mrac_pid::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_array<double, NSI> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
     int index = 0;
     assignElementsToDxdt(cim.internal_state_roll_d_filter, dy, index);
     assignElementsToDxdt(cim.internal_state_pitch_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_yaw_d_filter, dy, index);
     assignElementsToDxdt(cim.internal_state_roll_dot_d_filter, dy, index);
     assignElementsToDxdt(cim.internal_state_pitch_dot_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_yaw_dot_d_filter, dy, index);
     assignElementsToDxdt(cim.e_tran_pos, dy, index);
     assignElementsToDxdt(cim.e_eta, dy, index);
+    assignElementsToDxdt(cim.x_tran_ref_dot, dy, index);
+    assignElementsToDxdt(cim.e_tran_pos_ref, dy, index);
+    assignElementsToDxdt(cim.K_hat_x_tran_dot, dy, index);
+    assignElementsToDxdt(cim.K_hat_r_tran_dot, dy, index);
+    assignElementsToDxdt(cim.Theta_hat_tran_dot, dy, index);
+    assignElementsToDxdt(cim.e_omega_ref, dy, index);
+    assignElementsToDxdt(cim.omega_ref_dot_rot, dy, index);
+    assignElementsToDxdt(cim.K_hat_x_rot_dot, dy, index);
+    assignElementsToDxdt(cim.K_hat_r_rot_dot, dy, index);
+    assignElementsToDxdt(cim.Theta_hat_rot_dot, dy, index);
 }
 
 
@@ -450,79 +518,288 @@ void mrac_pid::compute_innner_loop_regressor()
 void mrac_pid::compute_translational_control_in_I()
 { 
     // Compute the error in the states
-    cim.e_tran_pos << cim.x_tran_pos - cim.r_user;
-    cim.e_tran_vel << cim.x_tran_vel - cim.r_dot_user;
+    cim.e_tran << cim.x_tran - csm.x_tran_ref;
+    cim.e_tran_pos << cim.e_tran.head<3>();
+    cim.e_tran_vel << cim.e_tran.tail<3>();
+
+    // Compute the ranslational position error between the reference model and the user defined trajectory
+    cim.e_tran_pos_ref << csm.x_tran_ref.head<3>() - cim.r_user;
+    
+    // Compute the reference command input [reference model - user_defined_trajectory]
+    cim.r_cmd_tran << MASS * (- cip.Ki_refmod_tran * csm.e_tran_pos_ref_I      // Integral term
+                              + cip.Kp_refmod_tran * cim.r_user                // Proportional term
+                              + cip.Kd_refmod_tran * cim.r_dot_user            // Derivative term
+                              + cim.r_ddot_user);                              // Feedforward term
+
+    // Reference model
+    cim.x_tran_ref_dot << cip.A_ref_tran * csm.x_tran_ref
+                        + cip.B_ref_tran * cim.r_cmd_tran;
 
     // Compute the baseline control input
-    cim.mu_tran_baseline << MASS*( - cip.Kp_tran * cim.e_tran_pos 
-                                   - cip.Kd_tran * cim.e_tran_vel
-                                   - cip.Ki_tran * csm.e_tran_pos_I
-                                   + cim.r_ddot_user );
+    cim.mu_tran_baseline << MASS*( - cip.Kp_tran * cim.e_tran_pos         // Proportional term
+                                   - cip.Kd_tran * cim.e_tran_vel         // Derivative term
+                                   - cip.Ki_tran * csm.e_tran_pos_I       // Integral term
+                                   + cim.x_tran_ref_dot.tail<3>()         // Feedforward term
+                                   - G * e3_basis);                       // Weight Dynamic inversion term
+
+    // Compute the augmented regressor vector
+    cim.augmented_outer_loop_regressor << cim.mu_tran_baseline, 
+                                          cim.outer_loop_regressor;
+
+    // cache the transpose of the tracking error * P * B
+    Matrix<double, 1, 3> e_transpose_p_b = cim.e_tran.transpose() * cip.P_tran * cip.B_tran;
+
+    // Adaptive laws
+    cim.K_hat_x_tran_dot << -cip.Gamma_x_tran * 
+                             cim.x_tran * 
+                             e_transpose_p_b;
+
+    cim.K_hat_r_tran_dot << -cip.Gamma_r_tran *
+                             cim.r_cmd_tran *
+                             e_transpose_p_b;
+
+    cim.Theta_hat_tran_dot << cip.Gamma_Theta_tran * 
+                              cim.augmented_outer_loop_regressor * 
+                              e_transpose_p_b;
+
+    // Adaptive control law
+    cim.mu_tran_adaptive << csm.K_hat_x_tran.transpose() * cim.x_tran
+                            + csm.K_hat_r_tran.transpose() * cim.r_cmd_tran
+                            - csm.Theta_hat_tran.transpose() * cim.augmented_outer_loop_regressor;
 
     // Compute with the dynamic inversion
-    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis;
+    cim.mu_tran_I << cim.mu_tran_baseline + cim.mu_tran_adaptive;
 }
 
 void mrac_pid::compute_u1_eta_d()
 {
-    // Compute the virtual forces in J
-    cim.mu_tran_J << cim.R_I_Jq * cim.mu_tran_I;
+    
+    // If you are in biplane mode
+    if (is_biplane)
+    {
+        // Compute the virtual forces in the biplane frame
+        cim.mu_tran_J << cim.R_I_Jb * cim.mu_tran_I;
 
-    // Compute u1 - Total Thrust
-    cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
+        // Compute u1 - Total Thrust
+        cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
                     + pow(cim.mu_tran_J(1), 2)
                     + pow(cim.mu_tran_J(2), 2)
                     );
 
-    // Compute the desired roll
-    double r1 = cim.mu_tran_J(1) / cim.u(0);
-    cim.eta_rot_d(0) = atan2(r1, sqrt(1 - pow(r1,2)));
+        // Compute the desired pitch in the biplane frame
+        double p1 = -cim.mu_tran_J(2) / cim.u(0);
+        cim.eta_rot_d(1) = atan2(p1, sqrt(1 - pow(p1,2)));
 
-    // Compute the desired pitch
-    cim.eta_rot_d(1) = atan2( -cim.mu_tran_J(0), -cim.mu_tran_J(2) );
+        // Compute the desired yaw in the biplane frame
+        cim.eta_rot_d(2) = atan2(cim.mu_tran_J(1),cim.mu_tran_J(0));
 
-    // Compute the internal state
-    cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
-                                      + B_filter_roll_ref * cim.eta_rot_d(0);
+        // Compute the internal state
+        cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
+                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
 
-    cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
-                                       + B_filter_pitch_ref * cim.eta_rot_d(1);
+        cim.internal_state_yaw_d_filter << A_filter_yaw_ref * csm.state_yaw_d_filter
+                                        + B_filter_yaw_ref * cim.eta_rot_d(2);
 
-    cim.internal_state_roll_dot_d_filter << A_filter_roll_dot_ref * csm.state_roll_dot_d_filter
-                                          + B_filter_roll_dot_ref * cim.eta_rot_rate_d(0);
+        cim.internal_state_pitch_dot_d_filter << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter
+                                            + B_filter_pitch_dot_ref * cim.eta_rot_rate_d(1); 
 
-    cim.internal_state_pitch_dot_d_filter << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter
-                                           + B_filter_pitch_dot_ref * cim.eta_rot_rate_d(1); 
+        cim.internal_state_yaw_dot_d_filter << A_filter_yaw_dot_ref * csm.state_yaw_dot_d_filter
+                                            + B_filter_yaw_dot_ref * cim.eta_rot_rate_d(2); 
 
-    // Compute the desired pitch and roll rates
-    cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
-    cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
+        // Compute the desired pitch and yaw rates
+        cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
+        cim.eta_rot_rate_d(2) = C_filter_yaw_ref * csm.state_yaw_d_filter;
 
-    // Compute the desired pitch and roll acceleration
-    cim.eta_rot_acceleration_d(0) = C_filter_roll_dot_ref * csm.state_roll_dot_d_filter;
-    cim.eta_rot_acceleration_d(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter;
+        // Compute the desired pitch and yaw acceleration
+        cim.eta_rot_acceleration_d(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter;
+        cim.eta_rot_acceleration_d(2) = C_filter_yaw_dot_ref * csm.state_yaw_dot_d_filter;
 
+    }
+    // If you are in quadcopter mode
+    else
+    {
+        // Compute the virtual forces in the quadcopter frame
+        cim.mu_tran_J << cim.R_I_Jq * cim.mu_tran_I;
 
+        // Compute u1 - Total Thrust
+        cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
+                    + pow(cim.mu_tran_J(1), 2)
+                    + pow(cim.mu_tran_J(2), 2)
+                    );
+
+        // Compute the desired roll in the quadcopter frame
+        double r1 = cim.mu_tran_J(1) / cim.u(0);
+        cim.eta_rot_d(0) = atan2(r1, sqrt(1 - pow(r1,2)));
+
+        // Compute the desired pitch in the quadcopter frame
+        cim.eta_rot_d(1) = atan2( -cim.mu_tran_J(0), -cim.mu_tran_J(2) );
+
+        // Compute the internal state 
+        cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
+                                        + B_filter_roll_ref * cim.eta_rot_d(0);
+
+        cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
+                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
+
+        cim.internal_state_roll_dot_d_filter << A_filter_roll_dot_ref * csm.state_roll_dot_d_filter
+                                            + B_filter_roll_dot_ref * cim.eta_rot_rate_d(0);
+
+        cim.internal_state_pitch_dot_d_filter << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter
+                                            + B_filter_pitch_dot_ref * cim.eta_rot_rate_d(1); 
+
+        // Compute the desired pitch and roll rates
+        cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
+        cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
+
+        // Compute the desired pitch and roll acceleration
+        cim.eta_rot_acceleration_d(0) = C_filter_roll_dot_ref * csm.state_roll_dot_d_filter;
+        cim.eta_rot_acceleration_d(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter;
+
+    }
+    
 }
 
 void mrac_pid::compute_rotational_control()
-{
-    // Compute the error in the rotational states
-    cim.e_eta(0) = cim.eta_rot_q(0) - cim.eta_rot_d(0);
-    cim.e_eta(1) = cim.eta_rot_q(1) - cim.eta_rot_d(1);
-    cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot_q(2), cim.eta_rot_d(2)); 
+{   
+    // If you are in biplane mode
+    if (is_biplane)
+    {   
+        // Compute the error in the orientation [actual - desired]
+        cim.e_eta(0) = makeYawAngularErrorContinuous<double>(cim.eta_rot(0), cim.eta_rot_d(0));
+        cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
+        cim.e_eta(2) = cim.eta_rot(2) - cim.eta_rot_d(2);
 
-    cim.e_eta_rate << cim.eta_rot_rate - cim.eta_rot_rate_d;
+        // Compute the error in the angular rate
+        cim.e_eta_rate << cim.omega_rot - csm.omega_ref_rot;
 
-    // Compute the baseline control input
-    cim.tau_rot_baseline << inertia_matrix_q * ( - cip.Kp_rot_q * cim.e_eta 
-                                               - cip.Kd_rot_q * cim.e_eta_rate
-                                               - cip.Ki_rot_q * csm.e_eta_I
-                                               + cim.eta_rot_acceleration_d   
-                                             );
+        // Compute command angular velocity
+        cim.omega_cmd_rot << cim.Jacobian * (-cip.Kp_omega_cmd_rot_b * cim.e_eta
+                                             -cip.Ki_omega_cmd_rot_b * csm.e_eta_I
+                                             + cim.eta_rot_rate_d);
 
-    // Compute with dynamic inversion
-    cim.tau_rot << cim.tau_rot_baseline + cim.omega_rot_q.cross(inertia_matrix_q * cim.omega_rot_q);
+        // Compute the derivative of command angular velocity
+        cim.omega_cmd_dot_rot << cim.Jacobian_dot * (-cip.Kp_omega_cmd_rot_b * cim.e_eta
+                                                     -cip.Ki_omega_cmd_rot_b * csm.e_eta_I
+                                                     + cim.eta_rot_rate_d)
+                                   + cim.Jacobian * (-cip.Kp_omega_cmd_rot_b * (cim.eta_rot_rate - cim.eta_rot_rate_d)
+                                                     -cip.Ki_omega_cmd_rot_b * cim.e_eta
+                                                     + cim.eta_rot_acceleration_d);
+
+        // Compute the angular_velocity_error_ref [refmod - cmd]
+        cim.e_omega_ref << csm.omega_ref_rot - cim.omega_cmd_rot;
+
+        // Reference command input
+        cim.r_cmd_rot << cip.Kp_omega_ref_rot_b * cim.omega_cmd_rot 
+                         -cip.Ki_omega_ref_rot_b * csm.e_omega_ref_I;
+
+        // Reference model
+        cim.omega_ref_dot_rot << -cip.Kp_omega_ref_rot_b * csm.omega_ref_rot + cim.r_cmd_rot;
+
+        // Basline PID controller 
+        cim.tau_rot_baseline << cip.inertia_matrix * ( -cip.Kp_rot_b * cim.e_eta               // Proportional term
+                                                       -cip.Kd_rot_b * cim.e_eta_rate          // Derivative term
+                                                       -cip.Ki_rot_b * csm.e_eta_I             // Integral term
+                                                       + cim.omega_ref_dot_rot)                // Feedforward term
+                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
+
+        // Compute the augmented regressor vector
+        cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
+
+        // cache the transpose of the tracking error * P * B
+        Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_eta_rate.transpose() * cip.P_rot_b * cip.B_rot_b; 
+
+        // Adaptive laws
+        cim.K_hat_x_rot_dot << -cip.Gamma_x_rot_b *
+                                cim.omega_rot * 
+                                e_transpose_p_b;
+
+        cim.K_hat_r_rot_dot << -cip.Gamma_r_rot_b *
+                                cim.r_cmd_rot * 
+                                e_transpose_p_b;
+
+        cim.Theta_hat_rot_dot << cip.Gamma_Theta_rot_b *
+                                 cim.augmented_inner_loop_regressor *
+                                 e_transpose_p_b;
+
+        // Adaptive control law
+        cim.tau_rot_adaptive << csm.K_hat_x_rot.transpose() * cim.omega_rot
+                                +csm.K_hat_r_rot.transpose() * cim.r_cmd_rot
+                                -csm.Theta_hat_rot.transpose() * cim.augmented_inner_loop_regressor;
+
+        // Total rotational control input
+        cim.tau_rot << R_Jq_Jb.transpose() * (cim.tau_rot_baseline + cim.tau_rot_adaptive);
+                            
+
+    }
+    // If you are in quadcopter mode
+    else
+    {
+        // Compute the error in the orientation [actual - desired]
+        cim.e_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
+        cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
+        cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2));        
+
+        // Compute the error in the angular rate
+        cim.e_eta_rate << cim.omega_rot - csm.omega_ref_rot;
+
+        // Compute command angular velocity
+        cim.omega_cmd_rot << cim.Jacobian * (-cip.Kp_omega_cmd_rot_q * cim.e_eta
+                                             -cip.Ki_omega_cmd_rot_q * csm.e_eta_I
+                                             + cim.eta_rot_rate_d);
+
+        // Compute the derivative of command angular velocity
+        cim.omega_cmd_dot_rot << cim.Jacobian_dot * (-cip.Kp_omega_cmd_rot_q * cim.e_eta
+                                                     -cip.Ki_omega_cmd_rot_q * csm.e_eta_I
+                                                     + cim.eta_rot_rate_d)
+                                   + cim.Jacobian * (-cip.Kp_omega_cmd_rot_q * (cim.eta_rot_rate - cim.eta_rot_rate_d)
+                                                     -cip.Ki_omega_cmd_rot_q * cim.e_eta
+                                                     + cim.eta_rot_acceleration_d);
+
+        // Compute the angular_velocity_error_ref [refmod - cmd]
+        cim.e_omega_ref << csm.omega_ref_rot - cim.omega_cmd_rot;
+
+        // Reference command input
+        cim.r_cmd_rot << cip.Kp_omega_ref_rot_q * cim.omega_cmd_rot
+                         -cip.Ki_omega_ref_rot_q * csm.e_omega_ref_I;
+
+        // Reference model
+        cim.omega_ref_dot_rot << -cip.Kp_omega_ref_rot_q * csm.omega_ref_rot + cim.r_cmd_rot;
+
+        // Basline PID controller 
+        cim.tau_rot_baseline << cip.inertia_matrix * ( -cip.Kp_rot_q * cim.e_eta               // Proportional term
+                                                       -cip.Kd_rot_q * cim.e_eta_rate          // Derivative term
+                                                       -cip.Ki_rot_q * csm.e_eta_I             // Integral term
+                                                       + cim.omega_ref_dot_rot)                // Feedforward term
+                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
+
+        // Compute the augmented regressor vector
+        cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
+
+        // cache the transpose of the tracking error * P * B
+        Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_eta_rate.transpose() * cip.P_rot_q * cip.B_rot_q; 
+
+        // Adaptive laws
+        cim.K_hat_x_rot_dot << -cip.Gamma_x_rot_q *
+                                cim.omega_rot * 
+                                e_transpose_p_b;
+
+        cim.K_hat_r_rot_dot << -cip.Gamma_r_rot_q *
+                                cim.r_cmd_rot * 
+                                e_transpose_p_b;
+
+        cim.Theta_hat_rot_dot << cip.Gamma_Theta_rot_q *
+                                 cim.augmented_inner_loop_regressor *
+                                 e_transpose_p_b;
+
+        // Adaptive control law
+        cim.tau_rot_adaptive << csm.K_hat_x_rot.transpose() * cim.omega_rot
+                                +csm.K_hat_r_rot.transpose() * cim.r_cmd_rot
+                                -csm.Theta_hat_rot.transpose() * cim.augmented_inner_loop_regressor;
+
+         // Total rotational control input
+        cim.tau_rot << cim.tau_rot_baseline + cim.tau_rot_adaptive;                                
+
+    }
 
     // Assign the control inputs
     cim.u(1) = cim.tau_rot(0);
@@ -549,6 +826,7 @@ void mrac_pid::compute_normalized_thrusts()
 void mrac_pid::debug2terminal()
 {
     // std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
+    // printMatrix(cim.eta_rot_b, "Biplane Orientations:");
 }
 
 void mrac_pid::run(const double time_step_rk4_) {

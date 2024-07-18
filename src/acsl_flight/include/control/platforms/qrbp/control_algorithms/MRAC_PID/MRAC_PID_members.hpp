@@ -33,6 +33,10 @@ namespace _mrac_pid_{
 // Structure for all parameter members of the controller
 struct controller_internal_parameters
 {
+
+  // Picked Inertia Matrix
+  Matrix<double, 3, 3> inertia_matrix;
+
   // Outerloop parameters ----------------------------------------------------------------------------------------------
   /// Baseline Parameters
   // Translational gains to let the refernce model follow the user-defined trajectory
@@ -193,16 +197,47 @@ struct controller_integrated_state_members
   // Translational Integral error
   Matrix<double, 3, 1> e_tran_pos_I;
 
+  // Translational Integral error between refrence model and user defined trajectory
+  Matrix<double, 3, 1> e_tran_pos_ref_I;
+
   // States for filter
   Matrix<double, 2, 1> state_roll_d_filter;
   Matrix<double, 2, 1> state_pitch_d_filter;
+  Matrix<double, 2, 1> state_yaw_d_filter;
 
   Matrix<double, 2, 1> state_roll_dot_d_filter;
   Matrix<double, 2, 1> state_pitch_dot_d_filter;
+  Matrix<double, 2, 1> state_yaw_dot_d_filter;
 
   // Integral error in Euler angles
   Matrix<double, 3, 1> e_eta_I;
 
+  // Reference model in I
+  Matrix<double, 6, 1> x_tran_ref;
+
+  // Translational Adaptive gains for x
+  Matrix<double, 6, 3> K_hat_x_tran;
+
+  // Translational Adaptive gains for r
+  Matrix<double, 3, 3> K_hat_r_tran;
+
+  // Translational Adaptive gains for Theta
+  Matrix<double, 30, 3> Theta_hat_tran;
+
+  // Anular velocity reference model
+  Matrix<double, 3, 1> omega_ref_rot;
+
+  // Integrated Angular velocity error between the reference and command
+  Matrix<double, 3, 1> e_omega_ref_I;
+
+  // Rotational Adaptive gains for x
+  Matrix<double, 3, 3> K_hat_x_rot;
+
+  // Rotational Adaptive gains for r
+  Matrix<double, 3, 3> K_hat_r_rot;
+
+  // Rotational Adaptive gains for Theta
+  Matrix<double, 12, 3> Theta_hat_rot;
 };
 
 // Structure for the internal members of the controller
@@ -228,6 +263,7 @@ struct controller_internal_members
   // Jacobian matrices
   Matrix<double, 3,3> Jacobian;
   Matrix<double, 3,3> Jacobian_inv;
+  Matrix<double, 3,3> Jacobian_dot;
   
   // Translational User Commands
   Matrix<double, 3, 1> r_user;
@@ -237,15 +273,24 @@ struct controller_internal_members
   // Quaternion
   Quaterniond q;
 
-  // Position in I
-  Matrix<double, 3, 1> x_tran_pos;
+  // Translational states - position and velocity vector 
+  Matrix<double, 6, 1> x_tran;
 
-  // Velocity in I
-  Matrix<double, 3, 1> x_tran_vel;
+  // Reference model in I
+  Matrix<double, 6, 1> x_tran_ref_dot;
 
   // Translational velocities in J
   Matrix<double, 3,1> x_tran_vel_Jq;
   Matrix<double, 3,1> x_tran_vel_Jb;
+
+  // Translational Adaptive gains for x for integration
+  Matrix<double, 6, 3> K_hat_x_tran_dot;
+
+  // Translational Adaptive gains for r for integration
+  Matrix<double, 3, 3> K_hat_r_tran_dot;
+
+  // Translational Adaptive gains for Theta for integration
+  Matrix<double, 30, 3> Theta_hat_tran_dot;
 
   // Translational regressor vector
   Matrix<double, 27, 1> outer_loop_regressor;
@@ -256,11 +301,21 @@ struct controller_internal_members
   Matrix<double, 12, 1> augmented_inner_loop_regressor;
 
   // Translational error
+  Matrix<double, 6, 1> e_tran;
   Matrix<double, 3, 1> e_tran_pos;
   Matrix<double, 3, 1> e_tran_vel;
 
+  // Translational error between reference model and the user-defined trajectory
+  Matrix<double, 3, 1> e_tran_pos_ref;
+
+  // Translational command input
+  Matrix<double, 3, 1> r_cmd_tran;
+
   // Translational baseline control input 
   Matrix<double, 3, 1> mu_tran_baseline;
+
+  // Translational adaptive control 
+  Matrix<double, 3, 1> mu_tran_adaptive;
 
   // Translational control input in the inertial frame
   Matrix<double, 3, 1> mu_tran_I;
@@ -280,11 +335,14 @@ struct controller_internal_members
   // Internal States for filter
   Matrix<double, 2, 1> internal_state_roll_d_filter;
   Matrix<double, 2, 1> internal_state_pitch_d_filter;
+  Matrix<double, 2, 1> internal_state_yaw_d_filter;
 
   Matrix<double, 2, 1> internal_state_roll_dot_d_filter;
   Matrix<double, 2, 1> internal_state_pitch_dot_d_filter;
+  Matrix<double, 2, 1> internal_state_yaw_dot_d_filter;
   
   // Euler Angles
+  Matrix<double, 3, 1> eta_rot;
   Matrix<double, 3, 1> eta_rot_q;
   Matrix<double, 3, 1> eta_rot_b;
 
@@ -292,15 +350,43 @@ struct controller_internal_members
   Matrix<double, 3, 1> eta_rot_rate;
 
   // Angular velocities
+  Matrix<double, 3, 1> omega_rot;
   Matrix<double, 3, 1> omega_rot_q;
   Matrix<double, 3, 1> omega_rot_b;
+
+  // Command angular velocity
+  Matrix<double, 3, 1> omega_cmd_rot;
+
+  // Derivative of command angular velocity
+  Matrix<double, 3, 1> omega_cmd_dot_rot;
+
+  // Error between the anuglar velocity reference and the command anuglar velocity
+  Matrix<double, 3, 1> e_omega_ref;
+
+  // Reference command input
+  Matrix<double, 3, 1> r_cmd_rot;
+
+  // Reference model
+  Matrix<double, 3, 1> omega_ref_dot_rot;
 
   // Error in Euler angles and rates
   Matrix<double, 3, 1> e_eta;
   Matrix<double, 3, 1> e_eta_rate;
 
+  // Rotational Adaptive gains for x for integration
+  Matrix<double, 3, 3> K_hat_x_rot_dot;
+
+  // Rotational Adaptive gains for r for integration
+  Matrix<double, 3, 3> K_hat_r_rot_dot;
+
+  // Rotational Adaptive gains for Theta for integration
+  Matrix<double, 12, 3> Theta_hat_rot_dot;
+
   // Rotational Baseline control input
   Matrix<double, 3, 1> tau_rot_baseline;
+
+  // Rotational Adaptive control input
+  Matrix<double, 3, 1> tau_rot_adaptive;
 
   // Rotational control input
   Matrix<double, 3, 1> tau_rot;

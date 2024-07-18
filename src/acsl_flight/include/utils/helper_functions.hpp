@@ -321,6 +321,55 @@ namespace _utilities_
         return jacobian_inverse;
     }
 
+    // Function that computes the Jacobian matrix given roll and pitch angles
+    template <typename Scalar>
+    inline Eigen::Matrix<Scalar, 3, 3> jacobianMatrix(const Scalar roll, const Scalar pitch) {
+
+        Eigen::Matrix<Scalar, 3, 3> jacobian_matrix;
+
+        jacobian_matrix(0, 0) = static_cast<Scalar>(1.0);
+        jacobian_matrix(0, 1) = static_cast<Scalar>(0.0);
+        jacobian_matrix(0, 2) = -(std::sin(pitch));
+
+        jacobian_matrix(1, 0) = static_cast<Scalar>(0.0);
+        jacobian_matrix(1, 1) = std::cos(roll);
+        jacobian_matrix(1, 2) = std::sin(roll) * std::cos(pitch);
+
+        jacobian_matrix(2, 0) = static_cast<Scalar>(0.0);
+        jacobian_matrix(2, 1) = -(std::sin(roll));
+        jacobian_matrix(2, 2) = std::cos(roll) * std::cos(pitch);
+
+        return jacobian_matrix;
+    }
+
+    // Function that returns a 3x3 Jacobian matrix derivative given roll and pitch angles and their derivatives.
+    // Example usage: double roll = 0.1;
+    //                double pitch = 0.2;
+    //                Eigen::Matrix3d jacobian_dot = jacobianMatrixDerivative(roll, pitch, roll_dot, pitch_dot);
+    template <typename Scalar>
+    inline Eigen::Matrix<Scalar, 3, 3> jacobianMatrixDerivative(const Scalar roll, const Scalar pitch, 
+                                                                const Scalar roll_dot, const Scalar pitch_dot) {
+
+        Eigen::Matrix<Scalar, 3, 3> jacobian_matrix_dot;
+        
+        jacobian_matrix_dot(0, 0) = static_cast<Scalar>(0.0);
+        jacobian_matrix_dot(0, 1) = static_cast<Scalar>(0.0);
+        jacobian_matrix_dot(0, 2) = -(std::cos(pitch) * pitch_dot);
+
+        jacobian_matrix_dot(1, 0) = static_cast<Scalar>(0.0);
+        jacobian_matrix_dot(1, 1) = -(std::sin(roll) * roll_dot);
+        jacobian_matrix_dot(1, 2) = (std::cos(roll) * std::cos(pitch) * roll_dot)
+                                    - (std::sin(roll) * std::sin(pitch) * pitch_dot);
+
+        jacobian_matrix_dot(2, 0) = static_cast<Scalar>(0.0);
+        jacobian_matrix_dot(2, 1) = -(std::cos(roll) * roll_dot);
+        jacobian_matrix_dot(2, 2) = -(std::sin(roll) * std::cos(pitch) * roll_dot)
+                                    -(std::cos(roll) * std::sin(pitch) * pitch_dot);
+
+        return jacobian_matrix_dot;
+    }
+
+
     // Function that returns a 3x3 Aerodynamic rotation matrix from Wind to Local frame.
     // Example usage: float alpha
     //                float beta
