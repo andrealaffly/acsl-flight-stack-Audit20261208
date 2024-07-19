@@ -665,9 +665,9 @@ void mrac_pid::compute_rotational_control()
     if (is_biplane)
     {   
         // Compute the error in the orientation [actual - desired]
-        cim.e_eta(0) = makeYawAngularErrorContinuous<double>(cim.eta_rot(0), cim.eta_rot_d(0));
+        cim.e_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
         cim.e_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
-        cim.e_eta(2) = cim.eta_rot(2) - cim.eta_rot_d(2);
+        cim.e_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2));        
 
         // Compute the error in the angular velocity
         cim.e_omega << cim.omega_rot - csm.omega_ref_rot;
