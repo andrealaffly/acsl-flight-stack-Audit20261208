@@ -38,6 +38,7 @@ namespace _qrbp_{
     inline constexpr double PIHALF = (PI/2);
     inline constexpr double DEG2RAD = (PI/180);
     inline constexpr double RAD2DEG = (180/PI);
+    inline constexpr double SQRT2_OVER_2 = 0.7071067;
 
     // Vehicle and Environment Defines
     inline constexpr double MASS = 1.95056951;                                    // mass of vehicle                [Kg]                                      
@@ -414,7 +415,9 @@ namespace _qrbp_{
 
     // Inline Function to update the biplane mode states - Goes in the inner loop bridge.
     // Need to modify. This function is written assuming that we are only going in forward flight in a straight line!!!
-    inline void update_states_to_biplane_mode(Vector3d& eta, Vector3d& omega, Vector3d& eta_b, Vector3d& omega_b) {
+    inline void update_states_to_biplane_mode(const Vector3d eta,const Vector3d omega, 
+                                              Vector3d& eta_b, Vector3d& omega_b) 
+    {
 
         // Compute the right hand side of the equation
         Eigen::Matrix<double, 3, 3>  RHS = _utilities_::rotationMatrix321LocalToGlobal(eta(0), eta(1), eta(2))*R_Jq_Jb;
@@ -489,6 +492,66 @@ namespace _qrbp_{
         // Compute the angular velocities in the biplane frame
         omega_b = R_Jq_Jb * omega;
     }
+
+    inline void update_states_to_biplane_quaternions(const Eigen::Quaterniond q_q, const Vector3d omega, 
+                                                     Vector3d& eta_b, Vector3d& omega_b)
+    {
+        Eigen::Quaterniond q_b = Eigen::Quaterniond(SQRT2_OVER_2 * (q_q.w() - q_q.y()),
+                                                    SQRT2_OVER_2 * (q_q.x() + q_q.z()),
+                                                    SQRT2_OVER_2 * (q_q.y() + q_q.w()),
+                                                    SQRT2_OVER_2 * (q_q.z() - q_q.x()));
+
+        // Compute elements of Direction Cosine Matrix (DCM) from quaternion
+        double a = q_b.w();
+        double b = q_b.x();
+        double c = q_b.y();
+        double d = q_b.z();    
+        double aa = a * a;
+        double ab = a * b;
+        double ac = a * c;
+        double ad = a * d;
+        double bb = b * b;
+        double bc = b * c;
+        double bd = b * d;
+        double cc = c * c;
+        double cd = c * d;
+        double dd = d * d;
+
+        // Compute DCM elements
+        double dcm00 = aa + bb - cc - dd;
+        // double dcm01 = 2 * (bc - ad); // not needed by the algorithm
+        double dcm02 = 2 * (ac + bd);
+        double dcm10 = 2 * (bc + ad);
+        // double dcm11 = aa - bb + cc - dd; // not needed by the algorithm
+        double dcm12 = 2 * (cd - ab);
+        double dcm20 = 2 * (bd - ac);
+        double dcm21 = 2 * (ab + cd);
+        double dcm22 = aa - bb - cc + dd;
+
+        // Clamp the value of dcm20 to the range [-1, 1] to avoid domain errors with asinf
+        if (dcm20 < -1.0) dcm20 = -1.0;
+        if (dcm20 > 1.0) dcm20 = 1.0;
+
+        // Compute the Euler angles from DCM
+        eta_b(1) = asin(-dcm20); // Pitch
+
+        // Handle gimbal lock cases
+        if (fabs(eta_b(1) - M_PI / 2) < 1.0e-3) {
+            eta_b(0) = 0.0; // Roll
+            eta_b(2) = atan2(dcm12, dcm02); // Yaw
+        } else if (fabs(eta_b(1) + M_PI / 2) < 1.0e-3) {
+            eta_b(0) = 0.0; // Roll
+            eta_b(2) = atan2(-dcm12, -dcm02); // Yaw
+        } else {
+            eta_b(0) = atan2(dcm21, dcm22); // Roll
+            eta_b(2) = atan2(dcm10, dcm00); // Yaw
+        }
+
+
+        // Compute the angular velocities in the biplane frame
+        omega_b = R_Jq_Jb * omega;
+
+    }                                                     
 
 
 } // namespace _qrbp_
