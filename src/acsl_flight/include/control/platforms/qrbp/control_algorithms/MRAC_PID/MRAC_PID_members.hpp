@@ -201,13 +201,19 @@ struct controller_integrated_state_members
   Matrix<double, 3, 1> e_tran_pos_ref_I;
 
   // States for filter
-  Matrix<double, 2, 1> state_roll_d_filter;
-  Matrix<double, 2, 1> state_pitch_d_filter;
-  Matrix<double, 2, 1> state_yaw_d_filter;
+  Matrix<double, 2, 1> state_roll_d_filter_q;
+  Matrix<double, 2, 1> state_pitch_d_filter_q;
+  Matrix<double, 2, 1> state_yaw_d_filter_q;
+  Matrix<double, 2, 1> state_roll_d_filter_b;
+  Matrix<double, 2, 1> state_pitch_d_filter_b;
+  Matrix<double, 2, 1> state_yaw_d_filter_b;
 
-  Matrix<double, 2, 1> state_roll_dot_d_filter;
-  Matrix<double, 2, 1> state_pitch_dot_d_filter;
-  Matrix<double, 2, 1> state_yaw_dot_d_filter;
+  Matrix<double, 2, 1> state_roll_dot_d_filter_q;
+  Matrix<double, 2, 1> state_pitch_dot_d_filter_q;
+  Matrix<double, 2, 1> state_yaw_dot_d_filter_q;
+  Matrix<double, 2, 1> state_roll_dot_d_filter_b;
+  Matrix<double, 2, 1> state_pitch_dot_d_filter_b;
+  Matrix<double, 2, 1> state_yaw_dot_d_filter_b;
 
   // Integral error in Euler angles
   Matrix<double, 3, 1> e_eta_I;
@@ -322,24 +328,39 @@ struct controller_internal_members
 
   // Translational control input in the body frame
   Matrix<double, 3, 1> mu_tran_J;
+  Matrix<double, 3, 1> mu_tran_Jq;
+  Matrix<double, 3, 1> mu_tran_Jb;
 
   // Desired Euler Angles
   Matrix<double, 3, 1> eta_rot_d;
+  Matrix<double, 3, 1> eta_rot_d_q;
+  Matrix<double, 3, 1> eta_rot_d_b;
 
   // Desired Euler Rates
   Matrix<double, 3, 1> eta_rot_rate_d;
+  Matrix<double, 3, 1> eta_rot_rate_d_q;
+  Matrix<double, 3, 1> eta_rot_rate_d_b;
 
   // Desired Euler Acceleration
   Matrix<double, 3, 1> eta_rot_acceleration_d;
+  Matrix<double, 3, 1> eta_rot_acceleration_d_q;
+  Matrix<double, 3, 1> eta_rot_acceleration_d_b;
 
   // Internal States for filter
-  Matrix<double, 2, 1> internal_state_roll_d_filter;
-  Matrix<double, 2, 1> internal_state_pitch_d_filter;
-  Matrix<double, 2, 1> internal_state_yaw_d_filter;
+  Matrix<double, 2, 1> internal_state_roll_d_filter_q;
+  Matrix<double, 2, 1> internal_state_pitch_d_filter_q;
+  Matrix<double, 2, 1> internal_state_yaw_d_filter_q;
 
-  Matrix<double, 2, 1> internal_state_roll_dot_d_filter;
-  Matrix<double, 2, 1> internal_state_pitch_dot_d_filter;
-  Matrix<double, 2, 1> internal_state_yaw_dot_d_filter;
+  Matrix<double, 2, 1> internal_state_roll_d_filter_b;
+  Matrix<double, 2, 1> internal_state_pitch_d_filter_b;
+  Matrix<double, 2, 1> internal_state_yaw_d_filter_b;
+
+  Matrix<double, 2, 1> internal_state_roll_dot_d_filter_q;
+  Matrix<double, 2, 1> internal_state_pitch_dot_d_filter_q;
+  Matrix<double, 2, 1> internal_state_yaw_dot_d_filter_q;
+  Matrix<double, 2, 1> internal_state_roll_dot_d_filter_b;
+  Matrix<double, 2, 1> internal_state_pitch_dot_d_filter_b;
+  Matrix<double, 2, 1> internal_state_yaw_dot_d_filter_b;
   
   // Euler Angles
   Matrix<double, 3, 1> eta_rot;

@@ -240,9 +240,15 @@ namespace _qrbp_{
 
     // Matrix that rotates from quadcopter to biplane mode
     const Eigen::Matrix3d R_Jq_Jb = (Eigen::Matrix3d() << 
-                                        0,0,1,
-                                        0,1,0,
-                                       -1,0,0).finished();
+                                        0.0, 0.0, 1.0,
+                                        0.0, 1.0, 0.0,
+                                       -1.0, 0.0, 0.0).finished();
+
+    // Matrix that rotates from biplane to quadcopter mode
+    const Eigen::Matrix3d R_Jb_Jq = (Eigen::Matrix3d() <<
+                                        0.0, 0.0, -1.0,
+                                        0.0, 1.0,  0.0,
+                                        1.0, 0.0,  0.0).finished();
 
     // Angles for the wings and stabilizers
     struct AeroAngles {
@@ -395,14 +401,31 @@ namespace _qrbp_{
     // Inline function to compute the switch from Quadcopter mode to Biplane Mode and vice versa
     inline void QRBPswitchFun(double pitch, bool& is_biplane, bool& mnt_btn)
     {
-        double abs_pitch = abs(pitch);
+        // double abs_pitch = abs(pitch);
 
-        if (abs_pitch >= AoS && !is_biplane)
+        // if (abs_pitch >= AoS && !is_biplane)
+        // {
+        //     is_biplane = true;
+        //     mnt_btn = true;
+        // }
+        // else if (abs_pitch < AoS && is_biplane)
+        // {
+        //     is_biplane = false;
+        //     mnt_btn = true;
+        // }
+        // else
+        // {
+        //     mnt_btn = false;
+        // }
+
+
+        // For debugging. we only switch in the forward direction
+        if (pitch <= -AoS && !is_biplane)
         {
             is_biplane = true;
             mnt_btn = true;
         }
-        else if (abs_pitch < AoS && is_biplane)
+        else if (pitch > -AoS && is_biplane)
         {
             is_biplane = false;
             mnt_btn = true;
@@ -493,60 +516,128 @@ namespace _qrbp_{
         omega_b = R_Jq_Jb * omega;
     }
 
-    inline void update_states_to_biplane_quaternions(const Eigen::Quaterniond q_q, const Vector3d omega, 
+    inline void update_states_to_biplane_quaternions(const Eigen::Quaterniond q_q, const Vector3d eta_q, const Vector3d omega, 
                                                      Vector3d& eta_b, Vector3d& omega_b)
     {
-        Eigen::Quaterniond q_b = Eigen::Quaterniond(SQRT2_OVER_2 * (q_q.w() - q_q.y()),
-                                                    SQRT2_OVER_2 * (q_q.x() + q_q.z()),
-                                                    SQRT2_OVER_2 * (q_q.y() + q_q.w()),
-                                                    SQRT2_OVER_2 * (q_q.z() - q_q.x()));
+        // Modified from pixhawk code that constructs a dcm matrix from quaternion     
+        const double a = q_q.w();
+        const double b = q_q.x();
+        const double c = q_q.y();
+        const double d = q_q.z();
+        const double aa = a * a;
+        const double ab = a * b;
+        const double ac = a * c;
+        const double ad = a * d;
+        const double bb = b * b;
+        const double bc = b * c;
+        const double bd = b * d;
+        const double cc = c * c;
+        const double cd = c * d;
+        const double dd = d * d;
 
-        // Compute elements of Direction Cosine Matrix (DCM) from quaternion
-        double a = q_b.w();
-        double b = q_b.x();
-        double c = q_b.y();
-        double d = q_b.z();    
-        double aa = a * a;
-        double ab = a * b;
-        double ac = a * c;
-        double ad = a * d;
-        double bb = b * b;
-        double bc = b * c;
-        double bd = b * d;
-        double cc = c * c;
-        double cd = c * d;
-        double dd = d * d;
+        // Construct the dcm rotation matrix according to the pixhawk code.
+        Eigen::Matrix<double, 3, 3> dcm;
+        dcm(0, 0) = aa + bb - cc - dd;
+        dcm(0, 1) = 2 * (bc - ad);
+        dcm(0, 2) = 2 * (ac + bd);
+        dcm(1, 0) = 2 * (bc + ad);
+        dcm(1, 1) = aa - bb + cc - dd;
+        dcm(1, 2) = 2 * (cd - ab);
+        dcm(2, 0) = 2 * (bd - ac);
+        dcm(2, 1) = 2 * (ab + cd);
+        dcm(2, 2) = aa - bb - cc + dd;
 
-        // Compute DCM elements
-        double dcm00 = aa + bb - cc - dd;
-        // double dcm01 = 2 * (bc - ad); // not needed by the algorithm
-        double dcm02 = 2 * (ac + bd);
-        double dcm10 = 2 * (bc + ad);
-        // double dcm11 = aa - bb + cc - dd; // not needed by the algorithm
-        double dcm12 = 2 * (cd - ab);
-        double dcm20 = 2 * (bd - ac);
-        double dcm21 = 2 * (ab + cd);
-        double dcm22 = aa - bb - cc + dd;
+        // Vehicle is a tailsitter, we need to modify the estimated attitude for fw mode
+        // Since the VTOL airframe is initialized as a multicopter we need to modify the 
+        // estimated attitude fro the fixed wing operation. Since the neutral position of
+        // the vehicle in fixed wing mode is -90 degrees rotated around the pitch axis 
+        // compared to the neutral position of the vecicle in multicopter mode we need to 
+        // swap the roll and the yaw axis (1st and 3rd column) in the rotation matrix.
+        // Additionally, in order to get the correct sign of the pitch, we need to multiply
+        // the new x axis of the rotation matrix with -1. 
+        
+        /*
+        * original:			modified:
+        *
+        * Rxx  Ryx  Rzx		-Rzx  Ryx  Rxx
+        * Rxy  Ryy  Rzy	    -Rzy  Ryy  Rxy
+        * Rxz  Ryz  Rzz	    -Rzz  Ryz  Rxz
+        * */
 
-        // Clamp the value of dcm20 to the range [-1, 1] to avoid domain errors with asinf
-        if (dcm20 < -1.0) dcm20 = -1.0;
-        if (dcm20 > 1.0) dcm20 = 1.0;
+        Eigen::Matrix<double, 3,3> dcm_adapted = dcm;        // modified rotation matrix
+        /* move z to x */
+        dcm_adapted(0, 0) = dcm(0, 2);
+        dcm_adapted(1, 0) = dcm(1, 2);
+        dcm_adapted(2, 0) = dcm(2, 2);
 
-        // Compute the Euler angles from DCM
-        eta_b(1) = asin(-dcm20); // Pitch
+        /* move x to z */
+        dcm_adapted(0, 2) = dcm(0, 0);
+        dcm_adapted(1, 2) = dcm(1, 0);
+        dcm_adapted(2, 2) = dcm(2, 0);
 
-        // Handle gimbal lock cases
-        if (fabs(eta_b(1) - M_PI / 2) < 1.0e-3) {
-            eta_b(0) = 0.0; // Roll
-            eta_b(2) = atan2(dcm12, dcm02); // Yaw
-        } else if (fabs(eta_b(1) + M_PI / 2) < 1.0e-3) {
-            eta_b(0) = 0.0; // Roll
-            eta_b(2) = atan2(-dcm12, -dcm02); // Yaw
-        } else {
-            eta_b(0) = atan2(dcm21, dcm22); // Roll
-            eta_b(2) = atan2(dcm10, dcm00); // Yaw
+        /* change direction of pitch (convert to right handed system) */
+        dcm_adapted(0, 0) = -dcm_adapted(0, 0);
+        dcm_adapted(1, 0) = -dcm_adapted(1, 0);
+        dcm_adapted(2, 0) = -dcm_adapted(2, 0);
+
+        // Now reconstruct the euler angles from the dcm_adapted matrix.
+        
+        // Theta
+        eta_b(1) = std::asin(-dcm_adapted(2,0));
+
+        double temp0 = eta_b(1);
+
+        // If in quadcopter mode you are in the positive pitch, then biplane pitch is > pi/2
+        if (eta_q(1) > 0) {eta_b(1) = M_PI - temp0;} 
+
+        if ((std::fabs(eta_b(1) - M_PI_2)) < 1.0e-3)
+        {
+            eta_b(0) = 0.0;
+            eta_b(2) = std::atan2(dcm_adapted(1,2), dcm_adapted(0,2));
+            // eta_b(0) = -eta_q(2); // We know the yaw angle at quadcopter at 0, therefore we can guess the phi.
+            // eta_b(2) = eta_b(0) - std::atan2(dcm_adapted(0,1), dcm_adapted(1,1));
+        }
+        else if ((std::fabs(eta_b(1) + M_PI_2)) < 1.0e-3)
+        {
+            eta_b(0) = 0.0;
+            eta_b(2) = std::atan2(-dcm_adapted(1,2), -dcm_adapted(0,2));
+            // eta_b(0) = -eta_q(2); // We know the yaw angle at quadcopter at 0, therefore we can guess the phi.
+            // eta_b(2) = std::atan2(-dcm_adapted(1,2), -dcm_adapted(0,2)) - eta_b(0);
+        } 
+        else
+        {
+            eta_b(0) = std::atan2(dcm_adapted(2,1), dcm_adapted(2,2));
+            eta_b(2) = std::atan2(dcm_adapted(1,0), dcm_adapted(0,0));
         }
 
+        double temp1 = eta_b(0);
+        double temp2  = eta_b(2);
+        
+        if (std::fabs(std::fabs(eta_b(0)) - M_PI) < 1.0e-3)
+        {
+            eta_b(0) = 0.0;
+        }
+        else if (eta_b(0) > M_PI_2)
+        {
+            eta_b(0) = temp1 - M_PI;
+        }     
+        else if (eta_b(0) < -M_PI_2)
+        {
+            eta_b(0) = temp1 + M_PI;
+        }
+
+        if (std::fabs(std::fabs(eta_b(2)) - M_PI) < 1.0e-3)
+        {
+            eta_b(2) = 0.0;
+        }
+        else if (eta_b(2) > M_PI_2)
+        {
+            eta_b(2) = temp2 - M_PI;
+        }
+        else if (eta_b(2) < -M_PI_2)
+        {
+            eta_b(2) = temp2 + M_PI;
+        }
 
         // Compute the angular velocities in the biplane frame
         omega_b = R_Jq_Jb * omega;

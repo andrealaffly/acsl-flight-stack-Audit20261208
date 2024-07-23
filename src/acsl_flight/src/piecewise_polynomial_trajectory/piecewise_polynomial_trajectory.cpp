@@ -142,8 +142,8 @@ void piecewise_polynomial_trajectory::updateUserDefinedTrajectory(double control
     else if (controller_time >= flight_params_ptr->landing_start_time && 
                 controller_time < flight_params_ptr->landing_end_time)
     {
-        setUserDefinedPosition(Vector3d(user_defined_position_previous_[0],
-                                        user_defined_position_previous_[1],
+        setUserDefinedPosition(Vector3d(user_defined_position_previous_(0),
+                                        user_defined_position_previous_(1),
                                         evaluatePolynomial(landing_position_coef_z_,
                                         controller_time - flight_params_ptr->landing_start_time )));
 
@@ -162,7 +162,7 @@ void piecewise_polynomial_trajectory::updateUserDefinedTrajectory(double control
     // If the current time has passed the landing end time, stay at the origin       
     else if (controller_time >= flight_params_ptr->landing_end_time)
     {
-        setUserDefinedPosition(Vector3d::Zero());
+        setUserDefinedPosition(user_defined_position_previous_);
         setUserDefinedVelocity(Vector3d::Zero());
         setUserDefinedAcceleration(Vector3d::Zero());
     }

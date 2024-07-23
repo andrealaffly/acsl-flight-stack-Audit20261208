@@ -267,7 +267,7 @@ void mrac_pid::update(double time,
     cim.q.z() = q3;
 
     // Update the states to biplane mode. This function uses quaternions and tested code for gimbal locks
-    update_states_to_biplane_quaternions(cim.q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
+    update_states_to_biplane_quaternions(cim.q, cim.eta_rot_q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
 
     // 2. Check if you are in biplane or Quadcopter mode ---------------------------
     QRBPswitchFun(pitch, is_biplane, momentary_button);
@@ -278,26 +278,26 @@ void mrac_pid::update(double time,
     cim.r_dot_user = ud.getUserDefinedVelocity();
     cim.r_ddot_user = ud.getUserDefinedAcceleration();    
 
-    // Set the desired yaw, yaw rate and yaw acceleration
-    if (is_biplane)
-    {
-        // If biplane mode, the biplane roll = -desired yaw of quadcopter
-        // cim.eta_rot_d(0) = -ud.getUserDefinedYaw();
-        // cim.eta_rot_rate_d(0) = -ud.getUserDefinedYawRate();
-        // cim.eta_rot_acceleration_d(0) = -ud.getUserDefinedYawRateDot();
+    // // Set the desired yaw, yaw rate and yaw acceleration
+    // if (is_biplane)
+    // {
+    //     // If biplane mode, the biplane roll = -desired yaw of quadcopter
+    //     // cim.eta_rot_d(0) = -ud.getUserDefinedYaw();
+    //     // cim.eta_rot_rate_d(0) = -ud.getUserDefinedYawRate();
+    //     // cim.eta_rot_acceleration_d(0) = -ud.getUserDefinedYawRateDot();
         
-        // If biplane mode, the biplane roll is always at 0.0 deg
-        cim.eta_rot_d(0) = 0.0;
-        cim.eta_rot_rate_d(0) = 0.0;
-        cim.eta_rot_acceleration_d(0) = 0.0; 
-    }
-    else
-    {
-        // If we are in quadcopter mode, we can track the heading
-        cim.eta_rot_d(2) = ud.getUserDefinedYaw();
-        cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
-        cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
-    }
+    //     // If biplane mode, the biplane roll is always at 0.0 deg
+    //     cim.eta_rot_d(0) = 0.0;
+    //     cim.eta_rot_rate_d(0) = 0.0;
+    //     cim.eta_rot_acceleration_d(0) = 0.0; 
+    // }
+    // else
+    // {
+    //     // If we are in quadcopter mode, we can track the heading
+    //     cim.eta_rot_d(2) = ud.getUserDefinedYaw();
+    //     cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
+    //     cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
+    // }
 
     // 4. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
@@ -363,12 +363,14 @@ void mrac_pid::update(double time,
 void mrac_pid::reset_integrator_states()
 {
     int index = 0;
-    resetElementsToMembers(csm.state_roll_d_filter, y, index, zeros);          // reset
-    resetElementsToMembers(csm.state_pitch_d_filter, y, index, zeros);         // reset
-    resetElementsToMembers(csm.state_yaw_d_filter, y, index, zeros);           // reset
-    resetElementsToMembers(csm.state_roll_dot_d_filter, y, index, zeros);      // reset
-    resetElementsToMembers(csm.state_pitch_dot_d_filter, y, index, zeros);     // reset
-    resetElementsToMembers(csm.state_yaw_dot_d_filter, y, index, zeros);       // reset
+    assignElementsToMembers(csm.state_roll_d_filter_q, y, index);              // no action
+    assignElementsToMembers(csm.state_pitch_d_filter_q, y, index);             // no action
+    assignElementsToMembers(csm.state_roll_dot_d_filter_q, y, index);          // no action
+    assignElementsToMembers(csm.state_pitch_dot_d_filter_q, y, index);         // no action
+    assignElementsToMembers(csm.state_pitch_d_filter_b, y , index);            // no action
+    assignElementsToMembers(csm.state_yaw_d_filter_b, y, index);               // no action
+    assignElementsToMembers(csm.state_pitch_dot_d_filter_b, y, index);         // no action
+    assignElementsToMembers(csm.state_yaw_dot_d_filter_b, y, index);           // no action
     assignElementsToMembers(csm.e_tran_pos_I, y, index);                       // no action
     resetElementsToMembers(csm.e_eta_I, y, index, zeros);                      // reset
     assignElementsToMembers(csm.x_tran_ref, y, index);                         // no action 
@@ -389,12 +391,14 @@ void mrac_pid::assign_from_rk4()
 {
     //------------ assign after integration  ------------//
     int index = 0;
-    assignElementsToMembers(csm.state_roll_d_filter, y, index);
-    assignElementsToMembers(csm.state_pitch_d_filter, y, index);
-    assignElementsToMembers(csm.state_yaw_d_filter, y, index);
-    assignElementsToMembers(csm.state_roll_dot_d_filter, y, index);
-    assignElementsToMembers(csm.state_pitch_dot_d_filter, y, index);
-    assignElementsToMembers(csm.state_yaw_dot_d_filter, y, index);
+    assignElementsToMembers(csm.state_roll_d_filter_q, y, index);              
+    assignElementsToMembers(csm.state_pitch_d_filter_q, y, index);             
+    assignElementsToMembers(csm.state_roll_dot_d_filter_q, y, index);          
+    assignElementsToMembers(csm.state_pitch_dot_d_filter_q, y, index);         
+    assignElementsToMembers(csm.state_pitch_d_filter_b, y , index);            
+    assignElementsToMembers(csm.state_yaw_d_filter_b, y, index);               
+    assignElementsToMembers(csm.state_pitch_dot_d_filter_b, y, index);         
+    assignElementsToMembers(csm.state_yaw_dot_d_filter_b, y, index);           
     assignElementsToMembers(csm.e_tran_pos_I, y, index);
     assignElementsToMembers(csm.e_eta_I, y, index);
     assignElementsToMembers(csm.x_tran_ref, y, index);
@@ -415,12 +419,14 @@ void mrac_pid::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_array
 {
     //------------ Fill up the dy for integration  ------------//
     int index = 0;
-    assignElementsToDxdt(cim.internal_state_roll_d_filter, dy, index);
-    assignElementsToDxdt(cim.internal_state_pitch_d_filter, dy, index);
-    assignElementsToDxdt(cim.internal_state_yaw_d_filter, dy, index);
-    assignElementsToDxdt(cim.internal_state_roll_dot_d_filter, dy, index);
-    assignElementsToDxdt(cim.internal_state_pitch_dot_d_filter, dy, index);
-    assignElementsToDxdt(cim.internal_state_yaw_dot_d_filter, dy, index);
+    assignElementsToDxdt(cim.internal_state_roll_d_filter_q, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_d_filter_q, dy, index);
+    assignElementsToDxdt(cim.internal_state_roll_dot_d_filter_q, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_dot_d_filter_q, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_d_filter_b, dy, index);
+    assignElementsToDxdt(cim.internal_state_yaw_d_filter_b, dy, index);
+    assignElementsToDxdt(cim.internal_state_pitch_dot_d_filter_b, dy, index);
+    assignElementsToDxdt(cim.internal_state_yaw_dot_d_filter_q, dy, index);
     assignElementsToDxdt(cim.e_tran_pos, dy, index);
     assignElementsToDxdt(cim.e_eta, dy, index);
     assignElementsToDxdt(cim.x_tran_ref_dot, dy, index);
@@ -576,88 +582,105 @@ void mrac_pid::compute_translational_control_in_I()
 
 void mrac_pid::compute_u1_eta_d()
 {
-    
-    // If you are in biplane mode
+    // Compute the virtual forces in the biplane frame
+    cim.mu_tran_Jb << cim.R_I_Jb * cim.mu_tran_I;
+
+    // Compute the virutal forces in the quadcopter frame
+    cim.mu_tran_Jq << cim.R_I_Jq * cim.mu_tran_I;
+
+    // compute u1 - Total Thrust in Biplane frame
+    double u1_b = sqrt(  pow(cim.mu_tran_Jb(0), 2)
+                    + pow(cim.mu_tran_Jb(1), 2)
+                    + pow(cim.mu_tran_Jb(2), 2)
+                    );
+
+    // Compute u1 - Total Thrust in quadcopter frame
+    double u1_q  = sqrt(  pow(cim.mu_tran_Jq(0), 2)
+                    + pow(cim.mu_tran_Jq(1), 2)
+                    + pow(cim.mu_tran_Jq(2), 2)
+                    );
+                    
+    // Compute the desired roll in biplane frame
+    cim.eta_rot_d_b(0) = 0.0;
+
+    // Compute the desired roll in the quadcopter frame
+    double r1 = cim.mu_tran_Jq(1) / u1_q;
+    cim.eta_rot_d_q(0) = atan2(r1, sqrt(1 - pow(r1,2)));
+
+    // Compute the desired pitch in the biplane frame
+    cim.eta_rot_d_b(1) = atan2( cim.mu_tran_Jb(0), cim.mu_tran_Jb(2) );
+
+    // Compute the desired pitch in the quadcopter frame
+    cim.eta_rot_d_q(1) = atan2( -cim.mu_tran_Jq(0), -cim.mu_tran_Jq(2) );
+
+    // Compute the desired yaw in the biplane frame 
+    double y1 = cim.mu_tran_Jb(1) / u1_b;
+    cim.eta_rot_d_b(2) = atan2(y1, sqrt(1 - pow(y1,2)));
+
+    // Compute the desired yaw in quadcopter frame
+    cim.eta_rot_d_q(2) = ud.getUserDefinedYaw();
+
+    // Compute the internal states - Roll - Quadcopter only
+    cim.internal_state_roll_d_filter_q << A_filter_roll_ref * csm.state_roll_d_filter_q
+                                        + B_filter_roll_ref * cim.eta_rot_d_q(0);
+
+    cim.internal_state_roll_dot_d_filter_q << A_filter_roll_dot_ref * csm.state_roll_dot_d_filter_q
+                                            + B_filter_roll_dot_ref * cim.eta_rot_rate_d_q(0);
+
+    // Compute the internal states - Pitch
+    cim.internal_state_pitch_d_filter_b << A_filter_pitch_ref * csm.state_pitch_d_filter_b
+                                        + B_filter_pitch_ref * cim.eta_rot_d_b(1);
+    cim.internal_state_pitch_d_filter_q << A_filter_pitch_ref * csm.state_pitch_d_filter_q
+                                        + B_filter_pitch_ref * cim.eta_rot_d_q(1);
+
+    cim.internal_state_pitch_dot_d_filter_b << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter_b
+                                            + B_filter_pitch_dot_ref * cim.eta_rot_rate_d_b(1); 
+    cim.internal_state_pitch_dot_d_filter_q << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter_q
+                                            + B_filter_pitch_dot_ref * cim.eta_rot_rate_d_q(1); 
+
+    // Compute the internal states - Yaw - Biplane only
+    cim.internal_state_yaw_d_filter_b << A_filter_yaw_ref * csm.state_yaw_d_filter_b
+                                        + B_filter_yaw_ref * cim.eta_rot_d_b(2);
+
+    cim.internal_state_yaw_dot_d_filter_b << A_filter_yaw_dot_ref * csm.state_yaw_dot_d_filter_b
+                                            + B_filter_yaw_dot_ref * cim.eta_rot_rate_d_b(2); 
+
+    // Compute the desired Euler rates - Biplane
+    cim.eta_rot_rate_d_b(0) = 0.0;
+    cim.eta_rot_rate_d_b(1) = C_filter_pitch_ref * csm.state_pitch_d_filter_b;
+    cim.eta_rot_rate_d_b(2) = C_filter_yaw_ref * csm.state_yaw_d_filter_b;
+
+    // Compute the desired Euler rates - Quadcopter
+    cim.eta_rot_rate_d_q(0) = C_filter_roll_ref * csm.state_roll_d_filter_q;
+    cim.eta_rot_rate_d_q(1) = C_filter_pitch_ref * csm.state_pitch_d_filter_q;
+    cim.eta_rot_rate_d_q(2) = ud.getUserDefinedYawRate();
+
+    // Compute the desired Euler Acceleration - Biplane
+    cim.eta_rot_acceleration_d_b(0) = 0.0;
+    cim.eta_rot_acceleration_d_b(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter_b;
+    cim.eta_rot_acceleration_d_b(2) = C_filter_yaw_dot_ref * csm.state_yaw_dot_d_filter_b;
+
+    // Compute the desired Euler Acceleration - Quadcopter
+    cim.eta_rot_acceleration_d_q(0) = C_filter_roll_dot_ref * csm.state_roll_dot_d_filter_q;
+    cim.eta_rot_acceleration_d_q(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter_q;
+    cim.eta_rot_acceleration_d_q(2) = ud.getUserDefinedYawRateDot();
+
+    // Assign according to the mode
     if (is_biplane)
     {
-        // Compute the virtual forces in the biplane frame
-        cim.mu_tran_J << cim.R_I_Jb * cim.mu_tran_I;
-
-        // Compute u1 - Total Thrust
-        cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
-                    + pow(cim.mu_tran_J(1), 2)
-                    + pow(cim.mu_tran_J(2), 2)
-                    );
-
-        // Compute the desired pitch in the biplane frame
-        double p1 = -cim.mu_tran_J(2) / cim.u(0);
-        cim.eta_rot_d(1) = atan2(p1, sqrt(1 - pow(p1,2)));
-
-        // Compute the desired yaw in the biplane frame
-        cim.eta_rot_d(2) = atan2(cim.mu_tran_J(1),cim.mu_tran_J(0));
-
-        // Compute the internal state
-        cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
-                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
-
-        cim.internal_state_yaw_d_filter << A_filter_yaw_ref * csm.state_yaw_d_filter
-                                        + B_filter_yaw_ref * cim.eta_rot_d(2);
-
-        cim.internal_state_pitch_dot_d_filter << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter
-                                            + B_filter_pitch_dot_ref * cim.eta_rot_rate_d(1); 
-
-        cim.internal_state_yaw_dot_d_filter << A_filter_yaw_dot_ref * csm.state_yaw_dot_d_filter
-                                            + B_filter_yaw_dot_ref * cim.eta_rot_rate_d(2); 
-
-        // Compute the desired pitch and yaw rates
-        cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
-        cim.eta_rot_rate_d(2) = C_filter_yaw_ref * csm.state_yaw_d_filter;
-
-        // Compute the desired pitch and yaw acceleration
-        cim.eta_rot_acceleration_d(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter;
-        cim.eta_rot_acceleration_d(2) = C_filter_yaw_dot_ref * csm.state_yaw_dot_d_filter;
-
+        cim.u(0) = u1_b;
+        cim.mu_tran_J = cim.mu_tran_Jb;
+        cim.eta_rot_d = cim.eta_rot_d_b;
+        cim.eta_rot_rate_d = cim.eta_rot_rate_d_b;
+        cim.eta_rot_acceleration_d = cim.eta_rot_acceleration_d_b;
     }
-    // If you are in quadcopter mode
     else
     {
-        // Compute the virtual forces in the quadcopter frame
-        cim.mu_tran_J << cim.R_I_Jq * cim.mu_tran_I;
-
-        // Compute u1 - Total Thrust
-        cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
-                    + pow(cim.mu_tran_J(1), 2)
-                    + pow(cim.mu_tran_J(2), 2)
-                    );
-
-        // Compute the desired roll in the quadcopter frame
-        double r1 = cim.mu_tran_J(1) / cim.u(0);
-        cim.eta_rot_d(0) = atan2(r1, sqrt(1 - pow(r1,2)));
-
-        // Compute the desired pitch in the quadcopter frame
-        cim.eta_rot_d(1) = atan2( -cim.mu_tran_J(0), -cim.mu_tran_J(2) );
-
-        // Compute the internal state 
-        cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
-                                        + B_filter_roll_ref * cim.eta_rot_d(0);
-
-        cim.internal_state_pitch_d_filter << A_filter_pitch_ref * csm.state_pitch_d_filter
-                                        + B_filter_pitch_ref * cim.eta_rot_d(1);
-
-        cim.internal_state_roll_dot_d_filter << A_filter_roll_dot_ref * csm.state_roll_dot_d_filter
-                                            + B_filter_roll_dot_ref * cim.eta_rot_rate_d(0);
-
-        cim.internal_state_pitch_dot_d_filter << A_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter
-                                            + B_filter_pitch_dot_ref * cim.eta_rot_rate_d(1); 
-
-        // Compute the desired pitch and roll rates
-        cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
-        cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
-
-        // Compute the desired pitch and roll acceleration
-        cim.eta_rot_acceleration_d(0) = C_filter_roll_dot_ref * csm.state_roll_dot_d_filter;
-        cim.eta_rot_acceleration_d(1) = C_filter_pitch_dot_ref * csm.state_pitch_dot_d_filter;
-
+        cim.u(0) = u1_q;
+        cim.mu_tran_J = cim.mu_tran_Jq;
+        cim.eta_rot_d = cim.eta_rot_d_q;
+        cim.eta_rot_rate_d = cim.eta_rot_rate_d_q;
+        cim.eta_rot_acceleration_d = cim.eta_rot_acceleration_d_q;
     }
     
 }
@@ -734,7 +757,7 @@ void mrac_pid::compute_rotational_control()
                                 -csm.Theta_hat_rot.transpose() * cim.augmented_inner_loop_regressor;
 
         // Total rotational control input
-        cim.tau_rot << R_Jq_Jb.transpose() * (cim.tau_rot_baseline + cim.tau_rot_adaptive);
+        cim.tau_rot << R_Jb_Jq * (cim.tau_rot_baseline + cim.tau_rot_adaptive);
                             
 
     }

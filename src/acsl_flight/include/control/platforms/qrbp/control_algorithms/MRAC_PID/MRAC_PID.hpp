@@ -34,7 +34,7 @@ using namespace _control_algorithm_base_;
 using namespace _piecewise_polynomial_trajectory_;
 
 // Define the number of states in the boost array for integration
-#define NSI 204
+#define NSI 212
 
 namespace _qrbp_{
 namespace _mrac_pid_{
