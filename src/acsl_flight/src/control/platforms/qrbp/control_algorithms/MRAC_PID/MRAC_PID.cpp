@@ -732,13 +732,6 @@ void mrac_pid::compute_rotational_control()
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
                                 + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
 
-        // Baseline PID controller
-        // cim.tau_rot_baseline << cip.inertia_matrix * ( -cip.Kp_rot_b * cim.e_eta               // Proportional term
-        //                                                -cip.Kd_rot_b * cim.e_eta_rate          // Derivative term
-        //                                                -cip.Ki_rot_b * csm.e_eta_I             // Integral term
-        //                                                + cim.eta_rot_acceleration_d)           // Feedforward term
-        //                         + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
-
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
 
@@ -812,13 +805,6 @@ void mrac_pid::compute_rotational_control()
                                                        -cip.Ki_rot_q * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
                                 + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
-
-        // Basline PID controller 
-        // cim.tau_rot_baseline << cip.inertia_matrix * ( -cip.Kp_rot_q * cim.e_eta               // Proportional term
-        //                                                -cip.Kd_rot_q * cim.e_eta_rate          // Derivative term
-        //                                                -cip.Ki_rot_q * csm.e_eta_I             // Integral term
-        //                                                + cim.eta_rot_acceleration_d)           // Feedforward term
-        //                         + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
 
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
