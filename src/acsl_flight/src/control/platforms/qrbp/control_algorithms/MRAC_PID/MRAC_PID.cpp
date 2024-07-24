@@ -218,12 +218,12 @@ void mrac_pid::compute_aerodynamic_moments()
     {
         // Rotate to Biplane body frame if you are in biplane mode as the aerodynamic moments are calculated in the 
         // quadcopter frame
-        cim.aero.outer_loop_dynamic_inv << R_Jq_Jb*cim.aero.M_aero;
+        cim.aero.inner_loop_dynamic_inv << R_Jq_Jb*cim.aero.M_aero;
     }
     else 
     {
         // If in quadcopter frame just pass it straight through to the baseline for dynamic inversion
-        cim.aero.outer_loop_dynamic_inv = cim.aero.M_aero;
+        cim.aero.inner_loop_dynamic_inv = cim.aero.M_aero;
     }
 
 }

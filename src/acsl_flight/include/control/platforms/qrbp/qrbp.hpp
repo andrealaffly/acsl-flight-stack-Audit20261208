@@ -583,61 +583,39 @@ namespace _qrbp_{
         // Now reconstruct the euler angles from the dcm_adapted matrix.
         
         // Theta
-        eta_b(1) = std::asin(-dcm_adapted(2,0));
+        double theta = std::asin(-dcm_adapted(2,0));
+        double roll;
+        double yaw;
 
-        double temp0 = eta_b(1);
-
-        // If in quadcopter mode you are in the positive pitch, then biplane pitch is > pi/2
-        if (eta_q(1) > 0) {eta_b(1) = M_PI - temp0;} 
-
-        if ((std::fabs(eta_b(1) - M_PI_2)) < 1.0e-3)
+        if ((std::fabs(theta - M_PI_2)) < 1.0e-3)
         {
-            eta_b(0) = 0.0;
-            eta_b(2) = std::atan2(dcm_adapted(1,2), dcm_adapted(0,2));
-            // eta_b(0) = -eta_q(2); // We know the yaw angle at quadcopter at 0, therefore we can guess the phi.
-            // eta_b(2) = eta_b(0) - std::atan2(dcm_adapted(0,1), dcm_adapted(1,1));
+            roll = 0.0;
+            yaw = std::atan2(dcm_adapted(1,2), dcm_adapted(0,2));
         }
-        else if ((std::fabs(eta_b(1) + M_PI_2)) < 1.0e-3)
+        else if ((std::fabs(theta + M_PI_2)) < 1.0e-3)
         {
-            eta_b(0) = 0.0;
-            eta_b(2) = std::atan2(-dcm_adapted(1,2), -dcm_adapted(0,2));
-            // eta_b(0) = -eta_q(2); // We know the yaw angle at quadcopter at 0, therefore we can guess the phi.
-            // eta_b(2) = std::atan2(-dcm_adapted(1,2), -dcm_adapted(0,2)) - eta_b(0);
+            roll = 0.0;
+            yaw = std::atan2(-dcm_adapted(1,2), -dcm_adapted(0,2));
         } 
         else
         {
-            eta_b(0) = std::atan2(dcm_adapted(2,1), dcm_adapted(2,2));
-            eta_b(2) = std::atan2(dcm_adapted(1,0), dcm_adapted(0,0));
+            roll = std::atan2(dcm_adapted(2,1), dcm_adapted(2,2));
+            yaw = std::atan2(dcm_adapted(1,0), dcm_adapted(0,0));
         }
-
-        double temp1 = eta_b(0);
-        double temp2  = eta_b(2);
         
-        if (std::fabs(std::fabs(eta_b(0)) - M_PI) < 1.0e-3)
-        {
-            eta_b(0) = 0.0;
-        }
-        else if (eta_b(0) > M_PI_2)
-        {
-            eta_b(0) = temp1 - M_PI;
-        }     
-        else if (eta_b(0) < -M_PI_2)
-        {
-            eta_b(0) = temp1 + M_PI;
-        }
 
-        if (std::fabs(std::fabs(eta_b(2)) - M_PI) < 1.0e-3)
-        {
-            eta_b(2) = 0.0;
-        }
-        else if (eta_b(2) > M_PI_2)
-        {
-            eta_b(2) = temp2 - M_PI;
-        }
-        else if (eta_b(2) < -M_PI_2)
-        {
-            eta_b(2) = temp2 + M_PI;
-        }
+        // Assign pitch
+        eta_b(1) = theta;
+
+        // Assign roll
+        if (roll > M_PI_2) { eta_b(0) = roll - M_PI; }
+        else if (roll < -M_PI_2) { eta_b(0) = roll + M_PI; }
+        else { eta_b(0) = roll; }
+        
+        // Assign yaw
+        if (yaw > M_PI_2) { eta_b(2) = yaw - M_PI; }
+        else if (yaw < -M_PI_2) { eta_b(2) = yaw + M_PI; }
+        else { eta_b(2) = yaw; }
 
         // Compute the angular velocities in the biplane frame
         omega_b = R_Jq_Jb * omega;
