@@ -28,12 +28,13 @@
 // Define named constants for controller types
 #define __PID__ 1
 #define __MRAC_PID__ 2
+#define __PID_OMEGA__ 3
 
 // SELECT here the PLATFORM you are using ---------------------------------------------------------------------------
 #define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __MRAC_PID__
+#define SELECTED_CONTROLLER __PID_OMEGA__
 
 
 /// ------- INITIALIZING THE CONTROLLER -------- ///
@@ -56,6 +57,12 @@
         #include "MRAC_PID.hpp"
         // Remember the class name you used in control_algorithms
         using _picked_controller_ = _qrbp_::_mrac_pid_::mrac_pid;    
+
+    #elif SELECTED_CONTROLLER == __PID_OMEGA__
+
+        #include "PID_OMEGA.hpp"
+        // Remember the class name you used in control_algorithms
+        using _picked_controller_ = _qrbp_::_pid_omega_::pid_omega;    
 
     #else 
 

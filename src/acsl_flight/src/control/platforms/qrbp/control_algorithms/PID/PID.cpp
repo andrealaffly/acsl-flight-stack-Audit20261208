@@ -208,7 +208,7 @@ void pid::assign_from_rk4()
     assignElementsToMembers(csm.e_eta_I, y, index);
 }
 
-void pid::model([[maybe_unused]] const rk4_array<double, 14> &y, rk4_array<double, 14> &dy, [[maybe_unused]] const double t)
+void pid::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_array<double, NSI> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
     int index = 0;

@@ -47,6 +47,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/MRAC_PID/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID_OMEGA/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/rostestdrone/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/rostestdrone/control_algorithms/PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/rostestdrone/control_algorithms/MRAC_PID/)
@@ -67,6 +68,8 @@ set(SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID_logger.cpp
+  src/control/platforms/qrbp/control_algorithms/PID_OMEGA/PID_OMEGA.cpp
+  src/control/platforms/qrbp/control_algorithms/PID_OMEGA/PID_OMEGA_logger.cpp
   src/control/platforms/qrbp/control_algorithms/MRAC_PID/MRAC_PID.cpp
   src/control/platforms/qrbp/control_algorithms/MRAC_PID/MRAC_PID_logger.cpp
   src/control/platforms/rostestdrone/control_algorithms/PID/PID_TD.cpp

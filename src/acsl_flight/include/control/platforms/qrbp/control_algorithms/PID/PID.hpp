@@ -33,10 +33,12 @@
 using namespace _control_algorithm_base_;
 using namespace _piecewise_polynomial_trajectory_;
 
+// Define the number of states in the boost array for integration
+#define NSI 14
+
 namespace _qrbp_{
 namespace _pid_{
 
-// class pid : public controller_base, public blackbox 
 class pid : public controller_base
 {
   public:
@@ -86,17 +88,17 @@ class pid : public controller_base
 
   private:
     // Define the state vector
-    rk4_array<double, 14> y;
-    rk4_array<double, 14> dy;
+    rk4_array<double, NSI> y;
+    rk4_array<double, NSI> dy;
     
     // Define a dummy state vector filled with zeros;
-    rk4_array<double, 14> zeros;
+    rk4_array<double, NSI> zeros;
 
     // Define the model
-    void model(const rk4_array<double, 14> &y, rk4_array<double, 14> &dy, double t);
+    void model(const rk4_array<double, NSI> &y, rk4_array<double, NSI> &dy, double t);
 
     // Create a RungeKutta object.
-    boost::numeric::odeint::runge_kutta4<rk4_array<double, 14>> rk4;
+    boost::numeric::odeint::runge_kutta4<rk4_array<double, NSI>> rk4;
 
     // Define the internal parameter members of the controller 
     controller_internal_parameters cip;

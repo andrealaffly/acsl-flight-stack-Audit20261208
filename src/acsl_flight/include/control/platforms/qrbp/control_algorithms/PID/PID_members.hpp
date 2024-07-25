@@ -224,4 +224,4 @@ struct controller_internal_members
 } // namespace _pid_
 } // namespace _qrbp_
 
-#endif
+#endif  // CONTROLLERS_PID_MEMBERS_HPP_
