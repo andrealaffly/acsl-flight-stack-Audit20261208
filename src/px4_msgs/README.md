@@ -1,6 +1,6 @@
 # px4_msgs
 
-This is the fixed version that I cloned from PX4 Autopilot stack. This way you don't have to clone and build the wrong version. See License in this package for distribution information - Giri Mugundan Kumar
+This library is cloned from the PX4 Autopilot stack. This is done to provide a stable version of the code for the end user utilizing the ACSL FLIGHT STACK. Refer License in this package for distribution information - Giri Mugundan Kumar.
 
 [![GitHub license](https://img.shields.io/github/license/PX4/px4_msgs.svg)](https://github.com/PX4/px4_msg/blob/master/LICENSE) [![Build package](https://github.com/PX4/px4_msgs/workflows/Build%20package/badge.svg)](https://github.com/PX4/px4_msgs/actions)
 
