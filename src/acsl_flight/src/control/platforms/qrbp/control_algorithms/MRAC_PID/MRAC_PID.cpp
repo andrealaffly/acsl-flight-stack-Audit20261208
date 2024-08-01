@@ -278,27 +278,6 @@ void mrac_pid::update(double time,
     cim.r_dot_user = ud.getUserDefinedVelocity();
     cim.r_ddot_user = ud.getUserDefinedAcceleration();    
 
-    // // Set the desired yaw, yaw rate and yaw acceleration
-    // if (is_biplane)
-    // {
-    //     // If biplane mode, the biplane roll = -desired yaw of quadcopter
-    //     // cim.eta_rot_d(0) = -ud.getUserDefinedYaw();
-    //     // cim.eta_rot_rate_d(0) = -ud.getUserDefinedYawRate();
-    //     // cim.eta_rot_acceleration_d(0) = -ud.getUserDefinedYawRateDot();
-        
-    //     // If biplane mode, the biplane roll is always at 0.0 deg
-    //     cim.eta_rot_d(0) = 0.0;
-    //     cim.eta_rot_rate_d(0) = 0.0;
-    //     cim.eta_rot_acceleration_d(0) = 0.0; 
-    // }
-    // else
-    // {
-    //     // If we are in quadcopter mode, we can track the heading
-    //     cim.eta_rot_d(2) = ud.getUserDefinedYaw();
-    //     cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
-    //     cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
-    // }
-
     // 4. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
 
@@ -549,7 +528,8 @@ void mrac_pid::compute_translational_control_in_I()
                                    - cip.Kd_tran * cim.e_tran_vel         // Derivative term
                                    - cip.Ki_tran * csm.e_tran_pos_I       // Integral term
                                    + cim.x_tran_ref_dot.tail<3>()         // Feedforward term
-                                   - G * e3_basis);                       // Weight Dynamic inversion term
+                                   - G * e3_basis)                        // Weight Dynamic inversion term
+                                   - cim.aero.outer_loop_dynamic_inv;     // Aerodynamic inversion term 
 
     // Compute the augmented regressor vector
     cim.augmented_outer_loop_regressor << cim.mu_tran_baseline, 
@@ -730,7 +710,8 @@ void mrac_pid::compute_rotational_control()
                                                        -cip.Kd_rot_b * cim.e_omega             // Derivative term
                                                        -cip.Ki_rot_b * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
-                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
+                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot)      // Dynamic inversion term
+                                - cim.aero.inner_loop_dynamic_inv;                             // Aero inversion term
 
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
@@ -804,7 +785,8 @@ void mrac_pid::compute_rotational_control()
                                                        -cip.Kd_rot_q * cim.e_omega             // Derivative term
                                                        -cip.Ki_rot_q * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
-                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
+                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot)      // Dynamic inversion term
+                                - cim.aero.inner_loop_dynamic_inv;                             // Aero inversion term
 
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
