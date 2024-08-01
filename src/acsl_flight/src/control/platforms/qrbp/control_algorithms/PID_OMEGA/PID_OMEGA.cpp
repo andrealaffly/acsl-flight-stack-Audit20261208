@@ -171,6 +171,7 @@ void pid_omega::update(double time,
 
     // 4. Compute the rotation matrices --------------------------------------------
     cim.R_I_J = rotationMatrix321GlobalToLocal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
+    cim.R_J_I = rotationMatrix321LocalToGlobal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
 
     // 5. Compute the body velocities in the quadcopter frame from the inertial velocities
     cim.x_tran_vel_J = cim.R_I_J * cim.x_tran_vel;
@@ -234,7 +235,7 @@ void pid_omega::compute_translational_control_in_I()
                                    + cim.r_ddot_user );
 
     // Compute with the dynamic inversion
-    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis  - cim.aero.outer_loop_dynamic_inv;
+    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis  - cim.R_J_I*cim.R_W_J*cim.aero.outer_loop_dynamic_inv;
 }
 
 void pid_omega::compute_u1_eta_d()

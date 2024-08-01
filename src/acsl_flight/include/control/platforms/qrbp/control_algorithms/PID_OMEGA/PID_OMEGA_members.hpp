@@ -172,6 +172,7 @@ struct controller_internal_members
 
     // Rotation matrices
     Matrix<double, 3,3> R_I_J;
+    Matrix<double, 3,3> R_J_I;
     Matrix<double, 3,3> R_W_J;
 
     // Jacobian matrices

@@ -524,12 +524,12 @@ void mrac_pid::compute_translational_control_in_I()
                         + cip.B_ref_tran * cim.r_cmd_tran;
 
     // Compute the baseline control input
-    cim.mu_tran_baseline << MASS*( - cip.Kp_tran * cim.e_tran_pos         // Proportional term
-                                   - cip.Kd_tran * cim.e_tran_vel         // Derivative term
-                                   - cip.Ki_tran * csm.e_tran_pos_I       // Integral term
-                                   + cim.x_tran_ref_dot.tail<3>()         // Feedforward term
-                                   - G * e3_basis)                        // Weight Dynamic inversion term
-                                   - cim.aero.outer_loop_dynamic_inv;     // Aerodynamic inversion term 
+    cim.mu_tran_baseline << MASS*(- cip.Kp_tran * cim.e_tran_pos                           // Proportional term
+                                  - cip.Kd_tran * cim.e_tran_vel                           // Derivative term
+                                  - cip.Ki_tran * csm.e_tran_pos_I                         // Integral term
+                                  + cim.x_tran_ref_dot.tail<3>()                           // Feedforward term
+                                  - G * e3_basis)                                          // Weight inversion term
+                                  - cim.R_Jq_I*cim.R_W_Jq*cim.aero.outer_loop_dynamic_inv; // Aerodynamic inversion term 
 
     // Compute the augmented regressor vector
     cim.augmented_outer_loop_regressor << cim.mu_tran_baseline, 
