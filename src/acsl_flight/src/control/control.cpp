@@ -34,17 +34,6 @@
  * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
  **********************************************************************************************************************/
 
-/**************************************************************************
- * File:        control.cpp
- * Author:      girimugundankumar
- * Email:       girimugundan@vt.edu
- * Date:        April 12, 2024
- * 
- * Description: Contorl node definition. Runs all the control algorithms.
- * 
- * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
- **************************************************************************/
-
 #include "control.hpp"
 
 namespace _control_
