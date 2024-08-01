@@ -190,7 +190,7 @@ void pid_omega::compute_u1_eta_d()
     cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
 
     // Compute the Jacobian with the desired angles
-    cim.Jacobian_d = jacobianMatrix(cim.eta_rot_d(0), cim.eta_rot_d(1));
+    cim.Jacobian_d = jacobianMatrix(cim.eta_rot(0), cim.eta_rot(1));
 
     // Compute the desired angular velocities
     cim.omega_rot_d << cim.Jacobian_d * cim.eta_rot_rate_d;
