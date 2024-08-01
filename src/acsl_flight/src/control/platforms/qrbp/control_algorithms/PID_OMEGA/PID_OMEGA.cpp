@@ -261,8 +261,8 @@ void pid_omega::compute_translational_control_in_I()
                                    - cip.Ki_tran * csm.e_tran_pos_I
                                    + cim.r_ddot_user );
 
-    // Compute with the dynamic inversion
-    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis  - cim.R_J_I*cim.R_W_J*cim.aero.outer_loop_dynamic_inv;
+    // Compute with the dynamic inversion without aerodynamics
+    cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis;
 }
 
 void pid_omega::compute_u1_eta_d()
@@ -331,10 +331,9 @@ void pid_omega::compute_rotational_control()
                                                  - cip.Ki_rot * csm.e_rot_eta_I
                                                  + cim.alpha_rot_d);
 
-    // Compute with dynamic inversion
+    // Compute with dynamic inversion without aerodynamics
     cim.tau_rot << cim.tau_rot_baseline 
-                   + cim.omega_rot.cross(inertia_matrix_q * cim.omega_rot) 
-                   - cim.aero.inner_loop_dynamic_inv;
+                   + cim.omega_rot.cross(inertia_matrix_q * cim.omega_rot);
 
     // Assign the control inputs
     cim.u(1) = cim.tau_rot(0);
