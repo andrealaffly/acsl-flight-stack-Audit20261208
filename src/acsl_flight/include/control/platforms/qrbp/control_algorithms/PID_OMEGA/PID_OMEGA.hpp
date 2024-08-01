@@ -1,24 +1,51 @@
-/**************************************************************************
+/***********************************************************************************************************************
+ * Copyright (c) 2024 Giri M. Kumar, Mattia Gramuglia, Andrea L'Afflitto. All rights reserved.
+ * 
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+ * following conditions are met:
+ * 
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+ *    disclaimer.
+ * 
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+ *    following disclaimer in the documentation and/or other materials provided with the distribution.
+ * 
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote
+ *    products derived from this software without specific prior written permission.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
  * File:        PID_OMEGA.hpp
- * Author:      girimugundankumar
- * Email:       girimugundan@vt.edu
+ * Author:      Giri Mugundan Kumar
  * Date:        July 25, 2024
+ * For info:    Andrea L'Afflitto 
+ *              a.lafflitto@vt.edu
  * 
  * Description: PID with angular veocities for the QRBP. Inherits 
  *              controller_base class for the basic functionality 
  *              that is to be used for all control algorithms.
  * 
- * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
- **************************************************************************/
+ * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ **********************************************************************************************************************/
 
 /*
-  ______      .______      .______   .______   
- /  __  \     |   _  \     |   _  \  |   _  \  
-|  |  |  |    |  |_)  |    |  |_)  | |  |_)  | 
-|  |  |  |    |      /     |   _  <  |   ___/  
-|  `--'  '--. |  |\  \----.|  |_)  | |  |      
- \_____\_____\| _| `._____||______/  | _|      
-                                               
+________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___        
+ _____/\\\\/\\\\_____/\\\///////\\\___\/\\\/////////\\\_\/\\\/////////\\\_       
+  ___/\\\//\////\\\__\/\\\_____\/\\\___\/\\\_______\/\\\_\/\\\_______\/\\\_      
+   __/\\\______\//\\\_\/\\\\\\\\\\\/____\/\\\\\\\\\\\\\\__\/\\\\\\\\\\\\\/__     
+    _\//\\\______/\\\__\/\\\//////\\\____\/\\\/////////\\\_\/\\\/////////____    
+     __\///\\\\/\\\\/___\/\\\____\//\\\___\/\\\_______\/\\\_\/\\\_____________   
+      ____\////\\\//_____\/\\\_____\//\\\__\/\\\_______\/\\\_\/\\\_____________  
+       _______\///\\\\\\__\/\\\______\//\\\_\/\\\\\\\\\\\\\/__\/\\\_____________ 
+        _________\//////___\///________\///__\/////////////____\///______________
 */
 
 #ifndef CONTROLLERS_PID_OMEGA_HPP_
@@ -110,6 +137,15 @@ class pid_omega : public controller_base
         piecewise_polynomial_trajectory ud;
 
     private:
+        // Function to compute the aerodynamic coefficients 
+        void compute_aero_coefficients();
+
+        // Function to compute the aerodynamic forces in the wind frame
+        void compute_aerodynamic_forces();
+
+        // Function to compute the aerodynamic moments in the body frame
+        void compute_aerodynamic_moments();
+
         // Function to compute the translational control in the inertial frame
         void compute_translational_control_in_I();
 

@@ -1,24 +1,51 @@
-/**************************************************************************
+/***********************************************************************************************************************
+ * Copyright (c) 2024 Giri M. Kumar, Mattia Gramuglia, Andrea L'Afflitto. All rights reserved.
+ * 
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+ * following conditions are met:
+ * 
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+ *    disclaimer.
+ * 
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+ *    following disclaimer in the documentation and/or other materials provided with the distribution.
+ * 
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote
+ *    products derived from this software without specific prior written permission.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
  * File:        MRAC_PID.cpp
- * Author:      girimugundankumar
- * Email:       girimugundan@vt.edu
+ * Author:      Giri Mugundan Kumar
  * Date:        May 14, 2024
+ * For info:    Andrea L'Afflitto 
+ *              a.lafflitto@vt.edu
  * 
  * Description: MRAC_PID for the QRBP. Inherts the class controller_base 
  *              for the basic functionality that is to be used for all 
  *              control algorithms.
  * 
- * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
- **************************************************************************/
+ * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ **********************************************************************************************************************/
 
 /*
-  ______      .______      .______   .______   
- /  __  \     |   _  \     |   _  \  |   _  \  
-|  |  |  |    |  |_)  |    |  |_)  | |  |_)  | 
-|  |  |  |    |      /     |   _  <  |   ___/  
-|  `--'  '--. |  |\  \----.|  |_)  | |  |      
- \_____\_____\| _| `._____||______/  | _|      
-                                               
+________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___        
+ _____/\\\\/\\\\_____/\\\///////\\\___\/\\\/////////\\\_\/\\\/////////\\\_       
+  ___/\\\//\////\\\__\/\\\_____\/\\\___\/\\\_______\/\\\_\/\\\_______\/\\\_      
+   __/\\\______\//\\\_\/\\\\\\\\\\\/____\/\\\\\\\\\\\\\\__\/\\\\\\\\\\\\\/__     
+    _\//\\\______/\\\__\/\\\//////\\\____\/\\\/////////\\\_\/\\\/////////____    
+     __\///\\\\/\\\\/___\/\\\____\//\\\___\/\\\_______\/\\\_\/\\\_____________   
+      ____\////\\\//_____\/\\\_____\//\\\__\/\\\_______\/\\\_\/\\\_____________  
+       _______\///\\\\\\__\/\\\______\//\\\_\/\\\\\\\\\\\\\/__\/\\\_____________ 
+        _________\//////___\///________\///__\/////////////____\///______________
 */
 
 #include "MRAC_PID.hpp"
@@ -278,27 +305,6 @@ void mrac_pid::update(double time,
     cim.r_dot_user = ud.getUserDefinedVelocity();
     cim.r_ddot_user = ud.getUserDefinedAcceleration();    
 
-    // // Set the desired yaw, yaw rate and yaw acceleration
-    // if (is_biplane)
-    // {
-    //     // If biplane mode, the biplane roll = -desired yaw of quadcopter
-    //     // cim.eta_rot_d(0) = -ud.getUserDefinedYaw();
-    //     // cim.eta_rot_rate_d(0) = -ud.getUserDefinedYawRate();
-    //     // cim.eta_rot_acceleration_d(0) = -ud.getUserDefinedYawRateDot();
-        
-    //     // If biplane mode, the biplane roll is always at 0.0 deg
-    //     cim.eta_rot_d(0) = 0.0;
-    //     cim.eta_rot_rate_d(0) = 0.0;
-    //     cim.eta_rot_acceleration_d(0) = 0.0; 
-    // }
-    // else
-    // {
-    //     // If we are in quadcopter mode, we can track the heading
-    //     cim.eta_rot_d(2) = ud.getUserDefinedYaw();
-    //     cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();
-    //     cim.eta_rot_acceleration_d(2) = ud.getUserDefinedYawRateDot();
-    // }
-
     // 4. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
 
@@ -545,11 +551,12 @@ void mrac_pid::compute_translational_control_in_I()
                         + cip.B_ref_tran * cim.r_cmd_tran;
 
     // Compute the baseline control input
-    cim.mu_tran_baseline << MASS*( - cip.Kp_tran * cim.e_tran_pos         // Proportional term
-                                   - cip.Kd_tran * cim.e_tran_vel         // Derivative term
-                                   - cip.Ki_tran * csm.e_tran_pos_I       // Integral term
-                                   + cim.x_tran_ref_dot.tail<3>()         // Feedforward term
-                                   - G * e3_basis);                       // Weight Dynamic inversion term
+    cim.mu_tran_baseline << MASS*(- cip.Kp_tran * cim.e_tran_pos                           // Proportional term
+                                  - cip.Kd_tran * cim.e_tran_vel                           // Derivative term
+                                  - cip.Ki_tran * csm.e_tran_pos_I                         // Integral term
+                                  + cim.x_tran_ref_dot.tail<3>()                           // Feedforward term
+                                  - G * e3_basis)                                          // Weight inversion term
+                                  - cim.R_Jq_I*cim.R_W_Jq*cim.aero.outer_loop_dynamic_inv; // Aerodynamic inversion term 
 
     // Compute the augmented regressor vector
     cim.augmented_outer_loop_regressor << cim.mu_tran_baseline, 
@@ -730,7 +737,8 @@ void mrac_pid::compute_rotational_control()
                                                        -cip.Kd_rot_b * cim.e_omega             // Derivative term
                                                        -cip.Ki_rot_b * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
-                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
+                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot)      // Dynamic inversion term
+                                - cim.aero.inner_loop_dynamic_inv;                             // Aero inversion term
 
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
@@ -804,7 +812,8 @@ void mrac_pid::compute_rotational_control()
                                                        -cip.Kd_rot_q * cim.e_omega             // Derivative term
                                                        -cip.Ki_rot_q * csm.e_eta_I             // Integral term
                                                        + cim.omega_ref_dot_rot)                // Feedforward term
-                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot);     // Dynamic inversion term
+                                + cim.omega_rot.cross(cip.inertia_matrix * cim.omega_rot)      // Dynamic inversion term
+                                - cim.aero.inner_loop_dynamic_inv;                             // Aero inversion term
 
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;

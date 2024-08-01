@@ -1,15 +1,40 @@
-/**************************************************************************
+/***********************************************************************************************************************
+ * Copyright (c) 2024 Giri M. Kumar, Mattia Gramuglia, Andrea L'Afflitto. All rights reserved.
+ * 
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+ * following conditions are met:
+ * 
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+ *    disclaimer.
+ * 
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+ *    following disclaimer in the documentation and/or other materials provided with the distribution.
+ * 
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote
+ *    products derived from this software without specific prior written permission.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
  * File:        PID_TD.cpp
- * Author:      girimugundankumar
- * Email:       girimugundan@vt.edu
+ * Author:      Giri Mugundan Kumar
  * Date:        July 10, 2024
+ * For info:    Andrea L'Afflitto 
+ *              a.lafflitto@vt.edu
  * 
  * Description: PID for the rostestdrone. Inherts the class controller_base
  *              for the basic functionality that is to be used for all 
  *              control algorithms.
  * 
- * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
- **************************************************************************/
+ * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ **********************************************************************************************************************/
 
 /*               _           _      _                      
  _ __ ___  ___| |_ ___ ___| |_ __| |_ __ ___  _ __   ___ 
@@ -65,65 +90,8 @@ void pid::init(){
     
     // Fill up the zeros Vector for resetting events in the Integrator
     zeros.fill(0.0);
-
-    // Set the mode of the controller 
-    is_biplane = false;             // We start in Quadcopter mode
-
-    // We do not want the momentary button to be switched on to reset states till we switch
-    momentary_button = false;       
 }
 
-// void pid::compute_aero_coefficients()
-// {
-//     cim.aero.Cl_up = compute_cl(cim.aero.alpha_up);
-//     cim.aero.Cl_lw = compute_cl(cim.aero.alpha_lw);
-//     cim.aero.Cl_lt = compute_cl(cim.aero.beta_lt);
-//     cim.aero.Cl_rt = compute_cl(cim.aero.beta_rt);
-
-//     cim.aero.Cd_up = compute_cd(cim.aero.alpha_up);
-//     cim.aero.Cd_lw = compute_cd(cim.aero.alpha_lw);
-//     cim.aero.Cd_lt = compute_cd(cim.aero.beta_lt);
-//     cim.aero.Cd_rt = compute_cd(cim.aero.beta_rt);
-
-//     cim.aero.Cm_up = compute_cm(cim.aero.alpha_up);
-//     cim.aero.Cm_lw = compute_cm(cim.aero.alpha_lw);
-//     cim.aero.Cm_lt = compute_cm(cim.aero.beta_lt);
-//     cim.aero.Cm_rt = compute_cm(cim.aero.beta_rt);
-// }
-
-// void pid::compute_aerodynamic_forces()
-// {
-//     double dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.aero.v_norm_sq;
-//     double dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.aero.v_norm_sq;
-
-//     cim.aero.F_aero(0) =  -1*(dynamic_pressure_wings*(cim.aero.Cl_up + cim.aero.Cl_lw));
-//     cim.aero.F_aero(1) = -1*(dynamic_pressure_wings*(cim.aero.Cd_up + cim.aero.Cd_lw)
-//                         + dynamic_pressure_stabs*(cim.aero.Cd_lt  +cim.aero.Cd_rt));
-//     cim.aero.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.aero.Cl_lt + cim.aero.Cl_rt));
-
-//     cim.aero.dyn_inv_a(0) = cim.aero.F_aero(0);
-//     cim.aero.dyn_inv_a(1) = cim.aero.F_aero(1);
-//     cim.aero.dyn_inv_a(1) = 0.0;
-// }
-
-// void pid::compute_aerodynamic_moments(double alpha, double beta)
-// {
-//     double dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.aero.v_norm_sq;
-//     double dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.aero.v_norm_sq;
-
-//     double calpha = cos(alpha);
-//     double salpha = sin(alpha);
-
-//     double cbeta = cos(beta);
-//     double sbeta = sin(beta);
-
-//     cim.aero.M_aero(0) = dynamic_pressure_mom_stabs*(cim.aero.Cm_lt + cim.aero.Cm_rt) 
-//                     - 2*LZ_S*(cim.aero.F_aero(1)*cbeta + cim.aero.F_aero(0)*sbeta);
-//     cim.aero.M_aero(1) = dynamic_pressure_mom_wings*(cim.aero.Cm_lw + cim.aero.Cm_up)
-//                     - 2*LZ_S*(cim.aero.F_aero(2)*calpha + cim.aero.F_aero(0)*cbeta*salpha 
-//                     - cim.aero.F_aero(1)*salpha*sbeta);
-
-// }
 
 void pid::update(double time, 
                  double x,
@@ -174,10 +142,7 @@ void pid::update(double time,
     // 3. Capture the time before the execution of the controller ------------------
     cim.alg_start_time = std::chrono::high_resolution_clock::now();
 
-    // 4. Check if you are in biplane or Quadcopter mode ---------------------------
-    QRBPswitchFun(pitch, is_biplane, momentary_button);
-
-    // 5. Compute the rotation matrices and the jacobian Inverse -------------------
+    // 4. Compute the rotation matrices and the jacobian Inverse -------------------
     cim.R_J_I = rotationMatrix321LocalToGlobal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
     cim.R_I_J = rotationMatrix321GlobalToLocal(cim.eta_rot(0), cim.eta_rot(1), cim.eta_rot(2));
     cim.Jacobian_inv = jacobianMatrixInverse(cim.eta_rot(0), cim.eta_rot(1));
@@ -185,15 +150,7 @@ void pid::update(double time,
     // 6. Compute the angular rates from the angular velocities --------------------
     cim.eta_rot_rate = cim.Jacobian_inv*cim.omega_rot;
     
-    // 7. Compute the body velocities from the inertial velocities -----------------
-
-    // 8. Compute the square of the norm of velocity -------------------------------
-
-    // 9. Compute the aerodynamic angles -------------------------------------------
-
-    // 9. Compute the aerodynamic coefficeints -------------------------------------
-
-    // 10. Assign the values from the integrator -----------------------------------
+    // 7. Assign the values from the integrator -----------------------------------
     assign_from_rk4();
 }
 
@@ -343,23 +300,19 @@ void pid::debug2terminal()
 void pid::run(const double time_step_rk4_) {
     
     // Process the dynamics --------------------------------------------------------
-    // 1. Compute the aerodynamic forces in the wind frame
-
-    // 2. Compute the translational control input
+    // 1. Compute the translational control input
     compute_translational_control_in_I();
 
-    // 3. Compute the thrust needed and the desired angles
+    // 2. Compute the thrust needed and the desired angles
     compute_u1_eta_d();
-
-    // 4. Compute the aerodynamic moments in the body frame
    
-    // 5. Compute the rotational control input
+    // 4. Compute the rotational control input
     compute_rotational_control();
 
-    // 6. Compute the normalized thrust - Final Step
+    // 5. Compute the normalized thrust - Final Step
     compute_normalized_thrusts();
 
-    // 7. Do the integration
+    // 6. Do the integration
     rk4.do_step(boost::bind(&pid::model, this, bph::_1, bph::_2, bph::_3),
                 y, cim.t, time_step_rk4_);
     
@@ -370,7 +323,7 @@ void pid::run(const double time_step_rk4_) {
     cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
                             cim.alg_end_time - cim.alg_start_time).count();
 
-    // 8. Log the Data after all the calculataions
+    // 7. Log the Data after all the calculataions
     logger.logLogData();
 
     // optional debug

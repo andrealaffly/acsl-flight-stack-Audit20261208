@@ -1,14 +1,39 @@
-/**************************************************************************
+/***********************************************************************************************************************
+ * Copyright (c) 2024 Giri M. Kumar, Mattia Gramuglia, Andrea L'Afflitto. All rights reserved.
+ * 
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+ * following conditions are met:
+ * 
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+ *    disclaimer.
+ * 
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+ *    following disclaimer in the documentation and/or other materials provided with the distribution.
+ * 
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote
+ *    products derived from this software without specific prior written permission.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
  * File:        rostestdrone.hpp
- * Author:      girimugundankumar
- * Email:       girimugundan@vt.edu
+ * Author:      Giri Mugundan Kumar
  * Date:        July 10, 2024
+ * For info:    Andrea L'Afflitto 
+ *              a.lafflitto@vt.edu
  * 
  * Description: Vehicle Information of the rostestdrone with the T-Motor
  *              P2305 kv2550 motors used in all the control algorithms
  * 
- * GitHub:      https://github.com/girimugundankumar/acsl-flight-stack.git
- **************************************************************************/
+ * GitHub:    https://github.com/girimugundankumar/acsl-flight-stack.git
+ **********************************************************************************************************************/
 
 /*               _           _      _                      
  _ __ ___  ___| |_ ___ ___| |_ __| |_ __ ___  _ __   ___ 
@@ -39,13 +64,6 @@ namespace _rostestdrone_{
     inline constexpr double MASS = 0.970;                                    // mass of vehicle                [Kg]                                      
     inline constexpr double LX = 0.097509;                                   // dist to motor along x^J         [m]
     inline constexpr double LY = 0.110688;                                   // dist to motor along y^J         [m]
-
-    // Switch over angle of QRBP
-    inline constexpr double AoS = 70*DEG2RAD;
-
-    // vairbales for switching mechanism
-    inline bool is_biplane;        // Boolean to tell the controller if it is in biplane mode
-    inline bool momentary_button;  // Boolean to tell the controller to reset conditions
 
     // Thrust Normalizeing polynomials are hardcoded!
     // Take care coding this from matlab. check the documentation for the polyval function.
@@ -174,37 +192,6 @@ namespace _rostestdrone_{
                                                 -0.00000472,  0.00444911, 0.00000207,
                                                 0.00030746,  0.00000207, 0.00722994
                                              ).finished(); 
-
-    // Matrix of inertia of the biplane frame
-    // [kg*m^2] inertia matrix of the vehicle system (drone frame + box + propellers) expressed in
-    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
-    // const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
-    //                                              0.03676930,  0.00000339, -0.00005560,
-    //                                              0.00000339,  0.01964797, -0.00000662,
-    //                                             -0.00005560, -0.00000662,  0.03093953
-    //                                          ).finished();                                     
-
-    // Inline function to compute the switch from Quadcopter mode to Biplane Mode and vice versa
-    inline void QRBPswitchFun(double pitch, bool& is_biplane, bool& mnt_btn)
-    {
-        double abs_pitch = abs(pitch);
-
-        if (abs_pitch >= AoS && !is_biplane)
-        {
-            is_biplane = true;
-            mnt_btn = true;
-        }
-        else if (abs_pitch < AoS && is_biplane)
-        {
-            is_biplane = false;
-            mnt_btn = true;
-        }
-        else
-        {
-            mnt_btn = false;
-        }
-    }
-
 
 } // namespace _rostestdrone_
 
