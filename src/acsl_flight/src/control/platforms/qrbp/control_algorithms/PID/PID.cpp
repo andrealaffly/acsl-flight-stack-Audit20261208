@@ -102,58 +102,6 @@ void pid::init(){
     momentary_button = false;       
 }
 
-// void pid::compute_aero_coefficients()
-// {
-//     cim.aero.Cl_up = compute_cl(cim.aero.alpha_up);
-//     cim.aero.Cl_lw = compute_cl(cim.aero.alpha_lw);
-//     cim.aero.Cl_lt = compute_cl(cim.aero.beta_lt);
-//     cim.aero.Cl_rt = compute_cl(cim.aero.beta_rt);
-
-//     cim.aero.Cd_up = compute_cd(cim.aero.alpha_up);
-//     cim.aero.Cd_lw = compute_cd(cim.aero.alpha_lw);
-//     cim.aero.Cd_lt = compute_cd(cim.aero.beta_lt);
-//     cim.aero.Cd_rt = compute_cd(cim.aero.beta_rt);
-
-//     cim.aero.Cm_up = compute_cm(cim.aero.alpha_up);
-//     cim.aero.Cm_lw = compute_cm(cim.aero.alpha_lw);
-//     cim.aero.Cm_lt = compute_cm(cim.aero.beta_lt);
-//     cim.aero.Cm_rt = compute_cm(cim.aero.beta_rt);
-// }
-
-// void pid::compute_aerodynamic_forces()
-// {
-//     double dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.aero.v_norm_sq;
-//     double dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.aero.v_norm_sq;
-
-//     cim.aero.F_aero(0) =  -1*(dynamic_pressure_wings*(cim.aero.Cl_up + cim.aero.Cl_lw));
-//     cim.aero.F_aero(1) = -1*(dynamic_pressure_wings*(cim.aero.Cd_up + cim.aero.Cd_lw)
-//                         + dynamic_pressure_stabs*(cim.aero.Cd_lt  +cim.aero.Cd_rt));
-//     cim.aero.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.aero.Cl_lt + cim.aero.Cl_rt));
-
-//     cim.aero.dyn_inv_a(0) = cim.aero.F_aero(0);
-//     cim.aero.dyn_inv_a(1) = cim.aero.F_aero(1);
-//     cim.aero.dyn_inv_a(1) = 0.0;
-// }
-
-// void pid::compute_aerodynamic_moments(double alpha, double beta)
-// {
-//     double dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.aero.v_norm_sq;
-//     double dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.aero.v_norm_sq;
-
-//     double calpha = cos(alpha);
-//     double salpha = sin(alpha);
-
-//     double cbeta = cos(beta);
-//     double sbeta = sin(beta);
-
-//     cim.aero.M_aero(0) = dynamic_pressure_mom_stabs*(cim.aero.Cm_lt + cim.aero.Cm_rt) 
-//                     - 2*LZ_S*(cim.aero.F_aero(1)*cbeta + cim.aero.F_aero(0)*sbeta);
-//     cim.aero.M_aero(1) = dynamic_pressure_mom_wings*(cim.aero.Cm_lw + cim.aero.Cm_up)
-//                     - 2*LZ_S*(cim.aero.F_aero(2)*calpha + cim.aero.F_aero(0)*cbeta*salpha 
-//                     - cim.aero.F_aero(1)*salpha*sbeta);
-
-// }
-
 void pid::update(double time, 
                  double x,
                  double y,
