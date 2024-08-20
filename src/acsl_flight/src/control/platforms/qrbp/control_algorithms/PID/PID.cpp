@@ -161,13 +161,11 @@ void pid::update(double time,
     
     // 6. Compute the body velocities from the inertial velocities -----------------
 
-    // 7. Compute the square of the norm of velocity -------------------------------
+    // 7. Compute the square of the norm of velocity and angles --------------------
 
-    // 8. Compute the aerodynamic angles -------------------------------------------
+    // 8. Compute the aerodynamic coefficeints -------------------------------------
 
-    // 9. Compute the aerodynamic coefficeints -------------------------------------
-
-    // 10. Assign the values from the integrator -----------------------------------
+    // 9. Assign the values from the integrator -----------------------------------
     assign_from_rk4();
 }
 
@@ -316,23 +314,21 @@ void pid::debug2terminal()
 void pid::run(const double time_step_rk4_) {
     
     // Process the dynamics --------------------------------------------------------
-    // 1. Compute the aerodynamic forces in the wind frame
+    // 1. Compute the aerodynamics
 
     // 2. Compute the translational control input
     compute_translational_control_in_I();
 
     // 3. Compute the thrust needed and the desired angles
     compute_u1_eta_d();
-
-    // 4. Compute the aerodynamic moments in the body frame
    
-    // 5. Compute the rotational control input
+    // 4. Compute the rotational control input
     compute_rotational_control();
 
-    // 6. Compute the normalized thrust - Final Step
+    // 5. Compute the normalized thrust - Final Step
     compute_normalized_thrusts();
 
-    // 7. Do the integration
+    // 6. Do the integration
     rk4.do_step(boost::bind(&pid::model, this, bph::_1, bph::_2, bph::_3),
                 y, cim.t, time_step_rk4_);
     
@@ -343,7 +339,7 @@ void pid::run(const double time_step_rk4_) {
     cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
                             cim.alg_end_time - cim.alg_start_time).count();
 
-    // 8. Log the Data after all the calculataions
+    // 7. Log the Data after all the calculataions
     logger.logLogData();
 
     // optional debug

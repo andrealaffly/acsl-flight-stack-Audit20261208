@@ -97,7 +97,6 @@ set(SOURCES
   src/flight_params/flight_params.cpp
   src/piecewise_polynomial_trajectory/piecewise_polynomial_trajectory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
-  src/control/platforms/qrbp/aerodynamics/aero_qrbp.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID_logger.cpp
   src/control/platforms/qrbp/control_algorithms/PID_OMEGA/PID_OMEGA.cpp

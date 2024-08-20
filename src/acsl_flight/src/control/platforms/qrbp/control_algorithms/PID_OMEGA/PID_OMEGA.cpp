@@ -95,64 +95,6 @@ void pid_omega::init(){
     dy.fill(0.0);
 }
 
-void pid_omega::compute_aero_coefficients()
-{
-    cim.aero.Cl_up = compute_cl(cim.aero.angles.alpha_up);
-    cim.aero.Cl_lw = compute_cl(cim.aero.angles.alpha_lw);
-    cim.aero.Cl_lt = compute_cl(cim.aero.angles.beta_lt);
-    cim.aero.Cl_rt = compute_cl(cim.aero.angles.beta_rt);
-
-    cim.aero.Cd_up = compute_cd(cim.aero.angles.alpha_up);
-    cim.aero.Cd_lw = compute_cd(cim.aero.angles.alpha_lw);
-    cim.aero.Cd_lt = compute_cd(cim.aero.angles.beta_lt);
-    cim.aero.Cd_rt = compute_cd(cim.aero.angles.beta_rt);
-
-    cim.aero.Cm_up = compute_cm(cim.aero.angles.alpha_up);
-    cim.aero.Cm_lw = compute_cm(cim.aero.angles.alpha_lw);
-    cim.aero.Cm_lt = compute_cm(cim.aero.angles.beta_lt);
-    cim.aero.Cm_rt = compute_cm(cim.aero.angles.beta_rt);
-}
-
-// Function to compute the aerodynamic forces in the wind frame
-void pid_omega::compute_aerodynamic_forces()
-{
-    double dynamic_pressure_wings = DYN_PRESS_COEFF_W*cim.aero.v_norm_sq;
-    double dynamic_pressure_stabs = DYN_PRESS_COEFF_S*cim.aero.v_norm_sq;
-
-    cim.aero.F_aero(0) =  -1*(dynamic_pressure_wings*(cim.aero.Cl_up + cim.aero.Cl_lw));
-    cim.aero.F_aero(1) = -1*(dynamic_pressure_wings*(cim.aero.Cd_up + cim.aero.Cd_lw)
-                        + dynamic_pressure_stabs*(cim.aero.Cd_lt  +cim.aero.Cd_rt));
-    cim.aero.F_aero(2) = -1*(dynamic_pressure_stabs*(cim.aero.Cl_lt + cim.aero.Cl_rt));
-
-    // We can directly always use the quadcopter frame as the outerloop does not switch.
-    cim.aero.outer_loop_dynamic_inv(0) = cim.aero.F_aero(0);
-    cim.aero.outer_loop_dynamic_inv(1) = cim.aero.F_aero(1);
-    cim.aero.outer_loop_dynamic_inv(2) = cim.aero.F_aero(2);
-}
-
-// Function to compute the aerodynamic moments in the quadcopter body frame
-void pid_omega::compute_aerodynamic_moments()
-{
-    double dynamic_pressure_mom_wings = DYN_PRESS_COEFF_W*CHORD_W*cim.aero.v_norm_sq;
-    double dynamic_pressure_mom_stabs = DYN_PRESS_COEFF_S*CHORD_S*cim.aero.v_norm_sq;
-
-    double calpha = cos(cim.aero.angles.alpha);
-    double salpha = sin(cim.aero.angles.alpha);
-
-    double cbeta = cos(cim.aero.angles.beta);
-    double sbeta = sin(cim.aero.angles.beta);
-
-    cim.aero.M_aero(0) = dynamic_pressure_mom_stabs*(cim.aero.Cm_lt + cim.aero.Cm_rt) 
-                    - 2*LZ_S*(cim.aero.F_aero(1)*cbeta + cim.aero.F_aero(0)*sbeta);
-    cim.aero.M_aero(1) = dynamic_pressure_mom_wings*(cim.aero.Cm_lw + cim.aero.Cm_up)
-                    - 2*LZ_S*(cim.aero.F_aero(2)*calpha + cim.aero.F_aero(0)*cbeta*salpha 
-                    - cim.aero.F_aero(1)*salpha*sbeta);
-    cim.aero.M_aero(2) = 0.0;
-
-    cim.aero.inner_loop_dynamic_inv = cim.aero.M_aero;
-}
-
-
 void pid_omega::update(double time, 
                        double x,
                        double y,
@@ -204,20 +146,15 @@ void pid_omega::update(double time,
     cim.x_tran_vel_J = cim.R_I_J * cim.x_tran_vel;
 
     // 6. Compute the square of the norm of velocity in the body frame - it is the same for both quadcopter and biplane
-    cim.aero.v_norm_sq =  cim.x_tran_vel_J(0) * cim.x_tran_vel_J(0) 
-                          + cim.x_tran_vel_J(1) * cim.x_tran_vel_J(1) 
-                          + cim.x_tran_vel_J(2) * cim.x_tran_vel_J(2);
+    //    amd compute the aerodynamic angles
+    cim.aero.states = computeAeroStatesNACA0012Quad(cim.x_tran_vel_J(0), cim.x_tran_vel_J(1), cim.x_tran_vel_J(2),
+                                                    cim.omega_rot(0),  cim.omega_rot(1),  cim.omega_rot(2));
 
-    // 7. Compute the aerodynamic angles
-    cim.aero.angles = computeAeroAnglesNACA0012Quad(cim.x_tran_vel_J(0), cim.x_tran_vel_J(1), cim.x_tran_vel_J(2),
-                                                     cim.omega_rot(0),  cim.omega_rot(1),  cim.omega_rot(2));
+    // 7. Compute the Direction Cosine Matrix in the quadcopter frame at the center of gravity
+    cim.R_W_J = aeroDCMQuadNED(cim.aero.states.alpha, cim.aero.states.beta);
     
-
-    // 8. Compute the Direction Cosine Matrix in the quadcopter frame at the center of gravity
-    cim.R_W_J = aeroDCMQuadNED(cim.aero.angles.alpha, cim.aero.angles.beta);
-
-    // 9. Compute the aerodynamic coefficeints    
-    compute_aero_coefficients();
+    // 8.  Compute the aerodynamic coefficeints    
+    cim.aero.coeff = compute_aero_coefficients(cim.aero.states);
 
     // 10. Assign the values from the integrator ------------------------------------
     assign_from_rk4();
@@ -365,8 +302,8 @@ void pid_omega::debug2terminal()
 void pid_omega::run(const double time_step_rk4_) {
 
     // Process the dynamics --------------------------------------------------------
-    // 1. Compute the aerodynamic forces in the wind frame
-    compute_aerodynamic_forces();
+    // 1. Compute the aerodynamics 
+    compute_aero_forces_moments(cim.aero.states, cim.aero.coeff, cim.R_J_I, cim.R_W_J);
     
     // 2. Compute the translational control input
     compute_translational_control_in_I();
@@ -374,16 +311,13 @@ void pid_omega::run(const double time_step_rk4_) {
     // 3. Compute the thrust needed and the desired angles
     compute_u1_eta_d();
 
-    // 4. Compute the aerodynamic moments in the quadcopter body frame
-    compute_aerodynamic_moments();
-
-    // 5. Compute the rotational control input
+    // 4. Compute the rotational control input
     compute_rotational_control();
 
-    // 6. Compute the normalized thrust - Final Step
+    // 5. Compute the normalized thrust - Final Step
     compute_normalized_thrusts();
 
-    // 7. Do the integration
+    // 6. Do the integration
     rk4.do_step(boost::bind(&pid_omega::model, this, bph::_1, bph::_2, bph::_3),
                 y, cim.t, time_step_rk4_);
     
@@ -394,7 +328,7 @@ void pid_omega::run(const double time_step_rk4_) {
     cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
                             cim.alg_end_time - cim.alg_start_time).count();
 
-    // 8. Log the Data after all the calculataions
+    // 7. Log the Data after all the calculataions
     logger.logLogData();
 
     // optional debug
