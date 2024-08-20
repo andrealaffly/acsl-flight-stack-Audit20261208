@@ -33,7 +33,7 @@
  *              fixed members that needs to be utilized with all the functions
  *              in each control algorithm.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #ifndef CONTROL_ALGORITHM_BASE_HPP_

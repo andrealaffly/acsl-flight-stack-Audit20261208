@@ -32,7 +32,7 @@
  * Description: Definitions of some standard templates used in all 
  *              controllers.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #ifndef HELPER_FUNCTIONS_HPP_

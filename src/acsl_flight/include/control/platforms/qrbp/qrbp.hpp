@@ -33,7 +33,7 @@
  *              and the Velox V2808 kv1300 motors used in all the control
  *              algorithms
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 /*

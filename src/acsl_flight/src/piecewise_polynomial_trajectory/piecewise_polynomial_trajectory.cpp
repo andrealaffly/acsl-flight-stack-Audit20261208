@@ -34,7 +34,7 @@
  *              minimum jerk trajectory. Core functionality was written
  *              by Matti and modified by Giri to fit acsl_flight.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #include "piecewise_polynomial_trajectory.hpp"

@@ -31,7 +31,7 @@
  * 
  * Description: Class declaration for reading pixhawk data.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #ifndef READ_PIX_HPP_

@@ -32,7 +32,7 @@
  * Description: Header file for the main flight parameters that will be
  *              used for the entire controller.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #ifndef FLIGHT_PARAMS_HPP_

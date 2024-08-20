@@ -31,7 +31,7 @@
  * 
  * Description: Main function to initiate ROS2.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #include "flight_main.hpp"

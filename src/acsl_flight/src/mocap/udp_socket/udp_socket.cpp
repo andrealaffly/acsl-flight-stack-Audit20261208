@@ -50,7 +50,7 @@
  * 
  * Description: Class definition for UDP socket creation using IoContext.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #include "udp_socket.hpp"
