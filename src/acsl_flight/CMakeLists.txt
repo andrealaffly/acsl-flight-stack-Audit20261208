@@ -76,6 +76,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/user_defined_trajectory_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/piecewise_polynomial_trajectory/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/aerodynamics/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/MRAC_PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID_OMEGA/
@@ -96,6 +97,7 @@ set(SOURCES
   src/flight_params/flight_params.cpp
   src/piecewise_polynomial_trajectory/piecewise_polynomial_trajectory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
+  src/control/platforms/qrbp/aerodynamics/aero_qrbp.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID_logger.cpp
   src/control/platforms/qrbp/control_algorithms/PID_OMEGA/PID_OMEGA.cpp
