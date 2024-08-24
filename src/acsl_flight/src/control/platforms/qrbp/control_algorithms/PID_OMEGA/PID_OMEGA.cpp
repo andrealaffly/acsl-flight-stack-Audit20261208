@@ -30,7 +30,7 @@
  *              a.lafflitto@vt.edu
  * 
  * Description: PID  with angular velocities for the QRBP. Inherts the
- *              class controller_base for thebasic functionality that 
+ *              class controller_base for the basic functionality that 
  *              is to be used for all control algorithms.
  * 
  * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged

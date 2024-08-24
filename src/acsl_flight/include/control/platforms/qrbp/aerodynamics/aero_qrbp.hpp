@@ -51,10 +51,6 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #define AERO_QRBP_
 
 #include "qrbp.hpp"
-#include <Eigen/Dense>             // Include the Eigen library
-#include <cmath>
-#include <math.h>
-#include "helper_functions.hpp"  // Include the helper functions for using the rotation matrices
 
 namespace _qrbp_{
 

@@ -70,8 +70,8 @@ mrac_pid::~mrac_pid() {
 
 // Implementing virtual functions from controller_base
 void mrac_pid::read_params(const std::string& jsonFile) {
-    // Implementation here
     
+    // Create the file stream
     std::ifstream file(jsonFile);
 	nlohmann::json j;
 	file >> j;
@@ -116,20 +116,20 @@ void mrac_pid::read_params(const std::string& jsonFile) {
 }
 
 // Implementing virtual functions from controller_base
-void mrac_pid::init(){
-    // Implementation here
+void mrac_pid::init() {
+    // Initial conditions for rk4 integrator
     y.fill(0.0);
     dy.fill(0.0);
 
     // Fill up the zeros Vector for resetting events in the Integrator
     zeros.fill(0.0);
 
-    /// Translational Initialize matrices
+    /// Translational - Initialize matrices
     // Initilaize to zero the 6x6 matrix and set the top-right 3x3 block as follows
     initMat(cip.A_tran);
     cip.A_tran.block<3, 3>(0, 3) = Matrix3d::Identity();
 
-    // Initialize to zero the 6x3 matrix and set the bottom 3x3 blocak as follows
+    // Initialize to zero the 6x3 matrix and set the bottom 3x3 block as follows
     initMat(cip.B_tran);
     cip.B_tran.block<3, 3>(3, 0) = Matrix3d::Identity();
 
@@ -149,7 +149,7 @@ void mrac_pid::init(){
     // Solve the continuous Lyapunov equation to compute P_translational
     cip.P_tran = RealContinuousLyapunovEquation(cip.A_ref_tran, cip.Q_tran);
 
-    /// Quadcopter Initialize matrices
+    /// Quadcopter - Initialize matrices
     // Initialize to zero the 3x3 matrix
     initMat(cip.A_rot_q);
 
@@ -162,7 +162,7 @@ void mrac_pid::init(){
     // Solve the continuous Lyapunov equation to compute P_rotational quadcopter
     cip.P_rot_q = RealContinuousLyapunovEquation(cip.A_ref_rot_q, cip.Q_rot_q);
 
-    /// Biplane Initialize matrices
+    /// Biplane - Initialize matrices
     // Initialize to zero the 3x3 matrix
     initMat(cip.A_rot_b);
 

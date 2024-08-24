@@ -53,7 +53,7 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #include "Eigen/Dense"
 #include <chrono>
 #include "qrbp.hpp"                         // Header file for vehicle specific information and some other functions
-#include "aero_qrbp.hpp"                         // Header file for aerodynamic specific information and some other functions
+#include "aero_qrbp.hpp"                    // Header file for aerodynamic specific information and some other functions
 
 using namespace Eigen;
 namespace _qrbp_{
@@ -176,7 +176,7 @@ struct controller_integrated_state_members
   // Translational Integral error
   Matrix<double, 3, 1> e_tran_pos_I;
 
-  // Translational Integral error between refrence model and user defined trajectory
+  // Translational Integral error between reference model and user defined trajectory
   Matrix<double, 3, 1> e_tran_pos_ref_I;
 
   // States for filter
@@ -239,16 +239,16 @@ struct controller_internal_members
   controller_internal_members_aero aero;
 
   // Rotation matrices
-  Matrix<double, 3,3> R_Jq_I;
-  Matrix<double, 3,3> R_I_Jq;
-  Matrix<double, 3,3> R_Jb_I;
-  Matrix<double, 3,3> R_I_Jb;
-  Matrix<double, 3,3> R_W_Jq;
+  Matrix<double, 3, 3> R_Jq_I;
+  Matrix<double, 3, 3> R_I_Jq;
+  Matrix<double, 3, 3> R_Jb_I;
+  Matrix<double, 3, 3> R_I_Jb;
+  Matrix<double, 3, 3> R_W_Jq;
 
   // Jacobian matrices
-  Matrix<double, 3,3> Jacobian;
-  Matrix<double, 3,3> Jacobian_inv;
-  Matrix<double, 3,3> Jacobian_dot;
+  Matrix<double, 3, 3> Jacobian;
+  Matrix<double, 3, 3> Jacobian_inv;
+  Matrix<double, 3, 3> Jacobian_dot;
   
   // Translational User Commands
   Matrix<double, 3, 1> r_user;
