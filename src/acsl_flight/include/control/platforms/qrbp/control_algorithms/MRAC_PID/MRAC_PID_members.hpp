@@ -84,7 +84,7 @@ struct controller_internal_parameters
   Matrix<double, 3, 3> Gamma_r_tran;
   Matrix<double, 30, 30> Gamma_Theta_tran;
 
-  // Transnaltional parameters Lyapunov equation
+  // Translational parameters Lyapunov equation
   Matrix<double, 6, 6> Q_tran;
   Matrix<double, 6, 6> P_tran;
 

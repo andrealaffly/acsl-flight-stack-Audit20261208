@@ -126,7 +126,7 @@ class mrac_omega : public controller_base
         boost::numeric::odeint::runge_kutta4<rk4_array<double, NSI>> rk4;
 
 		  // Define the internal parameter members of the controller 
-        controller_internal_parameters cip;
+        controller_internal_paramters cip;
 
         // Define the internal members of the controller
         controller_internal_members cim;   

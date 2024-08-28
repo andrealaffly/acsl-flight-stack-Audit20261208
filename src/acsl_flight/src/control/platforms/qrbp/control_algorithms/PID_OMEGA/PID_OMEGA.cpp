@@ -160,6 +160,7 @@ void pid_omega::update(double time,
     assign_from_rk4();
 }
 
+// Function to assign elements from the rk4 integrator
 void pid_omega::assign_from_rk4()
 {
     //------------ assign after integration  ------------//
@@ -173,6 +174,7 @@ void pid_omega::assign_from_rk4()
     assignElementsToMembers(csm.e_rot_eta_I, y, index);
 }
 
+// Model function for integration
 void pid_omega::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_array<double, NSI> &dy, [[maybe_unused]] const double t)
 {
     //------------ Fill up the dy for integration  ------------//
@@ -186,6 +188,7 @@ void pid_omega::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_arra
     assignElementsToDxdt(cim.e_rot_eta, dy, index);
 }
 
+// Function to compute the outerloop control in I
 void pid_omega::compute_translational_control_in_I()
 {
     // Compute the error in the states
@@ -202,6 +205,7 @@ void pid_omega::compute_translational_control_in_I()
     cim.mu_tran_I << cim.mu_tran_baseline - MASS * G * e3_basis;
 }
 
+// Compute the orientation commands and the desired total thrust
 void pid_omega::compute_u1_eta_d()
 {
     // Compute the virtual forces in J
@@ -231,11 +235,11 @@ void pid_omega::compute_u1_eta_d()
     cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
     cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
 
-    // Compute the Jacobian with the desired angles
-    cim.Jacobian_d = jacobianMatrix(cim.eta_rot(0), cim.eta_rot(1));
+    // Compute the Jacobian with the current orientation
+    cim.Jacobian = jacobianMatrix(cim.eta_rot(0), cim.eta_rot(1));
 
     // Compute the desired angular velocities
-    cim.omega_rot_d << cim.Jacobian_d * cim.eta_rot_rate_d;
+    cim.omega_rot_d << cim.Jacobian * cim.eta_rot_rate_d;
 
     // Compute the internal state for angular accelration
     cim.internal_state_omega_x_d_filter << A_filter_roll_dot_ref * csm.state_omega_x_d_filter
@@ -253,6 +257,8 @@ void pid_omega::compute_u1_eta_d()
     cim.alpha_rot_d(2) = C_filter_yaw_dot_ref * csm.state_omega_z_d_filter;
 }
 
+
+// Compute the rotational control
 void pid_omega::compute_rotational_control()
 {
     // Compute the error in the rotational states
@@ -278,6 +284,7 @@ void pid_omega::compute_rotational_control()
     cim.u(3) = cim.tau_rot(2);                                             
 }
 
+// Function to compute the normalized thrusts
 void pid_omega::compute_normalized_thrusts()
 {
     // Compute the individual thrusts in Newtons
@@ -293,12 +300,13 @@ void pid_omega::compute_normalized_thrusts()
     control_input(3) = (float) evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(3));
 }
 
-
+// Function to print to terminal during runtime
 void pid_omega::debug2terminal()
 {
 
 }
 
+// Function that is called in control.cpp
 void pid_omega::run(const double time_step_rk4_) {
 
     // Process the dynamics --------------------------------------------------------

@@ -127,7 +127,7 @@ struct controller_internal_members
     Matrix<double, 3,3> R_W_J;
 
     // Jacobian matrices
-    Matrix<double, 3,3> Jacobian_d;
+    Matrix<double, 3,3> Jacobian;
 
     // Tranlational User Commands
     Matrix<double, 3, 1> r_user;

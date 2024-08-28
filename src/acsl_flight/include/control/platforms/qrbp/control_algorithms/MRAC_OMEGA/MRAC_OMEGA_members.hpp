@@ -80,7 +80,7 @@ struct controller_internal_paramters
     Matrix<double, 3, 3> Gamma_r_tran;
     Matrix<double, 30, 30> Gamma_Theta_tran;
 
-    // Transnaltional parameters Lyapunov equation
+    // Translational parameters Lyapunov equation
     Matrix<double, 6, 6> Q_tran;
     Matrix<double, 6, 6> P_tran;
 
@@ -93,6 +93,34 @@ struct controller_internal_paramters
     Matrix<double, 6, 3> B_ref_tran;
     
     // Innerloop parameters ----------------------------------------------------------------------------------------------
+    /// Baseline Parameters
+    // Rotational gains for the reference model and command to follow the user-defined trajectory
+    Matrix<double, 3, 3> Kp_omega_ref;
+    Matrix<double, 3, 3> Ki_omega_ref;
+
+    // Rotational gains for the baseline controller to follow the reference model
+    Matrix<double, 3, 3> Kp_rot;
+    Matrix<double, 3, 3> Ki_rot;
+    Matrix<double, 3, 3> Kd_rot;
+
+    /// Adaptive parameters - Translational
+    // Rotational Adaptive gains
+    Matrix<double, 3, 3> Gamma_x_rot;
+    Matrix<double, 3, 3> Gamma_r_rot;
+    Matrix<double, 12, 12> Gamma_Theta_rot;
+
+    // Rotationtational parameters Lyapunov equation
+    Matrix<double, 3, 3> Q_rot;
+    Matrix<double, 3, 3> P_rot;
+
+    // Rotaional dynamics plant parameters
+    Matrix<double, 3, 3> A_rot;
+    Matrix<double, 3, 3> B_rot;
+    
+    // Rotational reference model parameters
+    Matrix<double, 3, 3> A_ref_rot;
+    Matrix<double, 3, 3> B_ref_rot;
+    
 };
 
 // Structure for all the aerodynamic members of the controller
@@ -106,6 +134,14 @@ struct controller_internal_members_aero
 // Structure for the members that are mapped to the rk4 vector after integration
 struct controller_integrated_state_members
 {
+    // States for filter
+    Matrix<double, 2, 1> state_roll_d_filter;
+    Matrix<double, 2, 1> state_pitch_d_filter;
+
+    Matrix<double, 2, 1> state_omega_x_d_filter;
+    Matrix<double, 2, 1> state_omega_y_d_filter;
+    Matrix<double, 2, 1> state_omega_z_d_filter;
+
     // Translational Integral error
     Matrix<double, 3, 1> e_tran_pos_I;
 
@@ -124,13 +160,24 @@ struct controller_integrated_state_members
     // Translational Adaptive gains for Theta
     Matrix<double, 30, 3> Theta_hat_tran;
 
-    // States for filter
-    Matrix<double, 2, 1> state_roll_d_filter;
-    Matrix<double, 2, 1> state_pitch_d_filter;
+    // Integral error between the angular velocity reference model and the desired angular velocity
+	Matrix<double, 3, 1> e_rot_omega_ref_I;
 
-    Matrix<double, 2, 1> state_omega_x_d_filter;
-    Matrix<double, 2, 1> state_omega_y_d_filter;
-    Matrix<double, 2, 1> state_omega_z_d_filter;
+    // Angular Velocity Reference model
+    Matrix<double, 3, 1> omega_rot_ref;
+
+    // Integral error in orientation
+    Matrix<double, 3, 1> e_rot_eta_I;
+
+    // Rotational Adaptive gains for x
+    Matrix<double, 3, 3> K_hat_x_rot;
+
+    // Rotational Adaptive gains for r
+    Matrix<double, 3, 3> K_hat_r_rot;
+
+    // Rotational Adaptive gains for Theta
+    Matrix<double, 12, 3> Theta_hat_rot;
+    
 };
 
 // Structure for th einternal members of the controller
@@ -207,8 +254,78 @@ struct controller_internal_members
     // Translational control input in the body frame
     Matrix<double, 3, 1> mu_tran_J;
 
+    // Internal States for filter
+    Matrix<double, 2, 1> internal_state_roll_d_filter;
+    Matrix<double, 2, 1> internal_state_pitch_d_filter;
 
-}
+    Matrix<double, 2, 1> internal_state_omega_x_d_filter;
+    Matrix<double, 2, 1> internal_state_omega_y_d_filter;
+    Matrix<double, 2, 1> internal_state_omega_z_d_filter;
+
+    // Rotational states 
+    // orientation
+    Matrix<double, 3, 1> eta_rot;
+    // angular velocity
+    Matrix<double, 3, 1> omega_rot;
+
+    // Desired Euler Angles
+    Matrix<double, 3, 1> eta_rot_d;
+
+    // Desired Euler Rates
+    Matrix<double, 3, 1> eta_rot_rate_d;
+
+    // Desired Angular Velocities
+    Matrix<double, 3, 1> omega_rot_d;
+
+    // Desired Angular Acceleration
+    Matrix<double, 3, 1> alpha_rot_d;
+
+    // Error between the orientation and desired orientation
+    Matrix<double, 3, 1> e_rot_eta;
+
+    // Error betweeen the angular velocity and the reference angular velocity
+    Matrix<double, 3, 1> e_rot_omega;
+
+    // Error between the angular velocity reference model and the desired angular velocity
+	Matrix<double, 3, 1> e_rot_omega_ref;
+
+    // Commanded Angular Velocity
+    Matrix<double, 3, 1> omega_cmd;
+
+    // Derivative of the Angular Velocity Reference model
+    Matrix<double, 3, 1> omega_rot_ref_dot;
+
+    // Baseline rotational control input
+    Matrix<double, 3, 1> tau_rot_baseline;
+
+    // Rotational regressor vector
+    Matrix<double, 9, 1> inner_loop_regressor;
+    Matrix<double, 12, 1> augmented_inner_loop_regressor;
+
+    // Rotational Adaptive gains for x for integration
+    Matrix<double, 3, 3> K_hat_x_rot_dot;
+
+    // Rotational Adaptive gains for r for integration
+    Matrix<double, 3, 3> K_hat_r_rot_dot;
+
+    // Rotational Adaptive gains for Theta for integration
+    Matrix<double, 12, 3> Theta_hat_rot_dot;
+
+    // Rotational Adaptive control input
+    Matrix<double, 3, 1> tau_rot_adaptive;
+
+    // Rotational control input
+    Matrix<double, 3, 1> tau_rot;
+
+    // Final Control input
+    Matrix<double, 4, 1> u;
+
+    // Thrust 
+    Matrix<double, 4,1> Thrust;
+
+    // Thrust after Saturation
+    Matrix<double, 4,1> Sat_Thrust;
+};
 
 } // namespace _mrac_omega
 } // namespace _qrbp_

@@ -153,6 +153,9 @@ void mrac_pid::init() {
     // Initialize to zero the 3x3 matrix
     initMat(cip.A_rot_q);
 
+    // Initlize to identity the 3x3 matrix 
+	cip.B_rot_q = Matrix3d::Identity();
+
     // Set the 3x3 matrix as follows
     cip.A_ref_rot_q = -cip.Kp_omega_ref_rot_q;
 
@@ -165,6 +168,9 @@ void mrac_pid::init() {
     /// Biplane - Initialize matrices
     // Initialize to zero the 3x3 matrix
     initMat(cip.A_rot_b);
+
+    // Initlize to identity the 3x3 matrix 
+	cip.B_rot_b = Matrix3d::Identity();
 
     // Set the 3x3 matrix as follows
     cip.A_ref_rot_b = -cip.Kp_omega_ref_rot_b;
@@ -376,7 +382,7 @@ void mrac_pid::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_array
 // Function to compute the outerloop regressor vector
 void mrac_pid::compute_outer_loop_regressor()
 {
-    // cache the variables
+    // Cache the variables
     double sph = sin(cim.eta_rot_q(0));
     double cph = cos(cim.eta_rot_q(0));
     double sth = sin(cim.eta_rot_q(1));
@@ -421,7 +427,7 @@ void mrac_pid::compute_outer_loop_regressor()
 // Function to compute the inner loop regressor vector
 void mrac_pid::compute_innner_loop_regressor()
 {
-    // cache the variables
+    // Cache the variables
     double sa = sin(cim.aero.states.alpha);
     double ca = cos(cim.aero.states.alpha);
     double sb = sin(cim.aero.states.beta);
@@ -454,7 +460,7 @@ void mrac_pid::compute_innner_loop_regressor()
                                 cim.aero.states.v_norm_sq*sa*cb;
 }
 
-
+// Function to compute the outerloop control in I 
 void mrac_pid::compute_translational_control_in_I()
 { 
     // Compute the error in the states
@@ -462,7 +468,7 @@ void mrac_pid::compute_translational_control_in_I()
     cim.e_tran_pos << cim.e_tran.head<3>();
     cim.e_tran_vel << cim.e_tran.tail<3>();
 
-    // Compute the ranslational position error between the reference model and the user defined trajectory
+    // Compute the translational position error between the reference model and the user defined trajectory
     cim.e_tran_pos_ref << csm.x_tran_ref.head<3>() - cim.r_user;
     
     // Compute the reference command input [reference model - user_defined_trajectory]
@@ -476,18 +482,18 @@ void mrac_pid::compute_translational_control_in_I()
                         + cip.B_ref_tran * cim.r_cmd_tran;
 
     // Compute the baseline control input
-    cim.mu_tran_baseline << MASS*(- cip.Kp_tran * cim.e_tran_pos                           // Proportional term
-                                  - cip.Kd_tran * cim.e_tran_vel                           // Derivative term
-                                  - cip.Ki_tran * csm.e_tran_pos_I                         // Integral term
-                                  + cim.x_tran_ref_dot.tail<3>()                           // Feedforward term
-                                  - G * e3_basis)                                          // Weight inversion term
-                                  - cim.aero.dyn.outer_loop_dynamic_inv;                   // Aerodynamic inversion term 
+    cim.mu_tran_baseline << MASS * (- cip.Kp_tran * cim.e_tran_pos                         // Proportional term
+                                    - cip.Kd_tran * cim.e_tran_vel                         // Derivative term
+                                    - cip.Ki_tran * csm.e_tran_pos_I                       // Integral term
+                                    + cim.x_tran_ref_dot.tail<3>()                         // Feedforward term
+                                    - G * e3_basis)                                        // Weight inversion term
+                                    - cim.aero.dyn.outer_loop_dynamic_inv;                 // Aerodynamic inversion term 
 
     // Compute the augmented regressor vector
     cim.augmented_outer_loop_regressor << cim.mu_tran_baseline, 
                                           cim.outer_loop_regressor;
 
-    // cache the transpose of the tracking error * P * B
+    // Cache the transpose of the tracking error * P * B
     Matrix<double, 1, 3> e_transpose_p_b = cim.e_tran.transpose() * cip.P_tran * cip.B_tran;
 
     // Adaptive laws
@@ -508,10 +514,11 @@ void mrac_pid::compute_translational_control_in_I()
                             + csm.K_hat_r_tran.transpose() * cim.r_cmd_tran
                             - csm.Theta_hat_tran.transpose() * cim.augmented_outer_loop_regressor;
 
-    // Compute with the dynamic inversion
+    // Compute the total baseline + adaptive control
     cim.mu_tran_I << cim.mu_tran_baseline + cim.mu_tran_adaptive;
 }
 
+// Compute the orientation commands and the desired total thrust
 void mrac_pid::compute_u1_eta_d()
 {
     // Compute the virtual forces in the biplane frame
@@ -617,6 +624,7 @@ void mrac_pid::compute_u1_eta_d()
     
 }
 
+// Compute the rotational control
 void mrac_pid::compute_rotational_control()
 {   
     // If you are in biplane mode
@@ -668,7 +676,7 @@ void mrac_pid::compute_rotational_control()
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
 
-        // cache the transpose of the tracking error * P * B
+        // Cache the transpose of the tracking error * P * B
         Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_omega.transpose() * cip.P_rot_b * cip.B_rot_b; 
 
         // Adaptive laws
@@ -743,7 +751,7 @@ void mrac_pid::compute_rotational_control()
         // Compute the augmented regressor vector
         cim.augmented_inner_loop_regressor << cim.tau_rot_baseline, cim.inner_loop_regressor;
 
-        // cache the transpose of the tracking error * P * B
+        // Cache the transpose of the tracking error * P * B
         Eigen::Matrix<double, 1, 3> e_transpose_p_b = cim.e_omega.transpose() * cip.P_rot_q * cip.B_rot_q; 
 
         // Adaptive laws
@@ -776,6 +784,7 @@ void mrac_pid::compute_rotational_control()
 
 }
 
+// Function to compute the normalized thrusts
 void mrac_pid::compute_normalized_thrusts()
 {
     // Compute the individual thrusts in Newtons
@@ -791,12 +800,14 @@ void mrac_pid::compute_normalized_thrusts()
     control_input(3) = evaluatePolynomial(thrust_polynomial_coeff_qrbp, cim.Sat_Thrust(3));
 }
 
+// Function to print to terminal during runtime
 void mrac_pid::debug2terminal()
 {
     // std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
     // printMatrix(cim.eta_rot_b, "Biplane Orientations:");
 }
 
+// Function that is called in control.cpp
 void mrac_pid::run(const double time_step_rk4_) {
     
     // Process the dynamics --------------------------------------------------------
