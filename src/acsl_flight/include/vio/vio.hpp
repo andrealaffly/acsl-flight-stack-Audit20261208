@@ -1,0 +1,188 @@
+/***********************************************************************************************************************
+ * Copyright (c) 2024 Giri M. Kumar, Mattia Gramuglia, Andrea L'Afflitto. All rights reserved.
+ * 
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+ * following conditions are met:
+ * 
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+ *    disclaimer.
+ * 
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+ *    following disclaimer in the documentation and/or other materials provided with the distribution.
+ * 
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote
+ *    products derived from this software without specific prior written permission.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ **********************************************************************************************************************/
+
+/**********************************************************************************************************************  
+ * Part of the code in this file leverages the following material.
+ *
+ * Referenced:  https://github.com/IntelRealSense/librealsense/blob/v2.53.1
+ *              Copyright 2017 Intel Corporation.
+ *            
+ *              Licensed under the Apache License, Version 2.0 (the "License");
+ *              you may not use this file except in compliance with the License.
+ *              You may obtain a copy of the License at
+ *               
+ *                  http://www.apache.org/licenses/LICENSE-2.0
+ *              
+ *              Unless required by applicable law or agreed to in writing, software
+ *              distributed under the License is distributed on an "AS IS" BASIS,
+ *              WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *              See the License for the specific language governing permissions and
+ *              limitations under the License.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
+ * File:        vio.hpp
+ * Author:      Giri Mugundan Kumar
+ * Date:        September 05, 2024
+ * For info:    Andrea L'Afflitto 
+ *              a.lafflitto@vt.edu
+ * 
+ * Description: Class declaration for Intel Realsense T265 tracking camera as a lifecycle node.
+ * 
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
+ **********************************************************************************************************************/
+
+#ifndef VIO_HPP_
+#define VIO_HPP_
+
+#include "control_config.hpp"                     // Include this for creating the logging file.
+#include "librealsense2/rs.hpp"										// Include for the librealsense2 sdk.
+
+#include <chrono>
+#include <memory>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <ctime>
+
+#include <rclcpp/rclcpp.hpp>
+#include <rclcpp_lifecycle/lifecycle_node.hpp>
+#include <lifecycle_msgs/msg/state.hpp>
+#include <px4_msgs/msg/vehicle_odometry.hpp>
+
+#include "vehicle_class.hpp"
+#include "flight_log.hpp"
+
+/// ------------- USER DEFINED ------------- ///
+// -> Pixhawk vehicle odometry pose frame message package definitions
+inline constexpr uint8_t POSE_FRAME_UNKNOWN = 0; // Pose frame unkown
+inline constexpr uint8_t POSE_FRAME_NED     = 1; // NED earth-fixed frame
+inline constexpr uint8_t POSE_FRAME_FRD     = 2; // FRD world-fixed frame, arbitrary heading reference
+// -> Pixhawk vehicle odometry velocity framemessage pacakge definitions
+inline constexpr uint8_t VELOCITY_FRAME_UNKNOWN = 0;  // Velocity frame unkown
+inline constexpr uint8_t VELOCITY_FRAME_NED      = 1; // NED earth-fixed frame
+inline constexpr uint8_t VELOCITY_FRAME_FRD      = 2; // FRD world-fixed frame, arbitrary heading reference
+inline constexpr uint8_t VELOCITY_FRAME_BODY_FRD = 3; // FRD body-fixed frame
+
+namespace lc = rclcpp_lifecycle;
+namespace fl = _flight_log_;
+using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
+
+
+// Namespace for the Intel Realsense T265 Cameras
+namespace _t265_
+{
+
+// Struct for vio states that come over the USB 3.0 Link
+struct vio_states
+{
+	double control_time;						// Common synced controller time from control thread
+	double x;												// VIO position in x
+	double y;												// VIO position in y
+	double z;												// VIO position in z
+	double vx;											// VIO velocity in x
+	double vy;											// VIO velocity in y
+	double vz;											// VIO velocity in z
+	double ax;											// VIO acceleration in x
+	double ay;											// VIO acceleration in y
+	double az;											// VIO acceleration in z
+	double q0;											// VIO rotation quaternion in qw
+	double q1;											// VIO rotation quaternion in qx
+	double q2;											// VIO rotation quaternion in qy
+	double q3;											// VIO rotation quaternion in qz
+	double rollspeed;								// VIO angular velocity about body x
+	double pitchspeed;							// VIO angular velocity about body y
+	double yawspeed;								// VIO angular velocity about body z
+	double rollacceleration;				// VIO angular acceleration about body x
+	double pitchacceleration;				// VIO angular acceleration about body y
+	double yawacceleration;					// VIO angular acceleration about body z
+	unsigned int tracker_conf; 			// Pose confidence 0x0 - Failed, 0x1 - Low, 0x2 - Medium, 0x3 - High                                          
+  unsigned int mapper_conf;  			// Pose map confidence 0x0 - Failed, 0x1 - Low, 0x2 - Medium, 0x3 - High
+};
+
+// Written for tracking with stereo camera images and feature recognition
+namespace _vio_
+{
+
+/// \brief VioT265Node class which can recieve position tracking from the Realsense T265
+class VioT265Node final
+	:	public lc::LifecycleNode, public fl::blackbox
+{
+	public:
+		/// \brief Constructor
+		/// \param[in] pointer to vehicle states in flight_bridge
+		VioT265Node(vehicle_states* d);
+
+		/// \brief Destructor - management at quit time
+		~VioT265Node();
+
+		/// \brief Callback from transition to "configuring" state.
+		/// \param[in] state The current state that the node is in.
+		LNI::CallbackReturn on_configure(const lc::State & state) override;
+
+		/// \brief Callback from transition to "activating" state.
+		/// \param[in] state The current state that the node is in.
+		LNI::CallbackReturn on_activate(const lc::State & state) override;
+
+		/// \brief Callback from transistion to "deactivating" state.
+		/// \param[in] state The current state that the node is in.
+		LNI::CallbackReturn on_deactivate(const lc::State & state) override;
+
+    /// \brief Callback from transition to "unconfigured" state.
+    /// \param[in] state The current state that the node is in.
+    LNI::CallbackReturn on_cleanup(const lc::State & state) override;
+
+    /// \brief Callback from transition to "shutdown" state.
+    /// \param[in] state The current state that the node is in.
+    LNI::CallbackReturn on_shutdown(const lc::State & state) override;
+
+		/// \brief Callback for receiving a state
+		void vio_callback(const rs2_pose pose);		
+
+	private:
+
+		/// Publisher for publishing the vio message
+		lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr vio_publisher_;
+
+		/// Declare variables to store parsed data and declare it as internal members "_im"
+		vio_states vio_im;
+
+		/// Instance of the vehicle_ptr to point to the vehicle state object in 
+		/// flight_bridge.cpp
+		vehicle_states* vehicle_ptr;
+
+		/// \brief Debugger function to output the vio data.
+		void debugVioData2screen();
+
+		/// \brief Implementing virtual functions from blackbox
+		void logInitHeaders();
+		bool logInitLogging();
+		void logLogData();
+
+};
+
+}	// namespace _vio_
+}	// namespace _t265_
+
+#endif // VIO_HPP_

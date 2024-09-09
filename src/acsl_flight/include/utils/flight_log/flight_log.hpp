@@ -99,6 +99,9 @@ namespace _flight_log_
 
             // Define the logger for MocapData
             src::logger logger_mocapdata;
+
+            // Define the logger for VioData
+            src::logger logger_viodata;
     };
 
 } // namespace _flight_log_

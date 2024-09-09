@@ -1,0 +1,130 @@
+/***********************************************************************************************************************
+ * Copyright (c) 2024 Giri M. Kumar, Mattia Gramuglia, Andrea L'Afflitto. All rights reserved.
+ * 
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+ * following conditions are met:
+ * 
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+ *    disclaimer.
+ * 
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
+ *    following disclaimer in the documentation and/or other materials provided with the distribution.
+ * 
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote
+ *    products derived from this software without specific prior written permission.
+ * 
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ **********************************************************************************************************************/
+
+/**********************************************************************************************************************  
+ * Part of the code in this file leverages the following material.
+ *
+ * Referenced:  https://github.com/IntelRealSense/librealsense/blob/v2.53.1
+ *              Copyright 2017 Intel Corporation.
+ *            
+ *              Licensed under the Apache License, Version 2.0 (the "License");
+ *              you may not use this file except in compliance with the License.
+ *              You may obtain a copy of the License at
+ *               
+ *                  http://www.apache.org/licenses/LICENSE-2.0
+ *              
+ *              Unless required by applicable law or agreed to in writing, software
+ *              distributed under the License is distributed on an "AS IS" BASIS,
+ *              WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *              See the License for the specific language governing permissions and
+ *              limitations under the License.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
+ * File:        vio.cpp
+ * Author:      Giri Mugundan Kumar
+ * Date:        September 05, 2024
+ * For info:    Andrea L'Afflitto 
+ *              a.lafflitto@vt.edu
+ * 
+ * Description: Node definition for Intel Realsense T265 tracking camera as a lifecycle node.
+ *              Writes messages to pixhawk mocap_odometry topic for EKF2 fusion.
+ * 
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
+ **********************************************************************************************************************/
+
+#include "vio.hpp"
+
+namespace lc = rclcpp_lifecycle;
+using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
+using lifecycle_msgs::msg::State;
+
+// Namespace for the Intel Realsense T265 Cameras
+namespace _t265_
+{
+
+// Written for tracking with stereo camera images and feature recognition
+namespace _vio_
+{
+// Implementing virtual functions from Blackbox
+void VioT265Node::logInitHeaders() {
+	std::ostringstream oss;
+
+	oss << ", "
+			<< "Controller time [s], "
+			<< "VIO Position x [m], "
+			<< "VIO Position y [m], "
+			<< "VIO Position z [m], "
+			<< "VIO velocity x [m/s], "
+			<< "VIO velocity y [m/s], "
+			<< "VIO velocity z [m/s], "
+			<< "VIO acceleration x [m/s^2], "
+			<< "VIO acceleration y [m/s^2], "
+			<< "VIO acceleration z [m/s^2], "
+			<< "VIO Quaternion q0 [-], "
+			<< "VIO Quaternion q1 [-], "
+			<< "VIO Quaternion q2 [-], "
+			<< "VIO Quaternion q3 [-], "
+			<< "VIO Angular velocity x [rad/s], "
+			<< "VIO Angular velocity y [rad/s], "
+			<< "VIO Angular velocity z [rad/s], "
+			<< "VIO Angular acceleration x [rad/s], "
+			<< "VIO Angular acceleration y [rad/s], "
+			<< "VIO Angular acceleration z [rad/s], "
+			<< "VIO pose confidence level [-], "
+			<< "VIO map confidence level [-], ";
+
+	BOOST_LOG(logger_viodata) << oss.str();
+}
+
+// Implementing virtual functions from Blackbox
+bool VioT265Node::logInitLogging() {
+	try {
+		// Get the current time and date
+		auto now = std::chrono::system_clock::now();
+		std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+
+		// Get the current date in the desired format
+		std::stringstream date_ss;
+		date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
+		std::string current_date = date_ss.str();
+
+		// Create the directory path for the logs
+		std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
+                                + "/" + current_date;
+
+		// Check if the directory e3xists, and create it if it doesn't
+		if (!std::filesystem::exists(log_directory)) {
+			std::filesystem::create_directories(log_directory);
+		}																
+
+		
+				
+
+	}
+}
+
+}	// namespace _vio_
+
+}	// namespace _t265_

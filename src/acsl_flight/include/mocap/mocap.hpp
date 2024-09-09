@@ -65,6 +65,7 @@
 #include <vector>
 #include <sstream>
 #include <bit>
+#include <ctime>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -189,7 +190,7 @@ private:
     /// flight_bridge.cpp
     vehicle_states* vehicle_ptr;
 
-    /// Declare variables to store parsed data and declare it as interal members "_im"
+    /// Declare variables to store parsed data and declare it as internal members "_im"
     mocap_states mc_im;
 
     /// \brief Debugger function to output the mocap data.

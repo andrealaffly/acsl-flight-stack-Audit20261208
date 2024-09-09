@@ -50,8 +50,8 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 
 #include <MRAC_OMEGA_logger.hpp>
 
-namesapce _qrbp_{
-namesapce _mrac_omega_{
+namespace _qrbp_{
+namespace _mrac_omega_{
 
 mrac_omega_logger::mrac_omega_logger(controller_internal_members* cim, controller_integrated_state_members* csm, 
                                      Eigen::Vector<float, 8>* control_input) : 
@@ -150,7 +150,7 @@ void mrac_omega_logger::logInitHeaders() {
 }
 
 // Implementing virtual functions from Blackbox
-bool mrac_pid_logger::logInitLogging() {
+bool mrac_omega_logger::logInitLogging() {
     try {
         // Get the current time and date
         auto now = std::chrono::system_clock::now();
@@ -280,7 +280,7 @@ bool mrac_pid_logger::logInitLogging() {
 }
 
 // Implementing virtual functions from Blackbox
-void mrac_pid_logger::logLogData() {
+void mrac_omega_logger::logLogData() {
     // Log the data
     std::ostringstream oss;
 
