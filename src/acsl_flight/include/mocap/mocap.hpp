@@ -65,7 +65,6 @@
 #include <vector>
 #include <sstream>
 #include <bit>
-#include <ctime>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>

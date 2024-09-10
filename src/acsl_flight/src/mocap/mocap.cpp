@@ -121,7 +121,7 @@ bool UdpReceiverNode::logInitLogging() {
           std::filesystem::create_directories(flight_run_log_directory);
         }
 
-        // Generate the log file name with a timestamp
+        // Generate the log file name
         std::stringstream log_ss;
         log_ss << flight_run_log_directory << "/mocap_log" << ".log";
         std::string mocap_log_filename = log_ss.str();
@@ -203,7 +203,7 @@ UdpReceiverNode::UdpReceiverNode(
   m_udp_driver{new UdpDriver(ctx)},
   vehicle_ptr(d)
 {
-  // Initilize the logging
+  // Initialize the logging
   if(logInitLogging()) {std::cout << "Mocap Logger Created" << std::endl;};
 
   // Get the parameters

@@ -91,7 +91,9 @@ namespace _control_
         vehicle_ptr->set_controltime(time_current_);
 
         // Output the time to the screen
-        std::cout << time_current_ << std::endl;
+        // std::cout << time_current_ << std::endl;
+        std::cout << COLOR_GREEN << "\r" << "TIME: " << time_current_ << "\t" << COLOR_RESET << std::flush;
+
     }
 
     void controlNode::publish_vehicle_command(uint16_t command, float param1, float param2)
@@ -128,7 +130,7 @@ namespace _control_
     {
         publish_vehicle_command(px4_msgs::msg::VehicleCommand::VEHICLE_CMD_COMPONENT_ARM_DISARM, DISARM_ACSL_VEH);
 
-        RCLCPP_INFO(this->get_logger(), "Disarm command send");
+        if(!disarm_info_bool_) { RCLCPP_INFO(this->get_logger(), "Disarm command send"); disarm_info_bool_ = true;}
     }
 
     /// Function to publish offboard control mode
@@ -180,11 +182,11 @@ namespace _control_
         // -> publish the message   
         publisher_actuator_motors_->publish(msg);
 
-        // Print the control input
-        std::cout << "t1: " << t1 << ", " 
-                  << "t2: " << t2 << ", " 
-                  << "t3: " << t3 << ", " 
-                  << "t4: " << t4 << std::endl;
+        // Print the control input - TESTING
+        // std::cout << "t1: " << t1 << ", " 
+        //           << "t2: " << t2 << ", " 
+        //           << "t3: " << t3 << ", " 
+        //           << "t4: " << t4 << std::endl;
     }
 
     /// Function to print the vehicle states values to the screen

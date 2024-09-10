@@ -39,6 +39,7 @@
 
 #include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "vehicle_class.hpp"
+#include <iomanip>             // For std::flush
 #include <px4_msgs/msg/actuator_motors.hpp>
 #include "px4_msgs/msg/offboard_control_mode.hpp"
 #include "px4_msgs/msg/vehicle_command.hpp"
@@ -48,6 +49,13 @@
 #include "flight_bridge.hpp"
 #include "flight_params.hpp"
 #include "control_config.hpp"
+
+// ANSI color codes
+#define COLOR_BLUE "\033[1;34m"       // Blue ANSI Code
+#define COLOR_GREEN "\033[1;32m"      // Green ANSI Code
+#define COLOR_RED "\033[1;31m"        // Red ANSI Code
+#define COLOR_ORANGE "\033[38;5;214m" // Orange color using the 256-color palette
+#define COLOR_RESET "\033[0m"         // Reset to default color
 
 /// ------------- USER DEFINED ------------- ///
 // -> Pixhawk vehicle mode command message pacakge definitions
@@ -127,6 +135,8 @@ private:
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr publisher_offboard_control_mode_;
 
   uint offboard_flag_; // Flag for the arm/disarm logic
+
+  bool disarm_info_bool_ = false; // Boolean to Print out RCL_INFO if disarmed
 
   /// Function that runs the control loop
   void run();

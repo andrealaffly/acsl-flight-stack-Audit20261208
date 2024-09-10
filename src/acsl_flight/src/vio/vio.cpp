@@ -114,17 +114,115 @@ bool VioT265Node::logInitLogging() {
 		std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
                                 + "/" + current_date;
 
-		// Check if the directory e3xists, and create it if it doesn't
+		// Check if the directory exists, and create it if it doesn't
 		if (!std::filesystem::exists(log_directory)) {
 			std::filesystem::create_directories(log_directory);
 		}																
 
-		
-				
+		// Get the current time in the desired format
+		std::stringstream time_ss;
+		time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
+		std::string current_time = time_ss.str();
 
+		// Create the directory path for the flight run logs
+		std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
+
+		// Check if the directory exits, and create it if it doesn't
+		if (!std::filesystem::exists(flight_run_log_directory)) {
+			std::filesystem::create_directories(flight_run_log_directory);
+		}
+
+		// Generate the log file name		
+		std::stringstream log_ss;
+		log_ss << flight_run_log_directory << "/vio_log" << ".log";
+		std::string vio_log_filename = log_ss.str();
+
+		// Add the "Tag" attribute with a constant value of "LogDataTag" to the logger
+		logger_viodata.add_attribute("Tag", attrs::constant< std::string >("VioTag"));
+
+		// Define a synchronous sink wiht a text ostream backend
+		typedef sinks::synchronous_sink<sinks::text_ostream_backend> text_sink;
+		boost::shared_ptr<text_sink> vio_sink = boost::make_shared<text_sink>();
+
+		// Add a stream to the backend (in this case, a file stream)
+		vio_sink->locked_backend()->add_stream(boost::make_shared<std::ofstream>(vio_log_filename));
+
+		// Set the formatter for the sink
+		vio_sink->set_formatter(
+			expr::stream
+			<< "[" << expr::format_date_time<boost::posix_time::ptime>("TimeStamp", "%Y-%m-%d %H:%M:%S.%f") << "] " // Format date and time
+          << "[" << expr::attr<boost::log::attributes::current_thread_id::value_type>("ThreadID") << "] " // Current thread ID
+          << "[" << expr::attr<std::string>("Tag") << "] " // Tag attribute value
+          << "[" << expr::attr<boost::log::attributes::current_process_id::value_type>("ProcessID") << "] " // Current process ID
+          << "[" << expr::attr<unsigned int>("LineID") << "] " // Line ID
+          << expr::smessage // Log message
+        );
+
+		// Add the sink to the logging core
+		logging::core::get()->add_sink(vio_sink);
+
+		// Set a filter for the sink
+		vio_sink->set_filter(expr::has_attr("Tag") && expr::attr<std::string>("Tag") == "VioTag");
+
+		logging::add_common_attributes(); // Add attributes like timestamp
+
+		// Initilaize the logging headers
+		logInitHeaders();
+
+		// Return true if all successful
+		return true;
+	} catch (const std::filesystem::filesystem_error& e) {
+			std::cerr << "Filesystem error: " << e.what() << '\n';
+	} catch (const std::exception& e) {
+			std::cerr << "Exception: " << e.what() << '\n';
 	}
+
+	return false; // IF there are errors
+}
+
+// Implementing virtual function from Blackbox
+void VioT265Node::logLogData() {
+	// Log the data
+	std::ostringstream oss;
+
+	oss << ", "
+			<< vio_im.control_time << ", "
+			<< vio_im.x << ", "
+			<< vio_im.y << ", "
+			<< vio_im.z << ", "
+			<< vio_im.vx << ", "
+			<< vio_im.vy << ", "
+			<< vio_im.vz << ", "
+			<< vio_im.ax << ", "
+			<< vio_im.ay << ", "
+			<< vio_im.az << ", "
+			<< vio_im.q0 << ", "
+			<< vio_im.q1 << ", "
+			<< vio_im.q2 << ", "
+			<< vio_im.q3 << ", "
+			<< vio_im.rollspeed << ", "
+			<< vio_im.pitchspeed << ", "
+			<< vio_im.yawspeed << ", "
+			<< vio_im.rollacceleration << ", "
+			<< vio_im.pitchacceleration << ", "
+			<< vio_im.yawacceleration << ", "
+			<< vio_im.tracker_conf << ", "
+			<< vio_im.mapper_conf << ", ";
+
+	BOOST_LOG(logger_viodata) << oss.str();
+}
+
+/// \brief Constructor which accepts pointer to vehicle states in flight_bridge
+VioT265Node::VioT265Node(
+	vehicle_states* d)
+: lc::LifecycleNode("vio_node"),
+	vehicle_ptr(d)
+{
+	// Initialize the logging
+	if(logInitLogging()) {std::cout << "Vio Logger Created" << std::endl;};
+
+		
 }
 
 }	// namespace _vio_
-
 }	// namespace _t265_
