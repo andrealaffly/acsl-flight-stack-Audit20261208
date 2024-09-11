@@ -53,10 +53,12 @@ find_package(std_msgs REQUIRED)
 find_package(px4_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
+find_package(realsense2 REQUIRED)  # For VIO                                        
 find_package(Boost 1.86 REQUIRED COMPONENTS log log_setup system filesystem thread)   # Most systems have 1.71.0. Change it to that if needed.
 
 # include directories
 include_directories(${Boost_INCLUDE_DIRS}
+                    ${realsense_INCLUDE_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/json/include/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/eigen/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
@@ -68,6 +70,7 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_driver/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vio/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flight_log/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/
@@ -94,6 +97,7 @@ set(SOURCES
   src/mocap/udp_driver/udp_driver.cpp
   src/mocap/udp_socket/udp_socket.cpp
   src/mocap/mocap.cpp
+  src/vio/vio.cpp
   src/flight_params/flight_params.cpp
   src/piecewise_polynomial_trajectory/piecewise_polynomial_trajectory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
@@ -110,8 +114,8 @@ set(SOURCES
 # add executable
 add_executable(start ${SOURCES})
 
-# Link against Boost libraries
-target_link_libraries(start ${Boost_LIBRARIES})
+# Link against Boost libraries and realsense2 libraries
+target_link_libraries(start ${Boost_LIBRARIES} realsense2::realsense2)
 
 # ament dependencies
 ament_target_dependencies(start rclcpp px4_msgs std_msgs lifecycle_msgs rclcpp_lifecycle)

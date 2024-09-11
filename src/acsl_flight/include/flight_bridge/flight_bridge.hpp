@@ -84,6 +84,7 @@
 #include "vehicle_class.hpp"
 #include "control.hpp"
 #include "mocap.hpp"
+#include "vio.hpp"
 #include "flight_params.hpp"
 
 

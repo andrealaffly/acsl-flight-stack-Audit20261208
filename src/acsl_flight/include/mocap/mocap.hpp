@@ -58,6 +58,7 @@
 
 #include "udp_driver.hpp"
 #include "control_config.hpp"                     // Include this for creating the logging file.
+#include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.            
 
 #include <chrono>
 #include <memory>
@@ -65,6 +66,7 @@
 #include <vector>
 #include <sstream>
 #include <bit>
+#include <ctime>
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -90,17 +92,6 @@ inline constexpr uint16_t ODROID_M1S_PORT = 52000;
   // For implementation with VICON and ODroid M1s
   inline constexpr const char* IP_IN_USE = ODROID_M1S_IP;
 #endif
-
-/// ------------- USER DEFINED ------------- ///
-// -> Pixhawk vehicle odometry pose frame message package definitions
-inline constexpr uint8_t POSE_FRAME_UNKNOWN = 0; // Pose frame unkown
-inline constexpr uint8_t POSE_FRAME_NED     = 1; // NED earth-fixed frame
-inline constexpr uint8_t POSE_FRAME_FRD     = 2; // FRD world-fixed frame, arbitrary heading reference
-// -> Pixhawk vehicle odometry velocity framemessage pacakge definitions
-inline constexpr uint8_t VELOCITY_FRAME_UNKNOWN = 0;  // Velocity frame unkown
-inline constexpr uint8_t VELOCITY_FRAME_NED      = 1; // NED earth-fixed frame
-inline constexpr uint8_t VELOCITY_FRAME_FRD      = 2; // FRD world-fixed frame, arbitrary heading reference
-inline constexpr uint8_t VELOCITY_FRAME_BODY_FRD = 3; // FRD body-fixed frame
 
 namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;

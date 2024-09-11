@@ -226,6 +226,7 @@ UdpReceiverNode::~UdpReceiverNode()
 {
   if (m_owned_ctx) {
     m_owned_ctx->waitForExit();
+    std::cout << COLOR_ORANGE << "\nClosed Mocap Thread\n" << COLOR_RESET << std::endl;
   }
 }
 

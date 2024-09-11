@@ -39,6 +39,7 @@
 
 #include "rclcpp/rclcpp.hpp"   // ROS2 Client Library C++ header
 #include "vehicle_class.hpp"
+#include "px4_defines.hpp"     // Include for the PX4_define terms in a central location
 #include <iomanip>             // For std::flush
 #include <px4_msgs/msg/actuator_motors.hpp>
 #include "px4_msgs/msg/offboard_control_mode.hpp"
@@ -50,42 +51,9 @@
 #include "flight_params.hpp"
 #include "control_config.hpp"
 
-// ANSI color codes
-#define COLOR_BLUE "\033[1;34m"       // Blue ANSI Code
-#define COLOR_GREEN "\033[1;32m"      // Green ANSI Code
-#define COLOR_RED "\033[1;31m"        // Red ANSI Code
-#define COLOR_ORANGE "\033[38;5;214m" // Orange color using the 256-color palette
-#define COLOR_RESET "\033[0m"         // Reset to default color
+
 
 /// ------------- USER DEFINED ------------- ///
-// -> Pixhawk vehicle mode command message pacakge definitions
-inline constexpr uint8_t TARGET_SYSTEM = 1;
-inline constexpr uint8_t TARGET_COMPONENT = 1;
-inline constexpr uint8_t SOURCE_SYSTEM = 1;
-inline constexpr uint16_t SOURCE_COMPONENT = 1;
-inline constexpr bool FROM_EXTERNAL_BOOL = true;
-// -> Set Custom mode
-inline constexpr float ENABLE_CUSTOM_MODE = 1;
-// -> Custom Control mode definitions for pixhawk vehicle mode command
-inline constexpr float CUSTOM_MAIN_MODE_MANUAL = 1;
-inline constexpr float CUSTOM_MAIN_MODE_ALTCTL = 2;
-inline constexpr float CUSTOM_MAIN_MODE_POSCTL = 3;
-inline constexpr float CUSTOM_MAIN_MODE_AUTO = 4;
-inline constexpr float CUSTOM_MAIN_MODE_ACRO = 5;
-inline constexpr float CUSTOM_MAIN_MODE_OFFBOARD = 6;
-inline constexpr float CUSTOM_MAIN_MODE_STABILIZED = 7;
-inline constexpr float CUSTOM_MAIN_MODE_RATTITUDE = 8;
-// -> ARM/DISARM defines
-inline constexpr float ARM_ACSL_VEH = 1.0;
-inline constexpr float DISARM_ACSL_VEH = 0.0;
-// -> OFFBOARD_CONTROL_MODE define
-inline constexpr bool OFFBOARD_POS_CTRL_BOOL = false;
-inline constexpr bool OFFBOARD_VEL_CTRL_BOOL = false;
-inline constexpr bool OFFBOARD_ACCEL_CTRL_BOOL = false;
-inline constexpr bool OFFBOARD_ATT_CTRL_BOOL = false;
-inline constexpr bool OFFBOARD_BODY_RATE_CTRL_BOOL = false;
-inline constexpr bool OFFBOARD_THRST_TRQ_CTRL_BOOL = false;
-inline constexpr bool OFFBOARD_DIRECT_ACT_CTRL_BOOL = true;
 // -> Zero Thrust define for motors
 inline constexpr float MOTOR_ZERO_THRUST = 0.0;
 

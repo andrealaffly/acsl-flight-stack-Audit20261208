@@ -215,15 +215,22 @@ void VioT265Node::logLogData() {
 /// \brief Constructor which accepts pointers for the vio node
 /// \param[in] ctx A shared rs2::context
 /// \param[in] pointer to vehicle states in flight_bridge
-VioT265Node::VioT265Node(
-const rs2::context & ctx, vehicle_states* d)
+VioT265Node::VioT265Node(vehicle_states* d)
 : lc::LifecycleNode("vio_node"),
 	vehicle_ptr(d)
 {
 	// Initialize the logging
 	if(logInitLogging()) {std::cout << "Vio Logger Created" << std::endl;};
 
-		
+	// Initilize the context
+	rs2::context ctx;
+	
+}
+
+/// \brief Destructor - management at quit time
+VioT265Node::~VioT265Node()
+{
+	std::cout << COLOR_ORANGE << "\nClosed VIO Thread\n" << COLOR_RESET << std::endl;
 }
 
 }	// namespace _vio_

@@ -58,6 +58,7 @@
 
 #include "control_config.hpp"                     // Include this for creating the logging file.
 #include "librealsense2/rs.hpp"										// Include for the librealsense2 sdk.
+#include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.
 
 #include <chrono>
 #include <memory>
@@ -73,17 +74,6 @@
 
 #include "vehicle_class.hpp"
 #include "flight_log.hpp"
-
-/// ------------- USER DEFINED ------------- ///
-// -> Pixhawk vehicle odometry pose frame message package definitions
-inline constexpr uint8_t POSE_FRAME_UNKNOWN = 0; // Pose frame unkown
-inline constexpr uint8_t POSE_FRAME_NED     = 1; // NED earth-fixed frame
-inline constexpr uint8_t POSE_FRAME_FRD     = 2; // FRD world-fixed frame, arbitrary heading reference
-// -> Pixhawk vehicle odometry velocity framemessage pacakge definitions
-inline constexpr uint8_t VELOCITY_FRAME_UNKNOWN = 0;  // Velocity frame unkown
-inline constexpr uint8_t VELOCITY_FRAME_NED      = 1; // NED earth-fixed frame
-inline constexpr uint8_t VELOCITY_FRAME_FRD      = 2; // FRD world-fixed frame, arbitrary heading reference
-inline constexpr uint8_t VELOCITY_FRAME_BODY_FRD = 3; // FRD body-fixed frame
 
 namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;
@@ -130,43 +120,42 @@ class VioT265Node final
 	:	public lc::LifecycleNode, public fl::blackbox
 {
 	public:
-		/// \brief Constructor which accepts realsense context
-		/// \param[in] ctx A shared Realsense2 Context
+		/// \brief Constructor 
 		/// \param[in] pointer to vehicle states in flight_bridge
-		VioT265Node(const rs2::context & ctx, vehicle_states* d);
+		VioT265Node(vehicle_states* d);
 
 		/// \brief Destructor - management at quit time
 		~VioT265Node();
 
 		/// \brief Callback from transition to "configuring" state.
 		/// \param[in] state The current state that the node is in.
-		LNI::CallbackReturn on_configure(const lc::State & state) override;
+		// LNI::CallbackReturn on_configure(const lc::State & state) override;
 
 		/// \brief Callback from transition to "activating" state.
 		/// \param[in] state The current state that the node is in.
-		LNI::CallbackReturn on_activate(const lc::State & state) override;
+		// LNI::CallbackReturn on_activate(const lc::State & state) override;
 
 		/// \brief Callback from transistion to "deactivating" state.
 		/// \param[in] state The current state that the node is in.
-		LNI::CallbackReturn on_deactivate(const lc::State & state) override;
+		// LNI::CallbackReturn on_deactivate(const lc::State & state) override;
 
     /// \brief Callback from transition to "unconfigured" state.
     /// \param[in] state The current state that the node is in.
-    LNI::CallbackReturn on_cleanup(const lc::State & state) override;
+    // LNI::CallbackReturn on_cleanup(const lc::State & state) override;
 
     /// \brief Callback from transition to "shutdown" state.
     /// \param[in] state The current state that the node is in.
-    LNI::CallbackReturn on_shutdown(const lc::State & state) override;
+    // LNI::CallbackReturn on_shutdown(const lc::State & state) override;
 
 		/// \brief Callback for receiving a state
-		void vio_callback(const rs2_pose pose);		
+		// void vio_callback(const rs2_pose pose);		
 
 	private:
 		/// Pointer to the realsense2 context owned by this node for async communication 
-		std::unique_ptr<rs2::context> rs2_owned_ctx{};
+		// rs2::context ctx;
 
 		/// Pointer for the pipeline for T265 camera
-		std::unique_ptr<rs2::pipeline> t265_pipe;
+		// std::unique_ptr<rs2::pipeline> t265_pipe;
 
 		/// Publisher for publishing the vio message
 		lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr vio_publisher_;

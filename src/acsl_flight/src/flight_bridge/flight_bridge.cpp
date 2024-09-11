@@ -66,7 +66,7 @@ void flight_bridge::init()
 {
 
     /// ---------------------------------- MOCAP EKF VISION FUSION MODE ---------------------------------------- ///
-    if (flight_params_ptr->mocap)
+    if (flight_params_ptr->mocap && !flight_params_ptr->vio)
     {
         // Boolean for the mocap node
         bool receiver_started{false};
@@ -141,8 +141,8 @@ void flight_bridge::init()
             std::cout << "Odometry executor thread created at:" << 
                 high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
         }
-        // Attempt to create control publisher thread
         
+        // Attempt to create control publisher thread
         ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
         if (!ret) {
             std::cout << "Control executor thread failed to create" << std::endl;
@@ -162,7 +162,7 @@ void flight_bridge::init()
         }
         else {
             nanoseconds high_prio_mocap_executor_thread_begin_time = 
-                get_thread_time(high_prio_odometry_executor_thread);
+                get_thread_time(high_prio_mocap_executor_thread);
             
             std::cout << "Mocap executor thread created at:" << 
                 high_prio_mocap_executor_thread_begin_time.count() << "ns" << std::endl;
@@ -173,6 +173,113 @@ void flight_bridge::init()
         high_prio_odometry_executor_thread.join();
         high_prio_control_executor_thread.join();
         high_prio_mocap_executor_thread.join();
+    }
+    /// ---------------------------------- VIO EKF VISION FUSION MODE ------------------------------------------- ///
+    else if(!flight_params_ptr->mocap && flight_params_ptr->vio)
+    {
+        // Boolean for VIO 
+        bool pipeline_started{false};
+
+        // Create Executors -------------------------------------------------------------------- >>
+        // -> High priority odometry callback executor.
+        rclcpp::executors::StaticSingleThreadedExecutor high_prio_odometry_executor;
+        // -> High priority control publisher executor.
+        rclcpp::executors::StaticSingleThreadedExecutor high_prio_control_executor;
+        // -> High priority mocap callback executor.
+        rclcpp::executors::SingleThreadedExecutor high_prio_vio_executor;
+
+        // Create the node instances ----------------------------------------------------------- >>
+        // create read_odometry node and pass the address to the vehicle object in flight_bridge.hpp and the pointer
+        // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
+        auto read_odometry_node = std::make_shared<_read_pix_::read_odometryNode>(&vehicle, flight_params_ptr);
+        // create control node and pass the address to the vehicle object in flight_bridge.hpp and the pointer
+        // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
+        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr);
+        // create vio node and pass the address to the vehicle object in flight_bridge.hpp
+        auto vio_node = std::make_shared<_t265_::_vio_::VioT265Node>(&vehicle);
+
+        // Add the nodes instances to the executor --------------------------------------------- >>
+        // Add the odometry node to the odometry executor
+        high_prio_odometry_executor.add_node(read_odometry_node);
+        // Add the control node to the control executor
+        high_prio_control_executor.add_node(control_node);
+        // Add the udp receiver node tot the mocap executor
+        high_prio_vio_executor.add_node(vio_node->get_node_base_interface());
+        
+        // Check for Lifecycle Node Starts ----------------------------------------------------- >>
+        // if (mocap_node->configure().id() == State::PRIMARY_STATE_INACTIVE) {
+        //     if (mocap_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
+        //     receiver_started = true;
+        //     } else {
+        //     throw std::runtime_error{"Failed to activate UDP receiver."};
+        //     }
+        // } else {
+        //     throw std::runtime_error{"Failed to configure UDP receiver."};
+        // }
+        // For debugging the creation of the vio node
+        pipeline_started = true;
+
+
+        // Create a thread for each of the executors ------------------------------------------- >>
+        auto high_prio_odometry_executor_thread = std::thread(
+            [&]() {
+                high_prio_odometry_executor.spin();
+            });
+        auto high_prio_control_executor_thread = std::thread(
+            [&]() {
+                high_prio_control_executor.spin();
+            });
+        auto high_prio_vio_executor_thread = std::thread(
+            [&]() {
+                // Spin the thread only if Lifecycle Node is configured
+                if (pipeline_started) { high_prio_vio_executor.spin(); }
+            });
+
+        // Pin the threads to each CPU core ---------------------------------------------------- >>
+        // Attempt to create odometry read thread
+        ret = configure_thread(high_prio_odometry_executor_thread, ThreadPriority::HIGH, CPU_ZERO);
+        if (!ret) {
+            std::cout << "Odometry executor thread failed to create" << std::endl;
+        }
+        else {
+            nanoseconds high_prio_odometry_executor_thread_begin_time = 
+                get_thread_time(high_prio_odometry_executor_thread);
+            
+            std::cout << "Odometry executor thread created at:" << 
+                high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
+        }
+        
+        // Attempt to create control publisher thread
+        ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
+        if (!ret) {
+            std::cout << "Control executor thread failed to create" << std::endl;
+        }
+        else {
+            nanoseconds high_prio_control_executor_thread_begin_time = 
+                get_thread_time(high_prio_control_executor_thread);
+
+            std::cout << "Control executor thread created at:" << 
+                high_prio_control_executor_thread_begin_time.count() << "ns" << std::endl;
+        }
+        
+        // Attempt to create mocap publisher thread
+        ret = configure_thread(high_prio_vio_executor_thread, ThreadPriority::HIGH, CPU_TWO);
+        if (!ret) {
+            std::cout << "VIO executor thread failed to create" << std::endl;
+        }
+        else {
+            nanoseconds high_prio_vio_executor_thread_begin_time = 
+                get_thread_time(high_prio_odometry_executor_thread);
+            
+            std::cout << "VIO executor thread created at:" << 
+                high_prio_vio_executor_thread_begin_time.count() << "ns" << std::endl;
+        }
+
+        // Join the threads.
+        high_prio_odometry_executor_thread.join();
+        high_prio_control_executor_thread.join();
+        high_prio_vio_executor_thread.join();
+
     }
     /// ---------------------------------- GPS RTK EKF  FUSION MODE -------------------------------------------- ///
     else
@@ -221,8 +328,8 @@ void flight_bridge::init()
             std::cout << "Odometry executor thread created at:" << 
                 high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
         }
-        // Attempt to create control publisher thread
         
+        // Attempt to create control publisher thread
         ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
         if (!ret) {
             std::cout << "Control executor thread failed to create" << std::endl;
