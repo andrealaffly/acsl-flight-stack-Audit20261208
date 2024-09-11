@@ -130,9 +130,10 @@ class VioT265Node final
 	:	public lc::LifecycleNode, public fl::blackbox
 {
 	public:
-		/// \brief Constructor
+		/// \brief Constructor which accepts realsense context
+		/// \param[in] ctx A shared Realsense2 Context
 		/// \param[in] pointer to vehicle states in flight_bridge
-		VioT265Node(vehicle_states* d);
+		VioT265Node(const rs2::context & ctx, vehicle_states* d);
 
 		/// \brief Destructor - management at quit time
 		~VioT265Node();
@@ -161,6 +162,11 @@ class VioT265Node final
 		void vio_callback(const rs2_pose pose);		
 
 	private:
+		/// Pointer to the realsense2 context owned by this node for async communication 
+		std::unique_ptr<rs2::context> rs2_owned_ctx{};
+
+		/// Pointer for the pipeline for T265 camera
+		std::unique_ptr<rs2::pipeline> t265_pipe;
 
 		/// Publisher for publishing the vio message
 		lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr vio_publisher_;

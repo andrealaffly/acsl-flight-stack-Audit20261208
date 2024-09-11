@@ -212,9 +212,11 @@ void VioT265Node::logLogData() {
 	BOOST_LOG(logger_viodata) << oss.str();
 }
 
-/// \brief Constructor which accepts pointer to vehicle states in flight_bridge
+/// \brief Constructor which accepts pointers for the vio node
+/// \param[in] ctx A shared rs2::context
+/// \param[in] pointer to vehicle states in flight_bridge
 VioT265Node::VioT265Node(
-	vehicle_states* d)
+const rs2::context & ctx, vehicle_states* d)
 : lc::LifecycleNode("vio_node"),
 	vehicle_ptr(d)
 {
