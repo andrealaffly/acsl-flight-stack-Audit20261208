@@ -207,18 +207,15 @@ void flight_bridge::init()
         high_prio_vio_executor.add_node(vio_node->get_node_base_interface());
         
         // Check for Lifecycle Node Starts ----------------------------------------------------- >>
-        // if (mocap_node->configure().id() == State::PRIMARY_STATE_INACTIVE) {
-        //     if (mocap_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
-        //     receiver_started = true;
-        //     } else {
-        //     throw std::runtime_error{"Failed to activate UDP receiver."};
-        //     }
-        // } else {
-        //     throw std::runtime_error{"Failed to configure UDP receiver."};
-        // }
-        // For debugging the creation of the vio node
-        pipeline_started = true;
-
+        if (vio_node->configure().id() == State::PRIMARY_STATE_INACTIVE) {
+            if (vio_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
+            pipeline_started = true;
+            } else {
+            throw std::runtime_error{"Failed to activate VIO pipeline."};
+            }
+        } else {
+            throw std::runtime_error{"Failed to configure VIO pipeline."};
+        }
 
         // Create a thread for each of the executors ------------------------------------------- >>
         auto high_prio_odometry_executor_thread = std::thread(

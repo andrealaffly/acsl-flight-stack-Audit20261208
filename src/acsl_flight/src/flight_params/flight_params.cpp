@@ -120,7 +120,7 @@ namespace _flight_params_
                   << COLOR_GREEN << run_params.arm_time << "s" COLOR_RESET << std::endl;
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "THRUST AFTER ARM:" << COLOR_RESET
-                  << COLOR_GREEN << run_params.start_time << COLOR_RESET << std::endl;                  
+                  << COLOR_GREEN << run_params.min_thrust_after_arm << COLOR_RESET << std::endl;                  
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "FLIGHT START TIME:" << COLOR_RESET
                   << COLOR_GREEN << run_params.start_time << "s" COLOR_RESET << std::endl;

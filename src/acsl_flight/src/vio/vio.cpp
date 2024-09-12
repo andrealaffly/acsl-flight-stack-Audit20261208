@@ -213,24 +213,152 @@ void VioT265Node::logLogData() {
 }
 
 /// \brief Constructor which accepts pointers for the vio node
-/// \param[in] ctx A shared rs2::context
 /// \param[in] pointer to vehicle states in flight_bridge
 VioT265Node::VioT265Node(vehicle_states* d)
 : lc::LifecycleNode("vio_node"),
 	vehicle_ptr(d)
 {
 	// Initialize the logging
-	if(logInitLogging()) {std::cout << "Vio Logger Created" << std::endl;};
+	if(logInitLogging()) {std::cout << "Vio Logger Created" << std::endl;};	
+}
 
-	// Initilize the context
-	rs2::context ctx;
-	
+/// \brief Get the parameters for the serial number of the T265 in use
+char* VioT265Node::return_serial()
+{
+
+	// Assign the serial number to an internal member
+	t265_serial = SERIAL_NUMBER;
+
+	// Reutrn the serial number
+	return const_cast<char*>(t265_serial.c_str());
 }
 
 /// \brief Destructor - management at quit time
 VioT265Node::~VioT265Node()
 {
 	std::cout << COLOR_ORANGE << "\nClosed VIO Thread\n" << COLOR_RESET << std::endl;
+}
+
+/// \brief Callback from transition to "configuring" state.
+/// \param[in] state The current state that the node is in.
+LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
+{
+	(void)state;
+
+	vio_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
+		"/fmu/in/vehicle_visual_odometry", rclcpp::QoS(100));
+
+
+	// Setup the pipeline for the T265 ----------------------------------
+	rs2::config cfg_t265;																				// Setup the configuration for the camera
+
+	// Try configuring the camera
+	try
+	{
+		cfg_t265.enable_device(return_serial());										// Enable the device
+		cfg_t265.enable_stream(RS2_STREAM_POSE,RS2_FORMAT_6DOF);		// Enable the streaming of data
+		cfg_t265.disable_stream(RS2_STREAM_FISHEYE, CAMERA_ONE);		// Disable the fisheye stream	1
+		cfg_t265.disable_stream(RS2_STREAM_FISHEYE, CAMERA_TWO);		// Disable the fisheye stream 2
+
+		RCLCPP_INFO(get_logger(), "CONFIGURED DEVICE - %s", return_serial());
+	}
+	catch (const rs2::error& e)
+	{
+			// Catch RealSense-specific errors
+			RCLCPP_ERROR(get_logger(), "Failed to configure T265: %s", e.what());
+			RCLCPP_ERROR(get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
+			RCLCPP_ERROR(get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
+
+			// Return error
+			return LNI::CallbackReturn::ERROR;
+	}
+	catch (const std::exception& e)
+	{
+			// Catch other exceptions
+			RCLCPP_ERROR(get_logger(), "An unexpected error occurred: %s", e.what());
+
+			// Return error
+			return LNI::CallbackReturn::ERROR;
+	}
+	
+	// Try strating the pipeline
+	try
+	{
+		profiles = pipeline.start(cfg_t265);																		// Start the pipeline
+
+		// Inform that the device piepline is setup
+		RCLCPP_INFO(get_logger(), "STARTED T265 PIPELINE- %s", return_serial());
+
+		// Get the streams
+		for (auto p : profiles.get_streams()) 
+		{
+			// Inform the streams that are available in the pipeline
+			RCLCPP_INFO(get_logger(), "STREAMING T265 - [%s]", p.stream_name().c_str());
+		}
+
+		// Return success for the node
+		return LNI::CallbackReturn::SUCCESS;
+	}
+	catch (const rs2::error& e)
+	{
+			// Catch RealSense-specific errors
+			RCLCPP_ERROR(get_logger(), "Failed to configure T265: %s", e.what());
+			RCLCPP_ERROR(get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
+			RCLCPP_ERROR(get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
+
+			// Return error
+			return LNI::CallbackReturn::ERROR;
+	}
+	catch (const std::exception& e)
+	{
+			// Catch other exceptions
+			RCLCPP_ERROR(get_logger(), "An unexpected error occurred: %s", e.what());
+
+			// Return error
+			return LNI::CallbackReturn::ERROR;
+	}
+}
+
+/// \brief Callback from transition to "activating" state.
+/// \param[in] state The current state that the node is in.
+LNI::CallbackReturn VioT265Node::on_activate(const lc::State & state)
+{
+  (void)state;
+  vio_publisher_->on_activate();
+  RCLCPP_DEBUG(get_logger(), "UDP receiver activated.");
+  return LNI::CallbackReturn::SUCCESS;
+}
+
+
+/// \brief Callback from transition to "deactivating" state.
+/// \param[in] state The current state that the node is in.
+LNI::CallbackReturn VioT265Node::on_deactivate(const lc::State & state)
+{
+  (void)state;
+  vio_publisher_->on_deactivate();
+  RCLCPP_DEBUG(get_logger(), "UDP receiver deactivated.");
+  return LNI::CallbackReturn::SUCCESS;
+}
+
+
+/// \brief Callback from transition to "unconfigured" state.
+/// \param[in] state The current state that the node is in.
+LNI::CallbackReturn VioT265Node::on_cleanup(const lc::State & state)
+{
+  (void)state;
+  // m_udp_driver->receiver()->close();
+  vio_publisher_.reset();
+  RCLCPP_DEBUG(get_logger(), "UDP receiver cleaned up.");
+  return LNI::CallbackReturn::SUCCESS;
+}
+
+/// \brief Callback from transition to "shutdown" state.
+/// \param[in] state The current state that the node is in.
+LNI::CallbackReturn VioT265Node::on_shutdown(const lc::State & state)
+{
+  (void)state;
+  RCLCPP_DEBUG(get_logger(), "UDP receiver shutting down.");
+  return LNI::CallbackReturn::SUCCESS;
 }
 
 }	// namespace _vio_

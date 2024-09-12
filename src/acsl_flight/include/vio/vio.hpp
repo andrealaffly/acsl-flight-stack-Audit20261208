@@ -80,6 +80,13 @@ namespace fl = _flight_log_;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
 
+// -> Serial Number for the Intel Realsense T265 Camera
+inline constexpr const char* SERIAL_NUMBER = "201222113079";
+
+// -> Camera defines
+inline constexpr int CAMERA_ONE = 1;				// Define for the 1st fisheye lens
+inline constexpr int CAMERA_TWO = 2;				// Define for the 2nd fisheye lens
+
 // Namespace for the Intel Realsense T265 Cameras
 namespace _t265_
 {
@@ -129,33 +136,39 @@ class VioT265Node final
 
 		/// \brief Callback from transition to "configuring" state.
 		/// \param[in] state The current state that the node is in.
-		// LNI::CallbackReturn on_configure(const lc::State & state) override;
+		LNI::CallbackReturn on_configure(const lc::State & state) override;
 
 		/// \brief Callback from transition to "activating" state.
 		/// \param[in] state The current state that the node is in.
-		// LNI::CallbackReturn on_activate(const lc::State & state) override;
+		LNI::CallbackReturn on_activate(const lc::State & state) override;
 
 		/// \brief Callback from transistion to "deactivating" state.
 		/// \param[in] state The current state that the node is in.
-		// LNI::CallbackReturn on_deactivate(const lc::State & state) override;
+		LNI::CallbackReturn on_deactivate(const lc::State & state) override;
 
     /// \brief Callback from transition to "unconfigured" state.
     /// \param[in] state The current state that the node is in.
-    // LNI::CallbackReturn on_cleanup(const lc::State & state) override;
+    LNI::CallbackReturn on_cleanup(const lc::State & state) override;
 
     /// \brief Callback from transition to "shutdown" state.
     /// \param[in] state The current state that the node is in.
-    // LNI::CallbackReturn on_shutdown(const lc::State & state) override;
+    LNI::CallbackReturn on_shutdown(const lc::State & state) override;
 
 		/// \brief Callback for receiving a state
 		// void vio_callback(const rs2_pose pose);		
 
-	private:
-		/// Pointer to the realsense2 context owned by this node for async communication 
-		// rs2::context ctx;
+		/// \brief Returns the serial number of the Intel Realsense T265 camera in use
+		char* return_serial();
 
-		/// Pointer for the pipeline for T265 camera
-		// std::unique_ptr<rs2::pipeline> t265_pipe;
+	private:
+		/// Serial number of the Intel Realsens t265 camera
+		std::string t265_serial{};
+
+		/// Pipelines for the Intel Realsense T265 camera
+		rs2::pipeline pipeline;
+
+		/// Obeject for the profiles
+		rs2::pipeline_profile profiles;
 
 		/// Publisher for publishing the vio message
 		lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr vio_publisher_;
