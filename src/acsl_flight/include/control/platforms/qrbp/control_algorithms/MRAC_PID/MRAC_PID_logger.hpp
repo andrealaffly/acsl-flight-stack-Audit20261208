@@ -51,8 +51,11 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #ifndef CONTROLLERS_MRAC_PID_LOGGER_HPP_
 #define CONTROLLERS_MRAC_PID_LOGGER_HPP_
 
-#include "MRAC_PID_members.hpp"            // Include for all the members of the PID class
+#include "MRAC_PID_members.hpp"       // Include for all the members of the PID class
 #include "flight_log.hpp"             // Include for the virtual class for logging
+#include "global_helpers.hpp"         // Include for the logging functionality
+
+using namespace _flightstack_;
 
 using namespace _flight_log_;
 

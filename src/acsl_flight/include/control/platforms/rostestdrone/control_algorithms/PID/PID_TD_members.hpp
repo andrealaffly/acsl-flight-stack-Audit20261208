@@ -47,6 +47,7 @@
 
 #include "Eigen/Dense"
 #include <chrono>
+#include "rostestdrone.hpp"           // Header file for vehicle specific information and some other functions
 
 using namespace Eigen;
 namespace _rostestdrone_{

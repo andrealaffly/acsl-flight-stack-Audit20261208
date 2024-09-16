@@ -162,9 +162,9 @@ bool UdpReceiverNode::logInitLogging() {
         return true;       
 
     } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Filesystem error:", e.what());
     } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Exception: ", e.what());
     } 
 
     return false; // IF there are errors
@@ -204,7 +204,7 @@ UdpReceiverNode::UdpReceiverNode(
   vehicle_ptr(d)
 {
   // Initialize the logging
-  if(logInitLogging()) {std::cout << "Mocap Logger Created" << std::endl;};
+  if(logInitLogging()) {FLIGHTSTACK_INFO("Mocap Logger Created");};
 
   // Get the parameters
   get_params();  
@@ -226,7 +226,7 @@ UdpReceiverNode::~UdpReceiverNode()
 {
   if (m_owned_ctx) {
     m_owned_ctx->waitForExit();
-    std::cout << COLOR_ORANGE << "\nClosed Mocap Thread\n" << COLOR_RESET << std::endl;
+    FLIGHTSTACK_INFO("Closed Mocap Thread");
   }
 }
 
@@ -309,7 +309,7 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 void UdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
-  std::cout << "PixTime: " << mc_im.control_time << std::endl;
+  FLIGHTSTACK_INFO("PixTime: ", mc_im.control_time);
   std::cout << "Position (x, y, z): " << mc_im.x << ", " << mc_im.y << ", " << mc_im.z << std::endl;
   std::cout << "Quaternion (q0, q1, q2, q3): " << mc_im.q0 << ", " << mc_im.q1 << ", " << mc_im.q2 << ", " << mc_im.q3 << std::endl;
   std::cout << "Velocity (vx, vy, vz): " << mc_im.vx << ", " << mc_im.vy << ", " << mc_im.vz << std::endl;
@@ -324,7 +324,7 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 
   // Check if the message format is valid
   if (buffer_str.size() < 2 || buffer_str[0] != 'R' || buffer_str[1] != ',') {
-      std::cerr << "Invalid message format!" << std::endl;
+      FLIGHTSTACK_ERROR("Invalid message format!");
       return; // Exit the function or handle the error accordingly
   }
 

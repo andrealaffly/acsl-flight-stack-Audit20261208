@@ -172,9 +172,9 @@ bool VioT265Node::logInitLogging() {
 		// Return true if all successful
 		return true;
 	} catch (const std::filesystem::filesystem_error& e) {
-			std::cerr << "Filesystem error: " << e.what() << '\n';
+			FLIGHTSTACK_ERROR("Filesystem error:", e.what());
 	} catch (const std::exception& e) {
-			std::cerr << "Exception: " << e.what() << '\n';
+			FLIGHTSTACK_ERROR("Exeption: ", e.what());
 	}
 
 	return false; // IF there are errors
@@ -219,7 +219,7 @@ VioT265Node::VioT265Node(vehicle_states* d)
 	vehicle_ptr(d)
 {
 	// Initialize the logging
-	if(logInitLogging()) {std::cout << "Vio Logger Created" << std::endl;};	
+	if(logInitLogging()) {RCLCPP_INFO(this->get_logger(), "VIO LOGGER CREATED");};	
 }
 
 /// \brief Get the parameters for the serial number of the T265 in use
@@ -236,7 +236,26 @@ char* VioT265Node::return_serial()
 /// \brief Destructor - management at quit time
 VioT265Node::~VioT265Node()
 {
-	std::cout << COLOR_ORANGE << "\nClosed VIO Thread\n" << COLOR_RESET << std::endl;
+	// Try shutting down the stream
+	try 
+	{
+			pipeline.stop();				// Stop the pipline and release the resources
+
+			// Inform that the device piepline is setup
+			RCLCPP_INFO(this->get_logger(), "STOPPED T265 PIPELINE - %s", return_serial());
+	}
+	catch (const rs2::error& e)
+	{
+			// Catch RealSense-specific errors
+			RCLCPP_ERROR(this->get_logger(), "Failed to configure T265: %s", e.what());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
+	}
+	catch (const std::exception& e)
+	{
+			// Catch other exceptions
+			RCLCPP_ERROR(this->get_logger(), "An unexpected error occurred: %s", e.what());
+	}
 }
 
 /// \brief Callback from transition to "configuring" state.
@@ -260,14 +279,14 @@ LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
 		cfg_t265.disable_stream(RS2_STREAM_FISHEYE, CAMERA_ONE);		// Disable the fisheye stream	1
 		cfg_t265.disable_stream(RS2_STREAM_FISHEYE, CAMERA_TWO);		// Disable the fisheye stream 2
 
-		RCLCPP_INFO(get_logger(), "CONFIGURED DEVICE - %s", return_serial());
+		RCLCPP_INFO(this->get_logger(), "CONFIGURED DEVICE - %s", return_serial());
 	}
 	catch (const rs2::error& e)
 	{
 			// Catch RealSense-specific errors
-			RCLCPP_ERROR(get_logger(), "Failed to configure T265: %s", e.what());
-			RCLCPP_ERROR(get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
-			RCLCPP_ERROR(get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
+			RCLCPP_ERROR(this->get_logger(), "Failed to configure T265: %s", e.what());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
 
 			// Return error
 			return LNI::CallbackReturn::ERROR;
@@ -275,25 +294,59 @@ LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
 	catch (const std::exception& e)
 	{
 			// Catch other exceptions
-			RCLCPP_ERROR(get_logger(), "An unexpected error occurred: %s", e.what());
+			RCLCPP_ERROR(this->get_logger(), "An unexpected error occurred: %s", e.what());
+
+			// Return error
+			return LNI::CallbackReturn::ERROR;
+	}
+
+	// Try setting up the callback lamba
+	try
+	{
+		auto callback_set = set_callback();
+
+		if (callback_set) {
+    // If the callback was successfully set, log the success message
+				RCLCPP_INFO(this->get_logger(), "CALLBACK FOR T265 SETUP");
+		} else {
+				// If the callback setup failed, log an error and throw an exception
+				RCLCPP_ERROR(this->get_logger(), "CALLBACK FOR T265 FAILED");
+				throw std::runtime_error("Callback setup failed.");
+		}
+	}
+	catch (const rs2::error& e)
+	{
+			// Catch RealSense-specific errors
+			RCLCPP_ERROR(this->get_logger(), "Failed to configure T265: %s", e.what());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
+
+			// Return error
+			return LNI::CallbackReturn::ERROR;
+	}
+	catch (const std::exception& e)
+	{
+			// Catch other exceptions
+			RCLCPP_ERROR(this->get_logger(), "An unexpected error occurred: %s", e.what());
 
 			// Return error
 			return LNI::CallbackReturn::ERROR;
 	}
 	
+	
 	// Try strating the pipeline
 	try
 	{
-		profiles = pipeline.start(cfg_t265);																		// Start the pipeline
+		profiles = pipeline.start(cfg_t265, callback);														// Start the pipeline
 
 		// Inform that the device piepline is setup
-		RCLCPP_INFO(get_logger(), "STARTED T265 PIPELINE- %s", return_serial());
+		RCLCPP_INFO(this->get_logger(), "STARTED T265 PIPELINE - %s", return_serial());
 
 		// Get the streams
 		for (auto p : profiles.get_streams()) 
 		{
 			// Inform the streams that are available in the pipeline
-			RCLCPP_INFO(get_logger(), "STREAMING T265 - [%s]", p.stream_name().c_str());
+			RCLCPP_INFO(this->get_logger(), "STREAMING T265 - [%s]", p.stream_name().c_str());
 		}
 
 		// Return success for the node
@@ -302,9 +355,9 @@ LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
 	catch (const rs2::error& e)
 	{
 			// Catch RealSense-specific errors
-			RCLCPP_ERROR(get_logger(), "Failed to configure T265: %s", e.what());
-			RCLCPP_ERROR(get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
-			RCLCPP_ERROR(get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
+			RCLCPP_ERROR(this->get_logger(), "Failed to configure T265: %s", e.what());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred in function: %s", e.get_failed_function().c_str());
+			RCLCPP_ERROR(this->get_logger(), "Error occurred with arguments: %s", e.get_failed_args().c_str());
 
 			// Return error
 			return LNI::CallbackReturn::ERROR;
@@ -312,7 +365,7 @@ LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
 	catch (const std::exception& e)
 	{
 			// Catch other exceptions
-			RCLCPP_ERROR(get_logger(), "An unexpected error occurred: %s", e.what());
+			RCLCPP_ERROR(this->get_logger(), "An unexpected error occurred: %s", e.what());
 
 			// Return error
 			return LNI::CallbackReturn::ERROR;
@@ -325,7 +378,7 @@ LNI::CallbackReturn VioT265Node::on_activate(const lc::State & state)
 {
   (void)state;
   vio_publisher_->on_activate();
-  RCLCPP_DEBUG(get_logger(), "UDP receiver activated.");
+  RCLCPP_DEBUG(this->get_logger(), "VIO node activated.");
   return LNI::CallbackReturn::SUCCESS;
 }
 
@@ -336,7 +389,7 @@ LNI::CallbackReturn VioT265Node::on_deactivate(const lc::State & state)
 {
   (void)state;
   vio_publisher_->on_deactivate();
-  RCLCPP_DEBUG(get_logger(), "UDP receiver deactivated.");
+  RCLCPP_DEBUG(this->get_logger(), "VIO node deactivated.");
   return LNI::CallbackReturn::SUCCESS;
 }
 
@@ -345,10 +398,9 @@ LNI::CallbackReturn VioT265Node::on_deactivate(const lc::State & state)
 /// \param[in] state The current state that the node is in.
 LNI::CallbackReturn VioT265Node::on_cleanup(const lc::State & state)
 {
-  (void)state;
-  // m_udp_driver->receiver()->close();
+  (void)state;	
   vio_publisher_.reset();
-  RCLCPP_DEBUG(get_logger(), "UDP receiver cleaned up.");
+  RCLCPP_DEBUG(this->get_logger(), "VIO node cleaned up.");
   return LNI::CallbackReturn::SUCCESS;
 }
 
@@ -357,9 +409,48 @@ LNI::CallbackReturn VioT265Node::on_cleanup(const lc::State & state)
 LNI::CallbackReturn VioT265Node::on_shutdown(const lc::State & state)
 {
   (void)state;
-  RCLCPP_DEBUG(get_logger(), "UDP receiver shutting down.");
-  return LNI::CallbackReturn::SUCCESS;
+  RCLCPP_DEBUG(this->get_logger(), "VIO node shutting down.");
+	return LNI::CallbackReturn::SUCCESS;
 }
+
+/// \brief Debugger function to output the mocap data.
+void VioT265Node::debugVioData2screen()
+{
+	// Output any parsed data
+}
+
+/// \brief Function to setup the callback for the frames from the T265
+bool VioT265Node::set_callback()
+{
+    // Try setting up the callback for the frames
+    try
+    {
+			// Lambda Function implementation
+			callback = [&](const rs2::frame& frame)
+			{   
+					// Check if the frame is a pose frame
+					if (frame.is<rs2::pose_frame>()) {
+							// Pass it onto the process and publish function
+							process_and_publish(frame.as<rs2::pose_frame>());
+					}
+			};
+
+			return true;  // Successful callback setup
+    }
+    catch(const std::exception& e)
+    {
+        FLIGHTSTACK_ERROR("Error settup up callback:", e.what());
+        return false;  // Return false if an exception occurs
+    }
+}
+
+/// \brief Funtion to process and publish the pose data for fustion to the Pixhawk
+void VioT265Node::process_and_publish(const rs2::pose_frame & pose)
+{
+	rs2_pose data = pose.get_pose_data();
+	
+}
+
 
 }	// namespace _vio_
 }	// namespace _t265_

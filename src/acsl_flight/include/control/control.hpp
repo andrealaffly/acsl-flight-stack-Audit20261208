@@ -46,6 +46,7 @@
 #include "px4_msgs/msg/vehicle_command.hpp"
 #include <px4_msgs/msg/vehicle_control_mode.hpp>
 #include <bit>
+#include "global_helpers.hpp"
 
 #include "flight_bridge.hpp"
 #include "flight_params.hpp"
@@ -60,6 +61,8 @@ inline constexpr float MOTOR_ZERO_THRUST = 0.0;
 // -> Define for publishing data to motors
 #define PUBLISH_ACTUATOR true
 
+// Use the namespace _flightstack_ for the global functions
+using namespace _flightstack_;
 
 namespace _control_
 {

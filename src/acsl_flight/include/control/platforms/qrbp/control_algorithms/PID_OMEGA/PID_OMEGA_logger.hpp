@@ -52,6 +52,9 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 
 #include "PID_OMEGA_members.hpp"    // Include for all the members of the PID OMEGA class
 #include "flight_log.hpp"           // Include for the virutal class for logging
+#include "global_helpers.hpp"       // Include for the logging functionality
+
+using namespace _flightstack_;
 
 
 using namespace _flight_log_;

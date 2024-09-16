@@ -57,7 +57,7 @@ pid_omega_logger::pid_omega_logger(controller_internal_members* cim, controller_
                        Eigen::Vector<float, 8>* control_input) : CIM(cim), CSM(csm), cntrl_input(control_input)
 {
     // Inlialize the logging from blackbox class.
-    if(logInitLogging()) {std::cout << "pid omega Logger Created" << std::endl;}
+    if(logInitLogging()) {FLIGHTSTACK_INFO("pid omega Logger Created");}
 }
 
 // Implementing virtual frunctions from Blackbox
@@ -233,11 +233,10 @@ bool pid_omega_logger::logInitLogging() {
         std::string params_target_file = params_target_ss.str();
 
         if (!std::filesystem::exists(params_source_file)) {
-            std::cout << "MAIN PARAMS FILE NOT PRESENT" << std::endl;
+            FLIGHTSTACK_ERROR("MAIN PARAMS FILE NOT PRESENT");
         }
 
         if (std::filesystem::exists(params_source_file)) {
-            // std::cout << "MAIN PARAMS FILE PRESENT" << std::endl;
             std::filesystem::copy(params_source_file, params_target_file);
         }
 
@@ -248,11 +247,10 @@ bool pid_omega_logger::logInitLogging() {
         std::string gains_target_file = gains_target_ss.str();
 
         if (!std::filesystem::exists(gains_source_file)) {
-            std::cout << "GAINS FILE NOT PRESENT" << std::endl;
+            FLIGHTSTACK_ERROR("GAINS FILE NOT PRESENT");
         }
 
         if (std::filesystem::exists(gains_source_file)) {
-            // std::cout << "GAINS FILE PRESENT" << std::endl;
             std::filesystem::copy(gains_source_file, gains_target_file);
         }
 
@@ -260,9 +258,9 @@ bool pid_omega_logger::logInitLogging() {
         return true;       
 
     } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("FIlesystem error:", e.what());
     } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Exeption:", e.what());
     } 
 
     return false; // IF there are errors

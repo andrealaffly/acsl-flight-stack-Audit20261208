@@ -59,6 +59,7 @@
 #include "control_config.hpp"                     // Include this for creating the logging file.
 #include "librealsense2/rs.hpp"										// Include for the librealsense2 sdk.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.
+#include "global_helpers.hpp" 										// Include for the flightstack global functions
 
 #include <chrono>
 #include <memory>
@@ -79,6 +80,8 @@ namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
+// Use the namespace _flightstack_ for the global functions
+using namespace _flightstack_;
 
 // -> Serial Number for the Intel Realsense T265 Camera
 inline constexpr const char* SERIAL_NUMBER = "201222113079";
@@ -154,9 +157,6 @@ class VioT265Node final
     /// \param[in] state The current state that the node is in.
     LNI::CallbackReturn on_shutdown(const lc::State & state) override;
 
-		/// \brief Callback for receiving a state
-		// void vio_callback(const rs2_pose pose);		
-
 		/// \brief Returns the serial number of the Intel Realsense T265 camera in use
 		char* return_serial();
 
@@ -179,6 +179,15 @@ class VioT265Node final
 		/// Instance of the vehicle_ptr to point to the vehicle state object in 
 		/// flight_bridge.cpp
 		vehicle_states* vehicle_ptr;
+
+		/// \brief Function to setup the callback for the frames from the T265
+		bool set_callback();
+
+		/// \brief Callback for receiving a state
+		std::function<void(const rs2::frame&)> callback;
+
+		/// \brief Funtion to process and publish the pose data for fustion to the Pixhawk
+		void process_and_publish(const rs2::pose_frame & pose);
 
 		/// \brief Debugger function to output the vio data.
 		void debugVioData2screen();

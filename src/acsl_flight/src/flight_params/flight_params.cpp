@@ -74,14 +74,11 @@ namespace _flight_params_
         // Error Statement - If Mocap is true and vio is also true stop the code
         if (read.vio && read.mocap)
         {
-            // ANSI escape code for red: "\033[1;31m"
-            // Reset color: "\033[0m"
-            std::cerr << COLOR_RED << "Error: Both VIO and Mocap are active. Pick one fusion method. Terminating program." << COLOR_RESET << std::endl;
-            std::exit(EXIT_FAILURE);  // Exit with an error code (EXIT_FAILURE is typically 1)
+            FLIGHTSTACK_ERROR("Both VIO and Mocap are active. Pick one fusion method. Terminating program.");            
         }
         else if (!read.vio && !read.mocap)
         {
-            std::cout << COLOR_ORANGE << "WARNING: NO VIO and NO Mocap threads active. Make sure your GPS is functional." << COLOR_RESET << std::endl;
+            FLIGHTSTACK_WARNING("NO VIO and NO Mocap threads active. Make sure your GPS is functional.");
 
             // sleep for 4s so that the user can see the warning message
             // Countdown loop till flight start
@@ -133,11 +130,11 @@ namespace _flight_params_
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "MOCAP:" << COLOR_RESET
                   << (run_params.mocap ? COLOR_GREEN : COLOR_RED)
-                  << (run_params.mocap ? "True" : "False") << COLOR_RESET << std::endl;
+                  << (run_params.mocap ? "YES" : "NO") << COLOR_RESET << std::endl;
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "VIO:" << COLOR_RESET
                   << (run_params.vio ? COLOR_GREEN : COLOR_RED)
-                  << (run_params.vio ? "True" : "False") << COLOR_RESET << std::endl;
+                  << (run_params.vio ? "YES" : "NO") << COLOR_RESET << std::endl;
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "CONTROLLER PERIOD:" << COLOR_RESET
                   << COLOR_GREEN << run_params.controller_rate << "ms" << COLOR_RESET << std::endl;

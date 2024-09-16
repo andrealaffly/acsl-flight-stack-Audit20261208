@@ -76,7 +76,7 @@ namespace _control_
         timestamp_initial_ = this->get_clock()->now().seconds();     
 
         /// Print that control node started at initial timestamp
-        RCLCPP_INFO(this->get_logger(), "Control Node Started at ROS2 Node time: %lu", timestamp_initial_.load());
+        RCLCPP_INFO(this->get_logger(), "CONTROL NODE STARTED AT ROS2 NODE TIME: %lu", timestamp_initial_.load());
     }
 
     /***********************************************************************************************/
@@ -91,8 +91,8 @@ namespace _control_
         vehicle_ptr->set_controltime(time_current_);
 
         // Output the time to the screen
-        // std::cout << time_current_ << std::endl;
-        std::cout << COLOR_GREEN << "\r" << "TIME: " << time_current_ << "\t" << COLOR_RESET << std::flush;
+        FLIGHTSTACK_INFO_STREAM_NO_TAG("t:", time_current_, 1000);
+        // std::cout << COLOR_GREEN << "\r" << "TIME: " << time_current_ << "\t" << COLOR_RESET << std::flush;
 
     }
 
@@ -339,7 +339,7 @@ namespace _control_
             // -------------------------------------------------------------
             default:
                 // Error message for invalid controller choice
-                std::cerr << "Error: Contol State Machine entered an invalid state. RUN!!!!!" << std::endl;
+                FLIGHTSTACK_ERROR("Error: Contol State Machine entered an invalid state. RUN!!!!!");
                 // Terminate the program
                 std::exit(EXIT_FAILURE);
                 break;

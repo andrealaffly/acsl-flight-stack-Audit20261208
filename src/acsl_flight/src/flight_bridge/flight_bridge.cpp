@@ -59,7 +59,7 @@ namespace _flight_bridge_{
 
 flight_bridge::flight_bridge(flight_params* p) : flight_params_ptr(p)
 {
-    std::cout << "Starting Flight Bridge" << std::endl;
+    FLIGHTSTACK_INFO("Starting Flight Bridge");
 }
 
 void flight_bridge::init()
@@ -107,10 +107,10 @@ void flight_bridge::init()
             if (mocap_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
             receiver_started = true;
             } else {
-            throw std::runtime_error{"Failed to activate UDP receiver."};
+							FLIGHTSTACK_ERROR("Failed to activate UDP receiver.");
             }
         } else {
-            throw std::runtime_error{"Failed to configure UDP receiver."};
+					FLIGHTSTACK_ERROR("Failed to configure UDP receiver.");
         }
                 
         // Create a thread for each of the executors ------------------------------------------- >>
@@ -132,40 +132,31 @@ void flight_bridge::init()
         // Attempt to create odometry read thread
         ret = configure_thread(high_prio_odometry_executor_thread, ThreadPriority::HIGH, CPU_ZERO);
         if (!ret) {
-            std::cout << "Odometry executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("Odometry executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_odometry_executor_thread_begin_time = 
-                get_thread_time(high_prio_odometry_executor_thread);
-            
-            std::cout << "Odometry executor thread created at:" << 
-                high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_odometry_executor_thread_begin_time = get_thread_time(high_prio_odometry_executor_thread);
+					FLIGHTSTACK_INFO("Odometry executor thread created (ns):",high_prio_odometry_executor_thread_begin_time.count());
         }
         
         // Attempt to create control publisher thread
         ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
         if (!ret) {
-            std::cout << "Control executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("Control executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_control_executor_thread_begin_time = 
-                get_thread_time(high_prio_control_executor_thread);
-
-            std::cout << "Control executor thread created at:" << 
-                high_prio_control_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_control_executor_thread_begin_time = get_thread_time(high_prio_control_executor_thread);
+					FLIGHTSTACK_INFO("Control executor thread created (ns):", high_prio_control_executor_thread_begin_time.count());
         }
         
         // Attempt to create mocap publisher thread
         ret = configure_thread(high_prio_mocap_executor_thread, ThreadPriority::HIGH, CPU_TWO);
         if (!ret) {
-            std::cout << "Mocap executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("Mocap excutor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_mocap_executor_thread_begin_time = 
-                get_thread_time(high_prio_mocap_executor_thread);
-            
-            std::cout << "Mocap executor thread created at:" << 
-                high_prio_mocap_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_mocap_executor_thread_begin_time = get_thread_time(high_prio_mocap_executor_thread);
+					FLIGHTSTACK_INFO("MOCAP executor thread created (ns):", high_prio_mocap_executor_thread_begin_time.count());
         }
     
 
@@ -211,10 +202,10 @@ void flight_bridge::init()
             if (vio_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
             pipeline_started = true;
             } else {
-            throw std::runtime_error{"Failed to activate VIO pipeline."};
+							FLIGHTSTACK_ERROR("Failed to activate VIO pipeline.");
             }
         } else {
-            throw std::runtime_error{"Failed to configure VIO pipeline."};
+						FLIGHTSTACK_ERROR("Failed to configure VIO pipeline.");
         }
 
         // Create a thread for each of the executors ------------------------------------------- >>
@@ -236,40 +227,34 @@ void flight_bridge::init()
         // Attempt to create odometry read thread
         ret = configure_thread(high_prio_odometry_executor_thread, ThreadPriority::HIGH, CPU_ZERO);
         if (!ret) {
-            std::cout << "Odometry executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("Odometry executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_odometry_executor_thread_begin_time = 
-                get_thread_time(high_prio_odometry_executor_thread);
-            
-            std::cout << "Odometry executor thread created at:" << 
-                high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_odometry_executor_thread_begin_time = 
+							get_thread_time(high_prio_odometry_executor_thread);
+					FLIGHTSTACK_INFO("Odometry executor thread created (ns):", high_prio_odometry_executor_thread_begin_time.count());
         }
         
         // Attempt to create control publisher thread
         ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
         if (!ret) {
-            std::cout << "Control executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("Control executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_control_executor_thread_begin_time = 
-                get_thread_time(high_prio_control_executor_thread);
-
-            std::cout << "Control executor thread created at:" << 
-                high_prio_control_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_control_executor_thread_begin_time = 
+							get_thread_time(high_prio_control_executor_thread);
+					FLIGHTSTACK_INFO("Control executor thread created (ns):", high_prio_control_executor_thread_begin_time.count());
         }
         
         // Attempt to create mocap publisher thread
         ret = configure_thread(high_prio_vio_executor_thread, ThreadPriority::HIGH, CPU_TWO);
         if (!ret) {
-            std::cout << "VIO executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("VIO executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_vio_executor_thread_begin_time = 
-                get_thread_time(high_prio_odometry_executor_thread);
-            
-            std::cout << "VIO executor thread created at:" << 
-                high_prio_vio_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_vio_executor_thread_begin_time = 
+							get_thread_time(high_prio_odometry_executor_thread);
+					FLIGHTSTACK_INFO("VIO executor thread created (ns):", high_prio_vio_executor_thread_begin_time.count());
         }
 
         // Join the threads.
@@ -316,27 +301,23 @@ void flight_bridge::init()
         // Attempt to create odometry read thread
         ret = configure_thread(high_prio_odometry_executor_thread, ThreadPriority::HIGH, CPU_ZERO);
         if (!ret) {
-            std::cout << "Odometry executor thread failed to create" << std::endl;
+          FLIGHTSTACK_ERROR("Odometry executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_odometry_executor_thread_begin_time = 
-                get_thread_time(high_prio_odometry_executor_thread);
-            
-            std::cout << "Odometry executor thread created at:" << 
-                high_prio_odometry_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_odometry_executor_thread_begin_time = 
+							get_thread_time(high_prio_odometry_executor_thread);
+					FLIGHTSTACK_INFO("Odometry executor thread created (ns):", high_prio_odometry_executor_thread_begin_time.count());
         }
         
         // Attempt to create control publisher thread
         ret = configure_thread(high_prio_control_executor_thread, ThreadPriority::HIGH, CPU_ONE);
         if (!ret) {
-            std::cout << "Control executor thread failed to create" << std::endl;
+					FLIGHTSTACK_ERROR("Control executor thread failed to create. Try running as root.");
         }
         else {
-            nanoseconds high_prio_control_executor_thread_begin_time = 
-                get_thread_time(high_prio_control_executor_thread);
-
-            std::cout << "Control executor thread created at:" << 
-                high_prio_control_executor_thread_begin_time.count() << "ns" << std::endl;
+					nanoseconds high_prio_control_executor_thread_begin_time = 
+							get_thread_time(high_prio_control_executor_thread);
+					FLIGHTSTACK_INFO("Control executor thread created (ns):", high_prio_control_executor_thread_begin_time.count());
         }        
 
         // Join the threads.

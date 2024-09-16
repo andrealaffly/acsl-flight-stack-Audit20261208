@@ -35,8 +35,10 @@
  **********************************************************************************************************************/
 
 #include "flight_main.hpp"
+#include "global_helpers.hpp"
 
 using namespace _flight_bridge_;
+using namespace _flightstack_;
 
 
 int main(int argc, char * argv[])
@@ -57,7 +59,7 @@ int main(int argc, char * argv[])
     reader.printParameterTable(run_params);
 
     // Initialize ROS2
-    std::cout << "Initializing ROS2" << std::endl;
+    FLIGHTSTACK_INFO("Initializing ROS2");
     rclcpp::init(argc, argv);    
 
     // Initialize flight_bridge

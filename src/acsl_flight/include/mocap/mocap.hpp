@@ -59,6 +59,7 @@
 #include "udp_driver.hpp"
 #include "control_config.hpp"                     // Include this for creating the logging file.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.            
+#include "global_helpers.hpp"                     // Include for the flightstack global functions
 
 #include <chrono>
 #include <memory>
@@ -96,6 +97,9 @@ inline constexpr uint16_t ODROID_M1S_PORT = 52000;
 namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
+
+// Use the namespace _flightstack_ for the global functions
+using namespace _flightstack_;
 
 namespace _drivers_
 {

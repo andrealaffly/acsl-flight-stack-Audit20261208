@@ -42,8 +42,12 @@
 
 #include "user_defined_trajectory_base.hpp" // Include for the base trajectory class
 #include "flight_params.hpp"                // Include for the flight params
+#include "global_helpers.hpp"               // Include for the flightstack global functions
 
 using namespace _user_defined_trajectory_base_;
+
+// Use the namespace _flightstack_ for the global functions
+using namespace _flightstack_;
 
 namespace _piecewise_polynomial_trajectory_{
 

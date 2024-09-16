@@ -45,6 +45,7 @@
 #include <cstdlib>            // For std::exit
 #include <unistd.h>           // FOr usleep function
 #include "px4_defines.hpp"    // Include for the PX4_define terms in a central location
+#include "global_helpers.hpp" // Include for the flightstack global functions
 
 // Table Column width character for alignment
 #define COL_WIDTH 10                  // Set column width in characters for table alignment
@@ -52,7 +53,11 @@
 // Define for countdown if no vio or mocap is present 
 #define COUNTDOWN_TO_FLIGHT_NO_VISION 4
 
+// for the json functionality
 using json = nlohmann::json;
+
+// Use the namespace _flightstack_ for the global functions
+using namespace _flightstack_;
 
 // Struct containing the trajectory info coming from the .json file 
 struct PiecewisePolynomialTrajectoryInfo {

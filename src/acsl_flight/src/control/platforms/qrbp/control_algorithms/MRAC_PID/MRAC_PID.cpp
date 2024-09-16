@@ -803,8 +803,7 @@ void mrac_pid::compute_normalized_thrusts()
 // Function to print to terminal during runtime
 void mrac_pid::debug2terminal()
 {
-    // std::cout << "Execution Time: " << cim.alg_duration << std::endl;     
-    // printMatrix(cim.eta_rot_b, "Biplane Orientations:");
+    // FLIGHTSTACK_INFO_STREAM_NO_TAG("Execution Time:", cim.alg_duration);  
 }
 
 // Function that is called in control.cpp
