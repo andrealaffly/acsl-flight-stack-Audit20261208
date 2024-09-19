@@ -105,6 +105,10 @@ bool VioT265Node::logInitLogging() {
 		auto now = std::chrono::system_clock::now();
 		std::time_t now_c = std::chrono::system_clock::to_time_t(now);
 
+		// Subtract 2 seconds from the vio logger as it takes roughly that much time to create 
+		// Needs a more concrete robust fix. But coding it right now as a temprory fix - Giri
+		now_c -= 2;
+
 		// Get the current date in the desired format
 		std::stringstream date_ss;
 		date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
@@ -216,7 +220,8 @@ void VioT265Node::logLogData() {
 /// \param[in] pointer to vehicle states in flight_bridge
 VioT265Node::VioT265Node(vehicle_states* d)
 : lc::LifecycleNode("vio_node"),
-	vehicle_ptr(d)
+	vehicle_ptr(d),
+	vio_im{}			// Aggregate initialization sets all members to zero
 {
 	// Initialize the logging
 	if(logInitLogging()) {RCLCPP_INFO(this->get_logger(), "VIO LOGGER CREATED");};	
@@ -448,9 +453,157 @@ bool VioT265Node::set_callback()
 void VioT265Node::process_and_publish(const rs2::pose_frame & pose)
 {
 	rs2_pose data = pose.get_pose_data();
-	
-}
 
+	// Process the data
+	vio_im.control_time = vehicle_ptr->get_controltime();
+	
+	// ------------------------  Translational
+	// Cache the position data with respect to the c frame that is mounted at a specified orientation w.r.t 
+	// the body frame (NED)
+	position_c << -data.translation.z, 
+								 data.translation.x,
+								-data.translation.y;
+	
+	// Cache the velocity data with respect to the c frame that is mounted at a specified orientation w.r.t 
+	// the body frame (NED)
+	velocity_c << -data.velocity.z, 
+								 data.velocity.x,
+								-data.velocity.y;
+
+	// Cache the acceleration data with respect to the c frame that is mounted at a specified orientation w.r.t 
+	// the body frame (NED)
+	velocity_c << -data.acceleration.z, 
+								 data.acceleration.x,
+								-data.acceleration.y;
+	
+	// Rotate the position in frame c to frame C
+	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
+	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
+	position_C = R_c_C*position_c;
+
+	// Rotate the velocity in frame c to frame C
+	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
+	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
+	velocity_C = R_c_C*velocity_c;
+
+	// Rotate the acceleration in frame c to frame C
+	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
+	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
+	acceleration_C = R_c_C*acceleration_c;
+
+	// Assign the translational states.
+	vio_im.x = position_C(0);
+	vio_im.y = position_C(1);
+	vio_im.z = position_C(2);
+
+	vio_im.vx = velocity_C(0);
+	vio_im.vy = velocity_C(1);
+	vio_im.vz = velocity_C(2);
+
+	vio_im.ax = acceleration_C(0);
+	vio_im.ay = acceleration_C(1);
+	vio_im.az = acceleration_C(2);
+	
+	// ------------------------  Rotational
+	// Transform the quaternion from the camera frame (VR convention/pose_frame) to a frame c which is NED but at 
+	// a specified orientation w.r.t the body frame (NED).
+	t265_quaternion  = Quaternionf( data.rotation.w,
+														 		 -data.rotation.z,
+									 							  data.rotation.x,
+																 -data.rotation.y);
+	
+	// Transform the orientation from the c frame to the frame C 
+	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
+	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
+	transformed_quaternion = (t265_quaternion*q_J_c_inv);
+
+	// Final quaternion data in frame C w.r.t inertial frame I.
+	vio_im.q0 = transformed_quaternion.w();
+	vio_im.q1 = transformed_quaternion.x();
+	vio_im.q2 = transformed_quaternion.y();
+	vio_im.q3 = transformed_quaternion.z();
+	
+
+	// Cache the angular velocity data with respect to the c frame that is mounted at a specified orientation w.r.t 
+	// the body frame (NED)
+	angular_velocity_c << -data.angular_velocity.z,
+								 				 data.angular_velocity.x,
+												-data.angular_velocity.y;
+
+	// Cache the angular acceleration data with respect to the c frame that is mounted at a specified orientation w.r.t 
+	// the body frame (NED)
+	angular_acceleration_c << -data.angular_acceleration.z, 
+								 					   data.angular_acceleration.x,
+														-data.angular_acceleration.y;
+	
+	// Rotate the angular velocity in frame c to frame C
+	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
+	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
+	angular_velocity_C = R_c_C*angular_velocity_c;
+
+	// Rotate the angular acceleration in frame c to frame C
+	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
+	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
+	angular_acceleration_C = R_c_C*angular_acceleration_c;
+
+	// Assign the rotational dynamics
+	vio_im.rollspeed = angular_velocity_C(0);
+	vio_im.pitchspeed = angular_velocity_C(1);
+	vio_im.yawspeed = angular_velocity_C(2);
+
+	vio_im.rollacceleration = angular_velocity_C(0);
+	vio_im.pitchacceleration = angular_velocity_C(1);
+	vio_im.yawacceleration = angular_velocity_C(2);
+
+	// Confidence Data
+	vio_im.tracker_conf = data.tracker_confidence;
+	vio_im.mapper_conf = data.mapper_confidence;
+
+	// -----------------------> Publishing data to pixhawk
+	// Initialize the VIO odometry message to publish to the pixhawk
+	px4_msgs::msg::VehicleOdometry out;
+
+	// \brief: https://github.com/hpaul360/mocap_to_px4/blob/main/mocap_to_px4/converter_member_function.py
+	// Pacakge the data to be sent out 
+	out.timestamp = 0;        // Timestamp is automatically set inside PX4
+  out.timestamp_sample = 0; // Timestamp is automatically set inside PX4
+
+	// Position frame is set to NED in the code block above 
+	out.position[0] = (float) vio_im.x;
+	out.position[1] = (float) vio_im.y;
+	out.position[2] = (float) vio_im.z;
+
+	// Orientation frame is set to NED in the code block above
+	out.q[0] = (float) vio_im.q0;
+	out.q[1] = (float) vio_im.q1;
+	out.q[2] = (float) vio_im.q2;
+	out.q[3] = (float) vio_im.q3;
+	out.pose_frame = POSE_FRAME_NED;
+
+	// Velocity frtame is set to NED in the code block above
+	// The velocity calculation in VIO is pretty good, so it will be fused.
+	out.velocity[0] = (float) vio_im.vx;
+	out.velocity[1] = (float) vio_im.vy;
+	out.velocity[2] = (float) vio_im.vz;
+	out.velocity_frame = VELOCITY_FRAME_NED;
+
+	// Angular speed is passed on in VIO. We need to pass the velocites to EKF2 in the FRD Body-Fixed
+  // Frame. We have the code with VIO unlike vicon so we fuse the data.
+  out.angular_velocity[0] = (float) vio_im.rollspeed;
+  out.angular_velocity[1] = (float) vio_im.pitchspeed;
+  out.angular_velocity[2] = (float) vio_im.yawspeed;
+
+	// Other Parameters
+	out.position_variance = {0,0,0};
+  out.orientation_variance = {0,0,0};
+  out.velocity_variance = {0,0,0};
+
+	// Publish the message
+	vio_publisher_->publish(out);
+
+	// Log the data
+  logLogData();
+}
 
 }	// namespace _vio_
 }	// namespace _t265_

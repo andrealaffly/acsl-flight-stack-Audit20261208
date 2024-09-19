@@ -60,6 +60,7 @@
 #include "librealsense2/rs.hpp"										// Include for the librealsense2 sdk.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.
 #include "global_helpers.hpp" 										// Include for the flightstack global functions
+#include "helper_functions.hpp" 									// Include for rotation matrix support
 
 #include <chrono>
 #include <memory>
@@ -83,12 +84,32 @@ using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 // Use the namespace _flightstack_ for the global functions
 using namespace _flightstack_;
 
+// Convert Degrees to Radians
+inline constexpr double DEG2RAD = (M_PI/180);
+
 // -> Serial Number for the Intel Realsense T265 Camera
 inline constexpr const char* SERIAL_NUMBER = "201222113079";
 
 // -> Camera defines
 inline constexpr int CAMERA_ONE = 1;				// Define for the 1st fisheye lens
 inline constexpr int CAMERA_TWO = 2;				// Define for the 2nd fisheye lens
+
+//-> How is the camera mounted w.r.t the body frame? - Please specify the angles in RADIANS.
+// Keep in mind that the rotation sequence is 3-2-1 and the body frame is NED!!.
+inline constexpr float ROLL = 0.0;
+inline constexpr float PITCH = 30.0*DEG2RAD;
+inline constexpr float YAW = 0.0;
+
+// Quaternion that describes the orientation of the camera wrt to the body frame (NED)
+inline const Eigen::Quaternionf q_J_c = Eigen::Quaternionf(  cos(YAW/2.0),           0.0,            0.0, sin(YAW/2.0))*
+																				Eigen::Quaternionf(cos(PITCH/2.0),           0.0, sin(PITCH/2.0),          0.0)*
+																				Eigen::Quaternionf( cos(ROLL/2.0), sin(ROLL/2.0),           0.0 ,          0.0);
+
+// Cache the inverse of the quaternion that descrives how the camera is mounted w.r.t to the body frame (NED)
+inline const Eigen::Quaternionf q_J_c_inv = q_J_c.inverse();
+
+// Cache the rotation matrix that rotates the translational data in the camera frame to the NED inertial frame
+inline const Eigen::Matrix3f R_c_C = rotationMatrix321GlobalToLocal(ROLL, PITCH, YAW);
 
 // Namespace for the Intel Realsense T265 Cameras
 namespace _t265_
@@ -196,6 +217,20 @@ class VioT265Node final
 		void logInitHeaders();
 		bool logInitLogging();
 		void logLogData();
+
+		// Quaternions to transform rotation
+		Vector3f position_c;
+		Vector3f position_C;
+		Vector3f velocity_c;
+		Vector3f velocity_C;
+		Vector3f acceleration_c;
+		Vector3f acceleration_C;
+		Vector3f angular_velocity_c;
+		Vector3f angular_velocity_C;
+		Vector3f angular_acceleration_c;
+		Vector3f angular_acceleration_C;
+		Quaternionf t265_quaternion;
+		Quaternionf transformed_quaternion;
 
 };
 
