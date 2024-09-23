@@ -269,8 +269,17 @@ LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
 {
 	(void)state;
 
-	vio_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
-		"/fmu/in/vehicle_visual_odometry", rclcpp::QoS(100));
+	// If not in validation mode publish to the PX4 else publish to a "dummy" topic
+	if (!VALIDATE_VIO){
+		vio_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
+			"/fmu/in/vehicle_visual_odometry", rclcpp::QoS(100));
+	}
+	else
+	{
+		vio_publisher = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
+			"/dummy/in/vehicle_visual_odometry", rclcpp::QoS(100));
+	}
+
 
 
 	// Setup the pipeline for the T265 ----------------------------------
