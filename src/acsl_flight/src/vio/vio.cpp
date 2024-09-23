@@ -276,7 +276,7 @@ LNI::CallbackReturn VioT265Node::on_configure(const lc::State & state)
 	}
 	else
 	{
-		vio_publisher = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
+		vio_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
 			"/dummy/in/vehicle_visual_odometry", rclcpp::QoS(100));
 	}
 
