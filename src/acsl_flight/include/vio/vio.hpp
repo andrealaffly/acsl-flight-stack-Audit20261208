@@ -81,6 +81,9 @@ namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
+// Define for validation
+#define VALIDATE_VIO true
+
 // Use the namespace _flightstack_ for the global functions
 using namespace _flightstack_;
 

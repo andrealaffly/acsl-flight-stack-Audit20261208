@@ -599,7 +599,7 @@ void VioT265Node::process_and_publish(const rs2::pose_frame & pose)
   out.velocity_variance = {0,0,0};
 
 	// Publish the message
-	// vio_publisher_->publish(out);
+	if (!VALIDATE_VIO) { vio_publisher_->publish(out); } 
 
 	// Log the data
   logLogData();
