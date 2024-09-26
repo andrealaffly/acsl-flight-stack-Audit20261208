@@ -33,7 +33,7 @@
  *              class for logging and takes in the internal members for 
  *              MRAC_PID.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 /*
@@ -58,7 +58,7 @@ mrac_pid_logger::mrac_pid_logger(controller_internal_members* cim, controller_in
                                  CIM(cim), CSM(csm), cntrl_input(control_input)
 {
     // Initilize the logging from blackbox class.
-    if(logInitLogging()) {std::cout << "mrac pid Logger Created" << std::endl;};
+    if(logInitLogging()) {FLIGHTSTACK_INFO("mrac pid Logger Created");};
 }
 
 // Implementing virtual functions from Blackbox
@@ -307,11 +307,10 @@ bool mrac_pid_logger::logInitLogging() {
         std::string params_target_file = params_target_ss.str();
 
         if (!std::filesystem::exists(params_source_file)) {
-            std::cout << "MAIN PARAMS FILE NOT PRESENT" << std::endl;
+            FLIGHTSTACK_ERROR("MAIN PARAMS FILE NOT PRESENT");
         }
 
         if (std::filesystem::exists(params_source_file)) {
-            // std::cout << "MAIN PARAMS FILE PRESENT" << std::endl;
             std::filesystem::copy(params_source_file, params_target_file);
         }
 
@@ -322,11 +321,10 @@ bool mrac_pid_logger::logInitLogging() {
         std::string gains_target_file = gains_target_ss.str();
 
         if (!std::filesystem::exists(gains_source_file)) {
-            std::cout << "GAINS FILE NOT PRESENT" << std::endl;
+            FLIGHTSTACK_ERROR("GAINS FILE NOT PRESENT");
         }
 
         if (std::filesystem::exists(gains_source_file)) {
-            // std::cout << "GAINS FILE PRESENT" << std::endl;
             std::filesystem::copy(gains_source_file, gains_target_file);
         }
 
@@ -334,9 +332,9 @@ bool mrac_pid_logger::logInitLogging() {
         return true;       
 
     } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Filesystem error:", e.what());
     } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Exeption:", e.what());
     } 
 
     return false; // IF there are errors
@@ -352,25 +350,25 @@ void mrac_pid_logger::logLogData() {
         << CIM->alg_duration << ", "
         << is_biplane << ", "
         << momentary_button << ", "
-        << CIM->aero.Cl_up << ", "
-        << CIM->aero.Cl_lw << ", "
-        << CIM->aero.Cl_lt << ", "
-        << CIM->aero.Cl_rt << ", "
-        << CIM->aero.Cd_up << ", "
-        << CIM->aero.Cd_lw << ", "
-        << CIM->aero.Cd_lt << ", "
-        << CIM->aero.Cd_rt << ", "
-        << CIM->aero.Cm_up << ", "
-        << CIM->aero.Cm_lw << ", "
-        << CIM->aero.Cm_lt << ", "
-        << CIM->aero.Cm_rt << ", "
-        << CIM->aero.outer_loop_dynamic_inv(0) << ", "
-        << CIM->aero.outer_loop_dynamic_inv(1) << ", "
-        << CIM->aero.outer_loop_dynamic_inv(2) << ", "
-        << CIM->aero.inner_loop_dynamic_inv(0) << ", "
-        << CIM->aero.inner_loop_dynamic_inv(1) << ", "
-        << CIM->aero.inner_loop_dynamic_inv(2) << ", "
-        << CIM->aero.v_norm_sq << ", "
+        << CIM->aero.coeff.Cl_up << ", "
+        << CIM->aero.coeff.Cl_lw << ", "
+        << CIM->aero.coeff.Cl_lt << ", "
+        << CIM->aero.coeff.Cl_rt << ", "
+        << CIM->aero.coeff.Cd_up << ", "
+        << CIM->aero.coeff.Cd_lw << ", "
+        << CIM->aero.coeff.Cd_lt << ", "
+        << CIM->aero.coeff.Cd_rt << ", "
+        << CIM->aero.coeff.Cm_up << ", "
+        << CIM->aero.coeff.Cm_lw << ", "
+        << CIM->aero.coeff.Cm_lt << ", "
+        << CIM->aero.coeff.Cm_rt << ", "
+        << CIM->aero.dyn.outer_loop_dynamic_inv(0) << ", "
+        << CIM->aero.dyn.outer_loop_dynamic_inv(1) << ", "
+        << CIM->aero.dyn.outer_loop_dynamic_inv(2) << ", "
+        << CIM->aero.dyn.inner_loop_dynamic_inv(0) << ", "
+        << CIM->aero.dyn.inner_loop_dynamic_inv(1) << ", "
+        << CIM->aero.dyn.inner_loop_dynamic_inv(2) << ", "
+        << CIM->aero.states.v_norm_sq << ", "
         << CIM->x_tran(0) << ", "
         << CIM->x_tran(1) << ", "
         << CIM->x_tran(2) << ", "

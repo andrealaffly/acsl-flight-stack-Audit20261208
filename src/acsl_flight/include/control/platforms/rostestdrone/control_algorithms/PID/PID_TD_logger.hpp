@@ -32,7 +32,7 @@
  * Description: logging for the PID controller. Inherits the Blackbox class 
  *              for logging and takes in the internal members for the PID.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 /*               _           _      _                      
@@ -46,9 +46,11 @@
 #ifndef CONTROLLERS_PID_TD_LOGGER_HPP_
 #define CONTROLLERS_PID_TD_LOGGER_HPP_
 
-#include "rostestdrone.hpp"           // Header file for vehicle specific information and some other functions
 #include "PID_TD_members.hpp"         // Include for all the members of the PID class
 #include "flight_log.hpp"             // Include for the virtual class for logging
+#include "global_helpers.hpp"         // Include for the logging functionality
+
+using namespace _flightstack_;
 
 using namespace _flight_log_;
 

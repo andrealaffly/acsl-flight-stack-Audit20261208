@@ -50,7 +50,7 @@
  * 
  * Description: Utilities for multithreading.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #ifndef FLIGHT_BRIDGE_HPP_
@@ -84,6 +84,7 @@
 #include "vehicle_class.hpp"
 #include "control.hpp"
 #include "mocap.hpp"
+#include "vio.hpp"
 #include "flight_params.hpp"
 
 

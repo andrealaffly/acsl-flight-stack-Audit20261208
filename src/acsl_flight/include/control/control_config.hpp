@@ -32,7 +32,7 @@
  * Description: Just a header file for configuring which platform and 
  *              controller to pick during compilation.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 #ifndef CONTROL_CONFIG_HPP_

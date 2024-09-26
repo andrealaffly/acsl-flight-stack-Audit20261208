@@ -33,7 +33,7 @@
  *              controller_base class for the basic functionality 
  *              that is to be used for all control algorithms.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 /*
@@ -137,15 +137,6 @@ class pid_omega : public controller_base
         piecewise_polynomial_trajectory ud;
 
     private:
-        // Function to compute the aerodynamic coefficients 
-        void compute_aero_coefficients();
-
-        // Function to compute the aerodynamic forces in the wind frame
-        void compute_aerodynamic_forces();
-
-        // Function to compute the aerodynamic moments in the body frame
-        void compute_aerodynamic_moments();
-
         // Function to compute the translational control in the inertial frame
         void compute_translational_control_in_I();
 

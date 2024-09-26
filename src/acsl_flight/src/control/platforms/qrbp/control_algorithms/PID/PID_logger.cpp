@@ -32,7 +32,7 @@
  * Description: logging for the PID controller. Inherits the Blackbox class
  *              for logging and takes in the internal members for the PID.
  * 
- * GitHub:    https://github.com/andrealaffly/ACSL_flightstack_X8.git
+ * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ pid_logger::pid_logger(controller_internal_members* cim, controller_integrated_s
                        Eigen::Vector<float, 8>* control_input) : CIM(cim), CSM(csm), cntrl_input(control_input)
 {
     // Initilize the logging from blackbox class.
-    if(logInitLogging()) {std::cout << "pid Logger Created" << std::endl;};
+    if(logInitLogging()) {FLIGHTSTACK_INFO("pid Logger Created");};
 }
 
 // Implementing virtual functions from Blackbox
@@ -230,11 +230,10 @@ bool pid_logger::logInitLogging() {
         std::string params_target_file = params_target_ss.str();
 
         if (!std::filesystem::exists(params_source_file)) {
-            std::cout << "MAIN PARAMS FILE NOT PRESENT" << std::endl;
+            FLIGHTSTACK_ERROR("MAIN PARAMS FILE NOT PRESENT");
         }
 
         if (std::filesystem::exists(params_source_file)) {
-            // std::cout << "MAIN PARAMS FILE PRESENT" << std::endl;
             std::filesystem::copy(params_source_file, params_target_file);
         }
 
@@ -245,11 +244,10 @@ bool pid_logger::logInitLogging() {
         std::string gains_target_file = gains_target_ss.str();
 
         if (!std::filesystem::exists(gains_source_file)) {
-            std::cout << "GAINS FILE NOT PRESENT" << std::endl;
+            FLIGHTSTACK_ERROR("GAINS FILE NOT PRESENT");
         }
 
         if (std::filesystem::exists(gains_source_file)) {
-            // std::cout << "GAINS FILE PRESENT" << std::endl;
             std::filesystem::copy(gains_source_file, gains_target_file);
         }
 
@@ -257,9 +255,9 @@ bool pid_logger::logInitLogging() {
         return true;       
 
     } catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Filesystem error:", e.what());
     } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
+        FLIGHTSTACK_ERROR("Exeption:", e.what());
     } 
 
     return false; // IF there are errors
