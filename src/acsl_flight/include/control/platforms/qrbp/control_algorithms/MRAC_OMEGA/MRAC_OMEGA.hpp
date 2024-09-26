@@ -74,7 +74,7 @@ class mrac_omega : public controller_base
 		mrac_omega(flight_params* p);
 
 		// Destructor
-		~pid_omega();
+		~mrac_omega();
 
 		// Implementing functions from controller_base
 		void run(const double time_step_rk4_);

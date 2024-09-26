@@ -54,13 +54,13 @@
 #define __PID__ 1
 #define __MRAC_PID__ 2
 #define __PID_OMEGA__ 3
-#define __MRAC_OMEGA_ 4
+#define __MRAC_OMEGA__ 4
 
 // SELECT here the PLATFORM you are using ---------------------------------------------------------------------------
 #define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __PID_OMEGA__
+#define SELECTED_CONTROLLER __MRAC_OMEGA__
 
 
 /// ------- INITIALIZING THE CONTROLLER -------- ///
