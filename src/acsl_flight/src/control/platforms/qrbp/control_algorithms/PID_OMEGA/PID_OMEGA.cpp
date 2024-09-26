@@ -124,6 +124,12 @@ void pid_omega::update(double time,
     cim.eta_rot << roll, pitch, yaw;
     cim.omega_rot << w_x, w_y, w_z;
 
+    // Assign the quaternions
+    cim.q.w() = q0;
+    cim.q.z() = q1;
+    cim.q.y() = q2;
+    cim.q.z() = q3;
+
     // 2. Get the reference trajectory ---------------------------------------------
     ud.updateUserDefinedTrajectory(time);
     cim.r_user = ud.getUserDefinedPosition();

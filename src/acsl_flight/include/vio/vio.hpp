@@ -191,15 +191,15 @@ class VioT265Node final
 		/// Obeject for the profiles
 		rs2::pipeline_profile profiles;
 
+		/// Instance of the vehicle_ptr to point to the vehicle state object in 
+		/// flight_bridge.cpp
+		vehicle_states* vehicle_ptr;
+
 		/// Publisher for publishing the vio message
 		lc::LifecyclePublisher<px4_msgs::msg::VehicleOdometry>::SharedPtr vio_publisher_;
 
 		/// Declare variables to store parsed data and declare it as internal members "_im"
 		vio_states vio_im;
-
-		/// Instance of the vehicle_ptr to point to the vehicle state object in 
-		/// flight_bridge.cpp
-		vehicle_states* vehicle_ptr;
 
 		/// \brief Function to setup the callback for the frames from the T265
 		bool set_callback();

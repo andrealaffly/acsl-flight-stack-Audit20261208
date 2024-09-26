@@ -179,6 +179,9 @@ struct controller_internal_members
     // Euler Angles 
     Matrix<double, 3, 1> eta_rot;
 
+    // Quaternion
+    Quaterniond q;
+
     // Angular velocities 
     Matrix<double, 3, 1> omega_rot;
 

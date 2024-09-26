@@ -402,7 +402,7 @@ namespace _qrbp_{
     }
 
     // Code written by Giri Mugundan Kumar to switch states - yet to be debugged
-    inline void update_states_to_biplane_quaternion_gmk(const Eigen::Quaterniond q_q, const Vector3d omega
+    inline void update_states_to_biplane_quaternion_gmk(const Eigen::Quaterniond q_q, const Vector3d omega,
                                                         Vector3d& eta_b, Vector3d& omega_b)
     {
         // Pitch 90 degrees about the y axis to get the new quaternion in biplane frame
@@ -446,7 +446,7 @@ namespace _qrbp_{
         if (fabs(eta_b(1) - M_PI / 2) < 1.0e-3) {
             eta_b(0) = 0.0; // Roll
             eta_b(2) = atan2(dcm12, dcm02); // Yaw
-        } else if (fabs(output[1] + M_PI / 2) < 1.0e-3) {
+        } else if (fabs(eta_b(1) + M_PI / 2) < 1.0e-3) {
             eta_b(0) = 0.0; // Roll
             eta_b(2) = atan2(-dcm12, -dcm02); // Yaw
         } else {
@@ -460,7 +460,7 @@ namespace _qrbp_{
     }
 
     // Code from the PX4 Repository to switch states - might need debugging
-    inline void update_states_to_biplane_quaternions(const Eigen::Quaterniond q_q, const Vector3d eta_q, const Vector3d omega, 
+    inline void update_states_to_biplane_quaternions(const Eigen::Quaterniond q_q, const Vector3d omega, 
                                                      Vector3d& eta_b, Vector3d& omega_b)
     {
         // Modified from pixhawk code that constructs a dcm matrix from quaternion     
