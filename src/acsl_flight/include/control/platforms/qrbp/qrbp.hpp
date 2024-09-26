@@ -277,9 +277,14 @@ namespace _qrbp_{
                                         0.0, 1.0,  0.0,
                                         1.0, 0.0,  0.0).finished();
 
+    // Quaternion that denotes a pitch of 90 degress about an axis and it's inverse
+    const Eigen::Quaterniond PITCH_90 = Eigen::Quaterniond(cos(90*DEG2RAD/2.0), 0.0, sin(90*DEG2RAD/2.0), 0.0);
+    const Eigen::Quaterniond PITCH_90_INV = PITCH_90.inverse();
+
     // Inline function to compute the switch from Quadcopter mode to Biplane Mode and vice versa
     inline void QRBPswitchFun(double pitch, bool& is_biplane, bool& mnt_btn)
     {
+        // Uncomment based on your requirement
 
         // Code to switch in both directions of flight.
         // double abs_pitch = abs(pitch);
@@ -299,7 +304,7 @@ namespace _qrbp_{
         //     mnt_btn = false;
         // }
 
-        // For debugging. we only switch in the forward direction
+        // Code to switch in forward direction of flight.
         if (pitch <= -AoS && !is_biplane)
         {
             is_biplane = true;
@@ -396,6 +401,65 @@ namespace _qrbp_{
         omega_b = R_Jq_Jb * omega;
     }
 
+    // Code written by Giri Mugundan Kumar to switch states - yet to be debugged
+    inline void update_states_to_biplane_quaternion_gmk(const Eigen::Quaterniond q_q, const Vector3d omega
+                                                        Vector3d& eta_b, Vector3d& omega_b)
+    {
+        // Pitch 90 degrees about the y axis to get the new quaternion in biplane frame
+        Eigen::Quaterniond q_b = q_q*PITCH_90_INV;
+
+        // Compute elements of Direction Cosine Matrix (DCM) from quaternion
+        double a = q_b.w();
+        double b = q_b.x();
+        double c = q_b.y();
+        double d = q_b.z();
+        double aa = a * a;
+        double ab = a * b;
+        double ac = a * c;
+        double ad = a * d;
+        double bb = b * b;
+        double bc = b * c;
+        double bd = b * d;
+        double cc = c * c;
+        double cd = c * d;
+        double dd = d * d;
+
+        // Compute DCM elements
+        double dcm00 = aa + bb - cc - dd;
+        // double dcm01 = 2 * (bc - ad); // not needed by the algorithm
+        double dcm02 = 2 * (ac + bd);
+        double dcm10 = 2 * (bc + ad);
+        // double dcm11 = aa - bb + cc - dd; // not needed by the algorithm
+        double dcm12 = 2 * (cd - ab);
+        double dcm20 = 2 * (bd - ac);
+        double dcm21 = 2 * (ab + cd);
+        double dcm22 = aa - bb - cc + dd;
+
+        // Clamp the value of dcm20 to the range [-1, 1] to avoid domain errors with asinf
+        if (dcm20 < -1.0) dcm20 = -1.0;
+        if (dcm20 > 1.0) dcm20 = 1.0;
+
+        // Compute the Euler angles from DCM
+        eta_b(1) = asin(-dcm20); // Pitch
+
+        // Handle gimbal lock cases
+        if (fabs(eta_b(1) - M_PI / 2) < 1.0e-3) {
+            eta_b(0) = 0.0; // Roll
+            eta_b(2) = atan2(dcm12, dcm02); // Yaw
+        } else if (fabs(output[1] + M_PI / 2) < 1.0e-3) {
+            eta_b(0) = 0.0; // Roll
+            eta_b(2) = atan2(-dcm12, -dcm02); // Yaw
+        } else {
+            eta_b(0) = atan2(dcm21, dcm22); // Roll
+            eta_b(2) = atan2(dcm10, dcm00); // Yaw
+        }
+
+        // Compute the angular velocities in the biplane frame
+        omega_b = R_Jq_Jb * omega;
+
+    }
+
+    // Code from the PX4 Repository to switch states - might need debugging
     inline void update_states_to_biplane_quaternions(const Eigen::Quaterniond q_q, const Vector3d eta_q, const Vector3d omega, 
                                                      Vector3d& eta_b, Vector3d& omega_b)
     {

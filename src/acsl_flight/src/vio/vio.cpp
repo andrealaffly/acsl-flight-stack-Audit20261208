@@ -467,39 +467,24 @@ void VioT265Node::process_and_publish(const rs2::pose_frame & pose)
 	vio_im.control_time = vehicle_ptr->get_controltime();
 	
 	// ------------------------  Translational
-	// Cache the position data with respect to the c frame that is mounted at a specified orientation w.r.t 
-	// the body frame (NED)
-	position_c << -data.translation.z, 
+	// Translational data from the T265 is not rotated accourding to our mounting orientation. Therefore go from
+	// T265 frame to C, the frame analogous to the body frame (NED)
+	position_C << -data.translation.z, 
 								 data.translation.x,
 								-data.translation.y;
 	
-	// Cache the velocity data with respect to the c frame that is mounted at a specified orientation w.r.t 
-	// the body frame (NED)
-	velocity_c << -data.velocity.z, 
+	// Translational data from the T265 is not rotated accourding to our mounting orientation. Therefore go from
+	// T265 frame to C, the frame analogous to the body frame (NED)
+	velocity_C << -data.velocity.z, 
 								 data.velocity.x,
 								-data.velocity.y;
 
-	// Cache the acceleration data with respect to the c frame that is mounted at a specified orientation w.r.t 
-	// the body frame (NED)
-	velocity_c << -data.acceleration.z, 
-								 data.acceleration.x,
-								-data.acceleration.y;
+	// Translational data from the T265 is not rotated accourding to our mounting orientation. Therefore go from
+	// T265 frame to C, the frame analogous to the body frame (NED)
+	acceleration_C << -data.acceleration.z, 
+								 		 data.acceleration.x,
+										-data.acceleration.y;
 	
-	// Rotate the position in frame c to frame C
-	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
-	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
-	position_C = R_c_C*position_c;
-
-	// Rotate the velocity in frame c to frame C
-	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
-	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
-	velocity_C = R_c_C*velocity_c;
-
-	// Rotate the acceleration in frame c to frame C
-	// ---C frame is the analogous to the body frame (NED) and while the body frame is centered at the center of mass,
-	// 		this frame is shifted in x,y,z and positioned at center of the pose frame (VR frame) of the camera. 
-	acceleration_C = R_c_C*acceleration_c;
-
 	// Assign the translational states.
 	vio_im.x = position_C(0);
 	vio_im.y = position_C(1);
@@ -608,7 +593,7 @@ void VioT265Node::process_and_publish(const rs2::pose_frame & pose)
   out.velocity_variance = {0,0,0};
 
 	// Publish the message
-	if (!VALIDATE_VIO) { vio_publisher_->publish(out); } 
+	vio_publisher_->publish(out);
 
 	// Log the data
   logLogData();

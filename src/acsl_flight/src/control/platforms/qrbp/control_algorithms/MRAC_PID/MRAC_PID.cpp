@@ -230,7 +230,9 @@ void mrac_pid::update(double time,
     cim.q.z() = q3;
 
     // Update the states to biplane mode. This function uses quaternions and tested code for gimbal locks
-    update_states_to_biplane_quaternions(cim.q, cim.eta_rot_q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
+    // Look at qrbp.hpp for more methods
+    // update_states_to_biplane_quaternions(cim.q, cim.eta_rot_q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
+    update_states_to_biplane_quaternion_gmk(cim.q, cim.omega_rot_q, cim.eta_rot_b, cim.omega_rot_b);
 
     // 2. Check if you are in biplane or Quadcopter mode ---------------------------
     QRBPswitchFun(pitch, is_biplane, momentary_button);

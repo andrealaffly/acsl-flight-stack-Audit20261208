@@ -81,9 +81,6 @@ namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;
 using LNI = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
 
-// Define for validation
-#define VALIDATE_VIO true
-
 // Use the namespace _flightstack_ for the global functions
 using namespace _flightstack_;
 
@@ -222,11 +219,8 @@ class VioT265Node final
 		void logLogData();
 
 		// Quaternions to transform rotation
-		Vector3f position_c;
 		Vector3f position_C;
-		Vector3f velocity_c;
 		Vector3f velocity_C;
-		Vector3f acceleration_c;
 		Vector3f acceleration_C;
 		Vector3f angular_velocity_c;
 		Vector3f angular_velocity_C;
