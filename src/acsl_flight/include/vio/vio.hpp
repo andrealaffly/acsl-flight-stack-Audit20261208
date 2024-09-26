@@ -219,11 +219,8 @@ class VioT265Node final
 		void logLogData();
 
 		// Quaternions to transform rotation
-		Vector3f position_c;
 		Vector3f position_C;
-		Vector3f velocity_c;
 		Vector3f velocity_C;
-		Vector3f acceleration_c;
 		Vector3f acceleration_C;
 		Vector3f angular_velocity_c;
 		Vector3f angular_velocity_C;
