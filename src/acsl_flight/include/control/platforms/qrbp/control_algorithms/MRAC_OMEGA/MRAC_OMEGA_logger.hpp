@@ -51,7 +51,7 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #ifndef CONTROLLERS_MRAC_OMEGA_LOGGER_HPP_
 #define CONTROLLERS_MRAC_OMEGA_LOGGER_HPP_
 
-#include "MRAC_OMEGA_members.hpp"     // Include for all the members of the PID class
+#include "MRAC_OMEGA_members.hpp"     // Include for all the members of the MRAC_OMEGA class
 #include "flight_log.hpp"             // Include for the virtual class for logging
 #include "global_helpers.hpp"         // Include for the logging functionality
 

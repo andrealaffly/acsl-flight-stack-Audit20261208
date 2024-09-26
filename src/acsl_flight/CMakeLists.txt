@@ -61,50 +61,53 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${realsense_INCLUDE_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/json/include/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/eigen/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/io_context/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_driver/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vio/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flight_log/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_params/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/user_defined_trajectory_base/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/io_context/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_driver/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vio/    
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vehicle_class/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_params/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/piecewise_polynomial_trajectory/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/                  
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/aerodynamics/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/MRAC_PID/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/PID_OMEGA/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/qrbp/control_algorithms/MRAC_OMEGA/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/rostestdrone/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/control/platforms/rostestdrone/control_algorithms/PID/)
 
 # add source files
 set(SOURCES
-  src/flight_main/flight_main.cpp
-  src/flight_bridge/flight_bridge.cpp
-  src/read_pix/read_pix.cpp
-  src/control/control.cpp
-  src/vehicle_class/vehicle_class.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
   src/mocap/io_context/io_context.cpp
   src/mocap/udp_driver/udp_driver.cpp
   src/mocap/udp_socket/udp_socket.cpp
   src/mocap/mocap.cpp
   src/vio/vio.cpp
+  src/flight_main/flight_main.cpp
+  src/flight_bridge/flight_bridge.cpp
+  src/read_pix/read_pix.cpp
+  src/vehicle_class/vehicle_class.cpp
+  src/control/control.cpp
   src/flight_params/flight_params.cpp
   src/piecewise_polynomial_trajectory/piecewise_polynomial_trajectory.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID.cpp
   src/control/platforms/qrbp/control_algorithms/PID/PID_logger.cpp
   src/control/platforms/qrbp/control_algorithms/PID_OMEGA/PID_OMEGA.cpp
   src/control/platforms/qrbp/control_algorithms/PID_OMEGA/PID_OMEGA_logger.cpp
+  src/control/platforms/qrbp/control_algorithms/MRAC_OMEGA/MRAC_OMEGA.cpp
+  src/control/platforms/qrbp/control_algorithms/MRAC_OMEGA/MRAC_OMEGA_logger.cpp
   src/control/platforms/qrbp/control_algorithms/MRAC_PID/MRAC_PID.cpp
   src/control/platforms/qrbp/control_algorithms/MRAC_PID/MRAC_PID_logger.cpp
   src/control/platforms/rostestdrone/control_algorithms/PID/PID_TD.cpp

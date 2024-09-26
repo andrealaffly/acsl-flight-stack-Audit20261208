@@ -98,7 +98,7 @@ void mrac_omega::read_params(const std::string& jsonFile) {
 	cip.Gamma_x_rot = jsonToScaledMatrix<double, 3, 3>(j["ROTATIONAL"]["Gamma_x_rotational"]);
 	cip.Gamma_r_rot = jsonToScaledMatrix<double, 3, 3>(j["ROTATIONAL"]["Gamma_r_rotational"]);
 	cip.Gamma_Theta_rot = jsonToScaledMatrix<double, 12, 12>(j["ROTATIONAL"]["Gamma_Theta_rotational"]);
-	cip.Q_rot = jsonToScaledMatrix<double, 6, 6>(j["ROTATIONAL"]["Q_rotational"]);
+	cip.Q_rot = jsonToScaledMatrix<double, 3, 3>(j["ROTATIONAL"]["Q_rotational"]);
 	
 }
 
