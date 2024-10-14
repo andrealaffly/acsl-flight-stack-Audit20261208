@@ -41,8 +41,8 @@ namespace _control_
     /***********************************************************************************************/
     /*                                  NODE CONSTRUCTOR                                           */
     /***********************************************************************************************/
-    controlNode::controlNode(vehicle_states* d, flight_params* p)
-    : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p), controller_(p)
+    controlNode::controlNode(vehicle_states* d, flight_params* p, const std::string & global_log_dir)
+    : rclcpp::Node("control_node"), vehicle_ptr(d), flight_params_ptr(p), controller_(p, global_log_dir)
     {
         /// Set offboard flag to 0.
         offboard_flag_ = 0; 

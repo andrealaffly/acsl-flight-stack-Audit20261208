@@ -71,7 +71,7 @@ class mrac_omega : public controller_base
 {
 	public:
 		// Constructor 
-		mrac_omega(flight_params* p);
+		mrac_omega(flight_params* p, const std::string & controller_log_dir_);
 
 		// Destructor
 		~mrac_omega();
@@ -111,6 +111,9 @@ class mrac_omega : public controller_base
 		void read_params(const std::string& jsonFile);
 		void init();
 
+		// Piecewise polynomial trajectory object
+		piecewise_polynomial_trajectory ud;
+
 		// Initilaize the logger
 		mrac_omega_logger logger;
 
@@ -120,22 +123,19 @@ class mrac_omega : public controller_base
 		rk4_array<double, NSI> dy;
 
 		// Define the model
-        void model(const rk4_array<double, NSI> &y, rk4_array<double, NSI> &dy, double t);
+		void model(const rk4_array<double, NSI> &y, rk4_array<double, NSI> &dy, double t);
 
-        // Create a RungeKutta object.
-        boost::numeric::odeint::runge_kutta4<rk4_array<double, NSI>> rk4;
+		// Create a RungeKutta object.
+		boost::numeric::odeint::runge_kutta4<rk4_array<double, NSI>> rk4;
 
-		  // Define the internal parameter members of the controller 
-        controller_internal_paramters cip;
+		// Define the internal parameter members of the controller 
+		controller_internal_paramters cip;
 
-        // Define the internal members of the controller
-        controller_internal_members cim;   
+		// Define the internal members of the controller
+		controller_internal_members cim;   
 
-        // Define the internal integrated state members of the controller
-        controller_integrated_state_members csm; 
-
-        // Piecewise polynomial trajectory object
-        piecewise_polynomial_trajectory ud;
+		// Define the internal integrated state members of the controller
+		controller_integrated_state_members csm; 
 
 	private:
         // Function to compute the outer loop regressor vector

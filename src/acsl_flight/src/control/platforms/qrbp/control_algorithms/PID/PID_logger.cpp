@@ -53,7 +53,9 @@ namespace _qrbp_{
 namespace _pid_{
 
 pid_logger::pid_logger(controller_internal_members* cim, controller_integrated_state_members* csm, 
-                       Eigen::Vector<float, 8>* control_input) : CIM(cim), CSM(csm), cntrl_input(control_input)
+                       Eigen::Vector<float, 8>* control_input, const std::string & controller_log_dir_) : 
+                       CIM(cim), CSM(csm), cntrl_input(control_input),
+                       flight_run_log_directory(controller_log_dir_)
 {
     // Initilize the logging from blackbox class.
     if(logInitLogging()) {FLIGHTSTACK_INFO("pid Logger Created");};
@@ -138,36 +140,6 @@ void pid_logger::logInitHeaders() {
 // Implementing virtual functions from Blackbox
 bool pid_logger::logInitLogging() {
     try {
-        // Get the current time and date
-        auto now = std::chrono::system_clock::now();
-        std::time_t now_c = std::chrono::system_clock::to_time_t(now);
-
-        // Get the current date in the desired format
-        std::stringstream date_ss;
-        date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
-        std::string current_date = date_ss.str();
-
-        // Create the directory path for the logs
-        std::string log_directory = "./src/acsl_flight/flight_log/qrbp/" + current_date;
-
-        // Check if the directory exists, and create it if it doesn't
-        if (!std::filesystem::exists(log_directory)) {
-          std::filesystem::create_directories(log_directory);
-        }
-
-        // Get the current time in the desired format
-        std::stringstream time_ss;
-        time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
-        std::string current_time = time_ss.str();
-
-        // Create the directory path for the flight run logs
-        std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
-
-        // Check if the directory exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_log_directory)) {
-          std::filesystem::create_directories(flight_run_log_directory);
-        }
-
         // Create the directory path for the controller specific flight run logs
         std::string flight_run_controller_specific_directory = flight_run_log_directory + "/" + "PID";
 

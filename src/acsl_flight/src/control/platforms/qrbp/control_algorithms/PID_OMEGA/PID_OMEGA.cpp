@@ -54,7 +54,8 @@ namespace _qrbp_{
 namespace _pid_omega_{
 
 // Constructor - Take care to initialize the logger
-pid_omega::pid_omega(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
+pid_omega::pid_omega(flight_params* p, const std::string & controller_log_dir_) :
+           controller_base(p), ud(p), logger(&cim, &csm, &control_input, controller_log_dir_) {
 
     // Reading in the parameters
     read_params("./src/acsl_flight/params/control_algorithms/qrbp/PID_OMEGA/gains_PID_OMEGA.json");

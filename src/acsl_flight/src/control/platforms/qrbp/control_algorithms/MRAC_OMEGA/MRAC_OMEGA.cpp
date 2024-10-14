@@ -54,7 +54,8 @@ namespace _qrbp_{
 namespace _mrac_omega_{
 
 // Concstructor - Take care to initilaize the logger
-mrac_omega::mrac_omega(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
+mrac_omega::mrac_omega(flight_params* p, const std::string & controller_log_dir_) : 
+						controller_base(p), ud(p), logger(&cim, &csm, &control_input, controller_log_dir_) {
 
 	// Reading in the paramters
 	read_params("./src/acsl_flight/params/control_algorithms/qrbp/MRAC_OMEGA/gains_MRAC_OMEGA.json");

@@ -71,7 +71,7 @@ class mrac_pid : public controller_base
 {
   public:
     // Constructor
-    mrac_pid(flight_params* p);
+    mrac_pid(flight_params* p, const std::string & controller_log_dir_);
 
     // Destructor
     ~mrac_pid();
@@ -114,6 +114,9 @@ class mrac_pid : public controller_base
     // Function to reset the integrator states
     void reset_integrator_states();
 
+    // Piecewise polynomial trajectory object
+    piecewise_polynomial_trajectory ud;
+
     // Initialize the logger
     mrac_pid_logger logger;
 
@@ -139,9 +142,6 @@ class mrac_pid : public controller_base
 
     // Define the internal integrated state members of the controller
     controller_integrated_state_members csm; 
-
-    // Piecewise polynomial trajectory object
-    piecewise_polynomial_trajectory ud;
 
   private:
     // Function to compute the outer loop regressor vector

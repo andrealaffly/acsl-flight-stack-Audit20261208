@@ -72,7 +72,7 @@ class controlNode : public rclcpp::Node
 public:
   /// rclcpp::Node needs a default constructor. 
   /// Therefore we implement passing of the vehicle states like so
-  controlNode(vehicle_states* d, flight_params* p);
+  controlNode(vehicle_states* d, flight_params* p, const std::string & global_log_dir);
 
   virtual ~controlNode() = default;
 

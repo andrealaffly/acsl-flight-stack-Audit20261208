@@ -50,7 +50,8 @@ namespace _rostestdrone_{
 namespace _pid_{
 
 // Constructor - Take care to initialize the logger
-pid::pid(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
+pid::pid(flight_params* p, const std::string & controller_log_dir_) : 
+     controller_base(p), ud(p), logger(&cim, &csm, &control_input, controller_log_dir_) {
     
     // Reading in the parameters
     read_params("./src/acsl_flight/params/control_algorithms/rostestdrone/PID/gains_PID.json");

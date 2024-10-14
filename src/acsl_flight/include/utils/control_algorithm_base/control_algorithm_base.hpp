@@ -105,7 +105,6 @@ class controller_base
         float get_t6() const { return control_input(5);}
         float get_t7() const { return control_input(6);}
         float get_t8() const { return control_input(7);}
-
         
     protected:
         // Thrust values - Control Input from the controller.
@@ -114,7 +113,6 @@ class controller_base
         // Instance of the flight_params_ptr to point to the flight_parameter object in
         // flight_main.cpp
         flight_params* flight_params_ptr;      
-
 };
 
 } // namespace _control_algorithm_base_

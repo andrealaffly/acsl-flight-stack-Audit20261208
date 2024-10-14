@@ -88,7 +88,7 @@ void flight_bridge::init()
         auto read_odometry_node = std::make_shared<_read_pix_::read_odometryNode>(&vehicle, flight_params_ptr);
         // create control  node and pass the address to the vehicle object in flight_bridge.hpp and the pointer
         // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
-        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr);
+        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr, global_log_dir);
         
         // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
         // Create a single IoContext and pin it on cpu 3.
@@ -187,7 +187,7 @@ void flight_bridge::init()
         auto read_odometry_node = std::make_shared<_read_pix_::read_odometryNode>(&vehicle, flight_params_ptr);
         // create control node and pass the address to the vehicle object in flight_bridge.hpp and the pointer
         // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
-        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr);
+        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr, global_log_dir);
         // create vio node and pass the address to the vehicle object in flight_bridge.hpp
         auto vio_node = std::make_shared<_t265_::_vio_::VioT265Node>(&vehicle, global_log_dir);
 
@@ -281,7 +281,7 @@ void flight_bridge::init()
         auto read_odometry_node = std::make_shared<_read_pix_::read_odometryNode>(&vehicle, flight_params_ptr);
         // create control  node and pass the address to the vehicle object in flight_bridge.hpp and the pointer
         // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
-        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr);
+        auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr, global_log_dir);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
         // Add the odometry node to the odometry executor

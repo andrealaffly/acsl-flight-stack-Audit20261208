@@ -54,7 +54,8 @@ namespace _qrbp_{
 namespace _mrac_pid_{
 
 // Constructor - Take care to initialize the logger
-mrac_pid::mrac_pid(flight_params* p) : logger(&cim, &csm, &control_input), controller_base(p), ud(p) {
+mrac_pid::mrac_pid(flight_params* p, const std::string & controller_log_dir_) :
+          controller_base(p), ud(p), logger(&cim, &csm, &control_input, controller_log_dir_) {
     
     // Reading in the parameters
     read_params("./src/acsl_flight/params/control_algorithms/qrbp/MRAC_PID/gains_MRAC_PID.json");

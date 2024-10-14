@@ -66,7 +66,10 @@ class pid_omega_logger : public blackbox
 {
     public:
         // Constructor
-        pid_omega_logger(controller_internal_members* cim, controller_integrated_state_members* csm, Eigen::Vector<float, 8>* control_input);
+        pid_omega_logger(controller_internal_members* cim, 
+                         controller_integrated_state_members* csm,
+                         Eigen::Vector<float, 8>* control_input,
+                         const std::string & controller_log_dir_);
 
         // Implementing functions from blackbox
         void logInitHeaders();
@@ -82,6 +85,9 @@ class pid_omega_logger : public blackbox
 
     // Control input vector
     Eigen::Vector<float, 8>* cntrl_input;
+
+    // Global Log directory
+    std::string flight_run_log_directory;
 };
 
 } // namespace _pid_omega_
