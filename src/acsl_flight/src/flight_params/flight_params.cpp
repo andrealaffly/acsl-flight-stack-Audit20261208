@@ -55,6 +55,9 @@ namespace _flight_params_
         read.mocap = j["FlightMainParams"]["mocap"];
         read.vio = j["FlightMainParams"]["vio"];
         read.controller_rate = j["FlightMainParams"]["controller_rate"];
+        read.debug_fusion = j["FlightMainParams"]["debug_fusion"];
+        read.fuse_vio_debug = j["FlightMainParams"]["fuse_vio_debug"];
+        read.fuse_mocap_debug = j["FlightMainParams"]["fuse_mocap_debug"];
 
         // Read in the trajectory info from the trajectory file.
         read.traj_params = readTrajectoryConfig(read.user_defined_trajectory_file);
@@ -71,20 +74,45 @@ namespace _flight_params_
         // Disarm after the flight ends. this will be a second after landing.
         read.end_time = read.landing_end_time + 1.0;
 
-        // Error Statement - If Mocap is true and vio is also true stop the code
-        if (read.vio && read.mocap)
+        if (read.debug_fusion)
         {
-            FLIGHTSTACK_ERROR("Both VIO and Mocap are active. Pick one fusion method. Terminating program.");            
-        }
-        else if (!read.vio && !read.mocap)
-        {
-            FLIGHTSTACK_WARNING("NO VIO and NO Mocap threads active. Make sure your GPS is functional.");
+            // Error Statement - If Mocap is true and vio is also true stop the code
+            if (read.fuse_vio_debug && read.fuse_mocap_debug)
+            {
+                FLIGHTSTACK_ERROR("Both VIO and Mocap are active. Pick one fusion method. Terminating program."); 
+            }
+            else
+            {
 
-            // sleep for 4s so that the user can see the warning message
-            // Countdown loop till flight start
-            for (int i = COUNTDOWN_TO_FLIGHT_NO_VISION; i > 0; --i) { 
-                std::cout << COLOR_ORANGE << "\r" << "FLIGHT STARTS IN: " << i << COLOR_RESET << std::flush;   // Overwrite the line
-                usleep(1000000); // Sleep for 1,000,000 microseconds (1 second)
+                FLIGHTSTACK_WARNING("FLIGHTSTACK IN DEBUG FUSION MODE. LOGGING BOTH VIO AND MOCAP BUT FUSING ONLY ONE.");
+                FLIGHTSTACK_WARNING("FUSING MOCAP", read.fuse_mocap_debug);
+                FLIGHTSTACK_WARNING("FUSING VIO", read.fuse_vio_debug);
+                // sleep for 4s so that the user can see the warning message
+                // Countdown loop till flight start
+                for (int i = COUNTDOWN_TO_FLIGHT_NO_VISION; i > 0; --i) { 
+                    std::cout << COLOR_ORANGE << "\r" << "FLIGHT STARTS IN: " << i << COLOR_RESET << std::flush;   // Overwrite the line
+                    usleep(1000000); // Sleep for 1,000,000 microseconds (1 second)
+                }
+
+            }
+        }
+        else
+        {
+            // Error Statement - If Mocap is true and vio is also true stop the code
+            if (read.vio && read.mocap)
+            {
+                FLIGHTSTACK_ERROR("Both VIO and Mocap are active. Pick one fusion method. Terminating program.");            
+            }
+            else if (!read.vio && !read.mocap)
+            {
+                FLIGHTSTACK_WARNING("NO VIO and NO Mocap threads active. Make sure your GPS is functional.");
+
+                // sleep for 4s so that the user can see the warning message
+                // Countdown loop till flight start
+                for (int i = COUNTDOWN_TO_FLIGHT_NO_VISION; i > 0; --i) { 
+                    std::cout << COLOR_ORANGE << "\r" << "FLIGHT STARTS IN: " << i << COLOR_RESET << std::flush;   // Overwrite the line
+                    usleep(1000000); // Sleep for 1,000,000 microseconds (1 second)
+                }
             }
         }
 
@@ -135,6 +163,18 @@ namespace _flight_params_
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "VIO:" << COLOR_RESET
                   << (run_params.vio ? COLOR_GREEN : COLOR_RED)
                   << (run_params.vio ? "YES" : "NO") << COLOR_RESET << std::endl;
+
+        std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "DEBUG FUSION MODE:" << COLOR_RESET
+                  << (run_params.debug_fusion ? COLOR_GREEN : COLOR_RED)
+                  << (run_params.debug_fusion ? "YES" : "NO") << COLOR_RESET << std::endl;
+
+        std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "DEBUG FUSE MOCAP:" << COLOR_RESET
+                  << (run_params.fuse_mocap_debug ? COLOR_GREEN : COLOR_RED)
+                  << (run_params.fuse_mocap_debug ? "YES" : "NO") << COLOR_RESET << std::endl;
+
+        std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "DEBUG FUSE VIO:" << COLOR_RESET
+                  << (run_params.fuse_vio_debug ? COLOR_GREEN : COLOR_RED)
+                  << (run_params.fuse_vio_debug ? "YES" : "NO") << COLOR_RESET << std::endl;
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "CONTROLLER PERIOD:" << COLOR_RESET
                   << COLOR_GREEN << run_params.controller_rate << "ms" << COLOR_RESET << std::endl;

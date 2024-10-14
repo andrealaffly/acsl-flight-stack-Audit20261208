@@ -184,11 +184,12 @@ void VioT265Node::logLogData() {
 /// \brief Constructor which accepts pointers for the vio node
 /// \param[in] pointer to vehicle states in flight_bridge
 /// \param[in] string to the global flight run directory
-VioT265Node::VioT265Node(vehicle_states* d, const std::string & global_log_dir)
+VioT265Node::VioT265Node(vehicle_states* d, const std::string & global_log_dir, flight_params* p)
 : lc::LifecycleNode("vio_node"),
 	vehicle_ptr(d),
 	vio_im{},			// Aggregate initialization sets all members to zero
-	flight_run_log_directory(global_log_dir)
+	flight_run_log_directory(global_log_dir),
+	flight_params_ptr(p)
 {
 	// Initialize the logging
 	if(logInitLogging()) {RCLCPP_INFO(this->get_logger(), "VIO LOGGER CREATED");};	
@@ -550,8 +551,8 @@ void VioT265Node::process_and_publish(const rs2::pose_frame & pose)
   out.orientation_variance = {0,0,0};
   out.velocity_variance = {0,0,0};
 
-	// Publish the message
-	vio_publisher_->publish(out);
+	// Publish the message if the debug mode is set to fusion
+	if (flight_params_ptr->fuse_vio_debug) { vio_publisher_->publish(out); }
 
 	// Log the data
   logLogData();

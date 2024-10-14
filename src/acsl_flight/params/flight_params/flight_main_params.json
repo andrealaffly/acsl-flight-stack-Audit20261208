@@ -3,10 +3,13 @@
 		"arm_time": 5,
 		"min_thrust_after_arm": 0.05,
 		"start_time": 10,
-		"user_defined_trajectory_file": "forward_trajectory_0p38.json",
+		"user_defined_trajectory_file": "takeoff_1meter.json",
 		"hover_after_trajectory_time_seconds": 3.0,
-		"mocap": true,
+		"mocap": false,
 		"vio": false,
-		"controller_rate": 10
+		"controller_rate": 10,
+		"debug_fusion": true,
+		"fuse_vio_debug": true,
+		"fuse_mocap_debug": false
 	}
 }

@@ -114,6 +114,15 @@ struct flight_params {
 
     // 11. Flight End time
     double end_time;      
+
+    // 12. Debug fusion mode
+    bool debug_fusion;
+
+    // 13. Fuse VIO;
+    bool fuse_vio_debug;
+
+    // 14. Fuse MOCAP;
+    bool fuse_mocap_debug;
 };
 
 namespace _flight_params_

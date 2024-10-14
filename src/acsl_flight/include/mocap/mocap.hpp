@@ -60,6 +60,7 @@
 #include "control_config.hpp"                     // Include this for creating the logging file.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.            
 #include "global_helpers.hpp"                     // Include for the flightstack global functions
+#include "flight_params.hpp"                      // Include for the flight parameters
 
 #include <chrono>
 #include <memory>
@@ -134,7 +135,8 @@ public:
     /// \param[in] ctx A shared IoContext
     /// \param[in] pointer to vehicle states in flight_bridge
     /// \param[in] string to the global flight run directory
-    UdpReceiverNode(const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir);
+    /// \param[in] pointer to the flight parameters in flight_main
+    UdpReceiverNode(const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir, flight_params* p);
 
     /// \brief Destructor - required to manage owned IoContext
     ~UdpReceiverNode();
@@ -199,6 +201,9 @@ private:
     /// \brief Directory for logging mocap data
     std::string flight_run_log_directory;
 
+    /// Instance of the flight_params_ptr to point to the flight_parameter object in
+    /// flight_main.cpp
+    flight_params* flight_params_ptr;
 
 };  
 

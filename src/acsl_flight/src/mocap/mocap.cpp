@@ -168,11 +168,12 @@ void UdpReceiverNode::logLogData() {
 /// \param[in] pointer to vehicle states in flight_bridge    
 /// \param[in] string to the global flight run directory
 UdpReceiverNode::UdpReceiverNode(
-  const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir)
+  const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir, flight_params* p)
 : lc::LifecycleNode("udp_receiver_node"),
   m_udp_driver{new UdpDriver(ctx)},
   vehicle_ptr(d),
-  flight_run_log_directory(global_log_dir)
+  flight_run_log_directory(global_log_dir),
+  flight_params_ptr(p)
 {
   // Initialize the logging
   if(logInitLogging()) {FLIGHTSTACK_INFO("Mocap Logger Created");};
@@ -352,8 +353,8 @@ void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
   out.orientation_variance = {0,0,0};
   out.velocity_variance = {0,0,0};
 
-  // Publish the message
-  mocap_publisher_->publish(out);
+  // Publish the message if the debug mode is set to fusion
+  if (flight_params_ptr->fuse_mocap_debug){ mocap_publisher_->publish(out); }
 
   // Log the data
   logLogData();

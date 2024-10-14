@@ -61,6 +61,7 @@
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.
 #include "global_helpers.hpp" 										// Include for the flightstack global functions
 #include "helper_functions.hpp" 									// Include for rotation matrix support
+#include "flight_params.hpp"                      // Include for the flight parameters
 
 #include <chrono>
 #include <memory>
@@ -154,7 +155,8 @@ class VioT265Node final
 		/// \brief Constructor 
 		/// \param[in] pointer to vehicle states in flight_bridge
 		/// \param[in] string to the global flight run directory
-		VioT265Node(vehicle_states* d, const std::string & global_log_dir);
+		/// \param[in] pointer to the flight parameters in flight_main
+		VioT265Node(vehicle_states* d, const std::string & global_log_dir, flight_params* p);
 
 		/// \brief Destructor - management at quit time
 		~VioT265Node();
@@ -232,6 +234,10 @@ class VioT265Node final
 
 		/// \brief Directory for logging mocap data
     std::string flight_run_log_directory;
+
+		/// Instance of the flight_params_ptr to point to the flight_parameter object in
+		/// flight_main.cpp
+		flight_params* flight_params_ptr;
 
 };
 
