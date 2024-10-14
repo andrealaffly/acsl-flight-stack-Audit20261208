@@ -90,36 +90,36 @@ void UdpReceiverNode::logInitHeaders() {
 // Implementing virtual functions from Blackbox
 bool UdpReceiverNode::logInitLogging() {
     try {
-        // Get the current time and date
-        auto now = std::chrono::system_clock::now();
-        std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+        // // Get the current time and date
+        // auto now = std::chrono::system_clock::now();
+        // std::time_t now_c = std::chrono::system_clock::to_time_t(now);
 
-        // Get the current date in the desired format
-        std::stringstream date_ss;
-        date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
-        std::string current_date = date_ss.str();
+        // // Get the current date in the desired format
+        // std::stringstream date_ss;
+        // date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
+        // std::string current_date = date_ss.str();
 
-        // Create the directory path for the logs
-        std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
-                                    + "/" + current_date;
+        // // Create the directory path for the logs
+        // std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
+        //                             + "/" + current_date;
 
-        // Check if the directory exists, and create it if it doesn't
-        if (!std::filesystem::exists(log_directory)) {
-          std::filesystem::create_directories(log_directory);
-        }
+        // // Check if the directory exists, and create it if it doesn't
+        // if (!std::filesystem::exists(log_directory)) {
+        //   std::filesystem::create_directories(log_directory);
+        // }
 
-        // Get the current time in the desired format
-        std::stringstream time_ss;
-        time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
-        std::string current_time = time_ss.str();
+        // // Get the current time in the desired format
+        // std::stringstream time_ss;
+        // time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
+        // std::string current_time = time_ss.str();
 
-        // Create the directory path for the flight run logs
-        std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
+        // // Create the directory path for the flight run logs
+        // std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
 
-        // Check if the directory exits, and create it if it doesn't
-        if (!std::filesystem::exists(flight_run_log_directory)) {
-          std::filesystem::create_directories(flight_run_log_directory);
-        }
+        // // Check if the directory exits, and create it if it doesn't
+        // if (!std::filesystem::exists(flight_run_log_directory)) {
+        //   std::filesystem::create_directories(flight_run_log_directory);
+        // }
 
         // Generate the log file name
         std::stringstream log_ss;
@@ -198,10 +198,11 @@ void UdpReceiverNode::logLogData() {
 /// \param[in] ctx A shared IoContext
 /// \param[in] pointer to vehicle states in flight_bridge    
 UdpReceiverNode::UdpReceiverNode(
-  const IoContext & ctx, vehicle_states* d)
+  const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir)
 : lc::LifecycleNode("udp_receiver_node"),
   m_udp_driver{new UdpDriver(ctx)},
-  vehicle_ptr(d)
+  vehicle_ptr(d),
+  flight_run_log_directory(global_log_dir)
 {
   // Initialize the logging
   if(logInitLogging()) {FLIGHTSTACK_INFO("Mocap Logger Created");};

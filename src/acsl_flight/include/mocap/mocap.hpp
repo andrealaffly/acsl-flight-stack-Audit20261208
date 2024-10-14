@@ -133,7 +133,8 @@ public:
     /// \brief Constructor which accepts IoContext
     /// \param[in] ctx A shared IoContext
     /// \param[in] pointer to vehicle states in flight_bridge
-    UdpReceiverNode(const IoContext & ctx, vehicle_states* d);
+    /// \param[in] string to the global flight run directory
+    UdpReceiverNode(const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir);
 
     /// \brief Destructor - required to manage owned IoContext
     ~UdpReceiverNode();
@@ -194,6 +195,9 @@ private:
     void logInitHeaders();
     bool logInitLogging();
     void logLogData();
+
+    /// \brief Directory for logging mocap data
+    std::string flight_run_log_directory;
 
 
 };  

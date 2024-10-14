@@ -258,7 +258,7 @@ class flight_bridge
         flight_params* flight_params_ptr;
 
         /// Instance of the global flight_run_directory
-        std::directory gloabl_run_log_directory;
+        std::string global_log_dir;
 };
 
 } // namespace _flight_bridge_

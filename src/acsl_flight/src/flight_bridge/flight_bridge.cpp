@@ -61,7 +61,7 @@ flight_bridge::flight_bridge(flight_params* p) : flight_params_ptr(p)
 {
     FLIGHTSTACK_INFO("Starting Flight Bridge");
     FLIGHTSTACK_INFO("Configuring Global Log Directory");
-    gloabl_run_log_directory = create_global_log_directory(platform_of_choice);     // From control_config.hpp
+    global_log_dir = create_global_log_directory(platform_of_choice);     // From control_config.hpp
     FLIGHTSTACK_INFO("Configured Global Log Directory");
 }
 
@@ -93,7 +93,7 @@ void flight_bridge::init()
         // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
         // Create a single IoContext and pin it on cpu 3.
         _drivers_::_common_::IoContext ctx{1,CPU_THREE}; 
-        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx, &vehicle);
+        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx, &vehicle, global_log_dir);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
         // Add the odometry node to the odometry executor
