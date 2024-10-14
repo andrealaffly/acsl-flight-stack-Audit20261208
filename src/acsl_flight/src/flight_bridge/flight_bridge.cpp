@@ -60,6 +60,9 @@ namespace _flight_bridge_{
 flight_bridge::flight_bridge(flight_params* p) : flight_params_ptr(p)
 {
     FLIGHTSTACK_INFO("Starting Flight Bridge");
+    FLIGHTSTACK_INFO("Configuring Global Log Directory");
+    gloabl_run_log_directory = create_global_log_directory(platform_of_choice);     // From control_config.hpp
+    FLIGHTSTACK_INFO("Configured Global Log Directory");
 }
 
 void flight_bridge::init()
