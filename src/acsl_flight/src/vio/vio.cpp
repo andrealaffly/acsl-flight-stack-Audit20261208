@@ -101,40 +101,40 @@ void VioT265Node::logInitHeaders() {
 // Implementing virtual functions from Blackbox
 bool VioT265Node::logInitLogging() {
 	try {
-		// Get the current time and date
-		auto now = std::chrono::system_clock::now();
-		std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+		// // Get the current time and date
+		// auto now = std::chrono::system_clock::now();
+		// std::time_t now_c = std::chrono::system_clock::to_time_t(now);
 
-		// Subtract 2 seconds from the vio logger as it takes roughly that much time to create 
-		// Needs a more concrete robust fix. But coding it right now as a temprory fix - Giri
-		now_c -= 2;
+		// // Subtract 2 seconds from the vio logger as it takes roughly that much time to create 
+		// // Needs a more concrete robust fix. But coding it right now as a temprory fix - Giri
+		// now_c -= 2;
 
-		// Get the current date in the desired format
-		std::stringstream date_ss;
-		date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
-		std::string current_date = date_ss.str();
+		// // Get the current date in the desired format
+		// std::stringstream date_ss;
+		// date_ss << std::put_time(std::localtime(&now_c), "%Y_%m_%d");   // Current date
+		// std::string current_date = date_ss.str();
 
-		// Create the directory path for the logs
-		std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
-                                + "/" + current_date;
+		// // Create the directory path for the logs
+		// std::string log_directory = "./src/acsl_flight/flight_log/" + std::string(platform_of_choice) 
+    //                             + "/" + current_date;
 
-		// Check if the directory exists, and create it if it doesn't
-		if (!std::filesystem::exists(log_directory)) {
-			std::filesystem::create_directories(log_directory);
-		}																
+		// // Check if the directory exists, and create it if it doesn't
+		// if (!std::filesystem::exists(log_directory)) {
+		// 	std::filesystem::create_directories(log_directory);
+		// }																
 
-		// Get the current time in the desired format
-		std::stringstream time_ss;
-		time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
-		std::string current_time = time_ss.str();
+		// // Get the current time in the desired format
+		// std::stringstream time_ss;
+		// time_ss << std::put_time(std::localtime(&now_c), "%H_%M_%S"); // Current time in hours and minutes
+		// std::string current_time = time_ss.str();
 
-		// Create the directory path for the flight run logs
-		std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
+		// // Create the directory path for the flight run logs
+		// std::string flight_run_log_directory = log_directory + "/" + "flight_run_" + current_time;
 
-		// Check if the directory exits, and create it if it doesn't
-		if (!std::filesystem::exists(flight_run_log_directory)) {
-			std::filesystem::create_directories(flight_run_log_directory);
-		}
+		// // Check if the directory exits, and create it if it doesn't
+		// if (!std::filesystem::exists(flight_run_log_directory)) {
+		// 	std::filesystem::create_directories(flight_run_log_directory);
+		// }
 
 		// Generate the log file name		
 		std::stringstream log_ss;
@@ -218,10 +218,12 @@ void VioT265Node::logLogData() {
 
 /// \brief Constructor which accepts pointers for the vio node
 /// \param[in] pointer to vehicle states in flight_bridge
-VioT265Node::VioT265Node(vehicle_states* d)
+/// \param[in] string to the global flight run directory
+VioT265Node::VioT265Node(vehicle_states* d, const std::string & global_log_dir)
 : lc::LifecycleNode("vio_node"),
 	vehicle_ptr(d),
-	vio_im{}			// Aggregate initialization sets all members to zero
+	vio_im{},			// Aggregate initialization sets all members to zero
+	flight_run_log_directory(global_log_dir)
 {
 	// Initialize the logging
 	if(logInitLogging()) {RCLCPP_INFO(this->get_logger(), "VIO LOGGER CREATED");};	

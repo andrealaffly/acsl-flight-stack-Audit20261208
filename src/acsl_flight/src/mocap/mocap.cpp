@@ -197,6 +197,7 @@ void UdpReceiverNode::logLogData() {
 /// \brief Constructor which accepts IoContext
 /// \param[in] ctx A shared IoContext
 /// \param[in] pointer to vehicle states in flight_bridge    
+/// \param[in] string to the global flight run directory
 UdpReceiverNode::UdpReceiverNode(
   const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir)
 : lc::LifecycleNode("udp_receiver_node"),

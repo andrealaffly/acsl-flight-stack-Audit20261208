@@ -189,7 +189,7 @@ void flight_bridge::init()
         // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
         auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr);
         // create vio node and pass the address to the vehicle object in flight_bridge.hpp
-        auto vio_node = std::make_shared<_t265_::_vio_::VioT265Node>(&vehicle);
+        auto vio_node = std::make_shared<_t265_::_vio_::VioT265Node>(&vehicle, global_log_dir);
 
         // Add the nodes instances to the executor --------------------------------------------- >>
         // Add the odometry node to the odometry executor

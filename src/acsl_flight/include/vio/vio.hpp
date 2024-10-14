@@ -153,7 +153,8 @@ class VioT265Node final
 	public:
 		/// \brief Constructor 
 		/// \param[in] pointer to vehicle states in flight_bridge
-		VioT265Node(vehicle_states* d);
+		/// \param[in] string to the global flight run directory
+		VioT265Node(vehicle_states* d, const std::string & global_log_dir);
 
 		/// \brief Destructor - management at quit time
 		~VioT265Node();
@@ -228,6 +229,9 @@ class VioT265Node final
 		Vector3f angular_acceleration_C;
 		Quaternionf t265_quaternion;
 		Quaternionf transformed_quaternion;
+
+		/// \brief Directory for logging mocap data
+    std::string flight_run_log_directory;
 
 };
 
