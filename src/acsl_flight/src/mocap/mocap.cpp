@@ -212,9 +212,19 @@ LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
   if (m_udp_driver) {
     RCLCPP_INFO(get_logger(), "UDP driver is initialized.");
   }
+  
+  // Create publisher for mocap to the pixhawk visual odometry topic
+  // mocap_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
+  //   "/fmu/in/vehicle_visual_odometry", rclcpp::QoS(100));
 
+  // Create a Sensor Data QoS profile - 285-330Hz is data frequency of MOCAP. Message every 3.51-3.03ms. 
+  // Therefore, we want to discard old messages in the queue.
+  rclcpp::QoS qos_settings = rclcpp::SensorDataQoS();  // Use default Sensor Data QoS profile
+	qos_settings.keep_last(1);  												 // Keep only the last message
+
+  // Create publisher for mocap to the pixhawk visual odometry topic
   mocap_publisher_ = this->create_publisher<px4_msgs::msg::VehicleOdometry>(
-    "/fmu/in/vehicle_visual_odometry", rclcpp::QoS(100));
+    "/fmu/in/vehicle_visual_odometry", qos_settings);
 
   try {
     
