@@ -287,10 +287,26 @@ void UdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
   FLIGHTSTACK_INFO("PixTime: ", mc_im.control_time);
-  std::cout << "Position (x, y, z): " << mc_im.x << ", " << mc_im.y << ", " << mc_im.z << std::endl;
-  std::cout << "Quaternion (q0, q1, q2, q3): " << mc_im.q0 << ", " << mc_im.q1 << ", " << mc_im.q2 << ", " << mc_im.q3 << std::endl;
-  std::cout << "Velocity (vx, vy, vz): " << mc_im.vx << ", " << mc_im.vy << ", " << mc_im.vz << std::endl;
-  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " << mc_im.rollspeed << ", " << mc_im.pitchspeed << ", " << mc_im.yawspeed << std::endl;  
+  std::cout << "Position (x, y, z): " 
+            << mc_im.x << ", " 
+            << mc_im.y << ", " 
+            << mc_im.z << std::endl;
+
+  std::cout << "Quaternion (q0, q1, q2, q3): " 
+            << mc_im.q0 << ", " 
+            << mc_im.q1 << ", " 
+            << mc_im.q2 << ", " 
+            << mc_im.q3 << std::endl;
+
+  std::cout << "Velocity (vx, vy, vz): " 
+            << mc_im.vx << ", " 
+            << mc_im.vy << ", " 
+            << mc_im.vz << std::endl;
+
+  std::cout << "Angular velocities (rollspeed, pitchspeed, yawspeed): " 
+            << mc_im.rollspeed << ", " 
+            << mc_im.pitchspeed << ", " 
+            << mc_im.yawspeed << std::endl;  
 }
 
 /// \brief Callback for receiving a UDP datagram

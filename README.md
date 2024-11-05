@@ -9,7 +9,7 @@ To clone this repo with all the needed submodules you can run the command:
 git clone --recurse-submodules https://github.com/girimugundankumar/acsl-flight-stack.git
 ```
 
-To clone specific brach from this repo with all the needed submodules you can run the command:
+To clone a specific brach from this repo with all the needed submodules you can run the command:
 
 ```bash
 git clone -b <branch-name> --recurse-submodules https://github.com/girimugundankumar/acsl-flight-stack.git
