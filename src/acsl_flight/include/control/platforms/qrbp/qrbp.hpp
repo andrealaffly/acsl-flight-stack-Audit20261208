@@ -51,7 +51,7 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #ifndef QRBP_HPP_
 #define QRBP_HPP_
 
-#include <Eigen/Dense>             // Include the Eigen library
+#include <Eigen/Dense>           00// Include the Eigen library
 #include <cmath>
 #include <math.h>
 #include "helper_functions.hpp"  // Include the helper functions for using the rotation matrices
@@ -68,7 +68,9 @@ namespace _qrbp_{
     inline constexpr double SQRT2_OVER_2 = 0.7071067;
 
     // Vehicle and Environment Defines
-    inline constexpr double MASS = 2.04192755;                                    // mass of vehicle                [Kg]                                      
+    inline constexpr double MASS = 2.04192755;                                    // mass of vehicle with T265       [Kg]
+    // inline constexpr double MASS = 2.09224219;                                 // mass with T265 and Here3+       [Kg]
+    // inline constexpr double MASS = 1.95056951;                                 // mass with no T265 and Here3+    [Kg]
     inline constexpr double LX = 0.097509;                                        // dist to motor along x^J         [m]
     inline constexpr double LY = 0.110688;                                        // dist to motor along y^J         [m]
     inline constexpr double LZ_S = 0.038779;                                      // dist to aero center of stabs    [m]
@@ -247,17 +249,35 @@ namespace _qrbp_{
 
 
 
-    // Matrix of inertia of the quadcopter frame
-    // [kg*m^2] inertia matrix of the vehicle system (drone frame + box + propellers) expressed in
+    // Matrix of inertia of the quadcopter frame - With T265 attached only
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
     const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
-                                                 0.03170556, -0.00000810, 0.00102548,
-                                                -0.00000810,  0.02125186,-0.00000107,
-                                                 0.00102548, -0.00000107, 0.03765785
+                                                0.03170554,-0.00000810, 0.00102550,
+	                                           -0.00000810, 0.02125182,-0.00000107,
+	                                            0.00102550,-0.00000107, 0.03765782
                                              ).finished(); 
 
-    // Matrix of inertia of the biplane frame
-    // [kg*m^2] inertia matrix of the vehicle system (drone frame + box + propellers) expressed in
+    // Matrix of inertia of the quadcopter frame - With T265 and Here3+
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    // const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
+    //                                             0.02217672,-0.00000104, 0.00000898,
+	//                                            -0.00000104, 0.03786988,-0.00091943,
+	//                                             0.00000898,-0.00091943, 0.03244270
+    //                                          ).finished(); 
+
+    // Matrix of inertia of the quadcopter frame - With no T265 and Here3+ attached
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    // const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
+    //                                             0.03676930, 0.00000339,-0.00005560,
+    //                                             0.00000339,	0.01964797,-0.00000662,
+    //                                            -0.00005560,-0.00000662, 0.03093953
+    //                                          ).finished();                                              
+
+    // Matrix of inertia of the biplane frame - With no T265 and Here3+ attached
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
     const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
                                                  0.03676930,  0.00000339, -0.00005560,
