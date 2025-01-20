@@ -61,10 +61,12 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${realsense_INCLUDE_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/json/include/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/eigen/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/config/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flightstack_helpers/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/flight_log/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/adaptive_laws/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/adaptive_laws/operators/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/user_defined_trajectory_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/io_context/

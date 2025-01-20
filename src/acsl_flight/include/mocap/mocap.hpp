@@ -57,7 +57,7 @@
 #define MOCAP_HPP_
 
 #include "udp_driver.hpp"
-#include "control_config.hpp"                     // Include this for creating the logging file.
+#include "global_config.hpp"                      // Include this for creating the logging file.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.            
 #include "global_helpers.hpp"                     // Include for the flightstack global functions
 

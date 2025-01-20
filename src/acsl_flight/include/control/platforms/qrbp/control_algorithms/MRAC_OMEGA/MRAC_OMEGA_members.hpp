@@ -120,7 +120,40 @@ struct controller_internal_paramters
     // Rotational reference model parameters
     Matrix<double, 3, 3> A_ref_rot;
     Matrix<double, 3, 3> B_ref_rot;
-    
+
+    // Robustification parameters ----------------------------------------------------------------------------------------
+    // Deadzone operator
+    double dead_zone_delta_translational;
+    double dead_zone_e0_translational;
+    double dead_zone_delta_rotational;
+    double dead_zone_e0_rotational;
+
+    // E-modification 
+    double sigma_x_translational;
+    double sigma_r_translational;
+    double sigma_Theta_translational;
+    double sigma_x_rotational;
+    double sigma_r_rotational;
+    double sigma_Theta_rotational;
+
+    // Ellipsoid projection operator
+    double projection_x_max_x_translational; 
+    double projection_epsilon_x_translational;
+
+    double projection_x_max_r_translational;
+    double projection_epsilon_r_translational;
+
+    double projection_x_max_Theta_translational;
+    double projection_epsilon_Theta_translational;
+
+    double projection_x_max_x_rotational; 
+    double projection_epsilon_x_rotational;
+
+    double projection_x_max_r_rotational;
+    double projection_epsilon_r_rotational;
+
+    double projection_x_max_Theta_rotational;
+    double projection_epsilon_Theta_rotational;    
 };
 
 // Structure for all the aerodynamic members of the controller
@@ -180,7 +213,7 @@ struct controller_integrated_state_members
     
 };
 
-// Structure for th einternal members of the controller
+// Structure for the internal members of the controller
 struct controller_internal_members
 {
     // Time
@@ -325,6 +358,19 @@ struct controller_internal_members
 
     // Thrust after Saturation
     Matrix<double, 4,1> Sat_Thrust;
+
+    // Deadzone operator values
+    double dead_zone_value_translational;
+    double dead_zone_value_rotational;
+
+    // Projection activation values
+    bool proj_op_activated_K_hat_x_translational;
+    bool proj_op_activated_K_hat_r_translational;
+    bool proj_op_activated_Theta_hat_translational;
+
+    bool proj_op_activated_K_hat_x_rotational;
+    bool proj_op_activated_K_hat_r_rotational;
+    bool proj_op_activated_Theta_hat_rotational;
 };
 
 } // namespace _mrac_omega

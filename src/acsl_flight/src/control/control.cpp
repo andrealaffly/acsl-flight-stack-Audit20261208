@@ -275,7 +275,7 @@ namespace _control_
                     // Publish least motor spin for quadcopters
                     publish_offboard_control_mode();      
 
-                    if (PUBLISH_ACTUATOR)
+                    if constexpr (_config_param_::PUBLISH_ACTUATOR)
                     {              
                         publish_actuator_motors(get_min_thrust(),
                                                 get_min_thrust(),
@@ -376,7 +376,7 @@ namespace _control_
 
         // Publish the command if you set it to publish
         publish_offboard_control_mode();
-        if (PUBLISH_ACTUATOR)
+        if constexpr (_config_param_::PUBLISH_ACTUATOR)
         {
             publish_actuator_motors(controller_.get_t1(), 
                                     controller_.get_t2(), 

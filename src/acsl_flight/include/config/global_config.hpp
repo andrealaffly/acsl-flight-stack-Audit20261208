@@ -23,7 +23,7 @@
  **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- * File:        control_config.hpp
+ * File:        global_config.hpp
  * Author:      Giri Mugundan Kumar
  * Date:        June 20, 2024
  * For info:    Andrea L'Afflitto 
@@ -35,8 +35,8 @@
  * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
-#ifndef CONTROL_CONFIG_HPP_
-#define CONTROL_CONFIG_HPP_
+#ifndef GLOBAL_CONFIG_HPP_
+#define GLOBAL_CONFIG_HPP_
 
 /*********************************************************************************************************************
   PLATFORM selection
@@ -60,7 +60,7 @@
 #define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __PID_OMEGA__
+#define SELECTED_CONTROLLER __MRAC_OMEGA__
 
 
 /// ------- INITIALIZING THE CONTROLLER -------- ///
@@ -128,4 +128,4 @@
 #endif
 
 
-#endif  // CONTROL_CONFIG_HPP_
+#endif  // GLOBAL_CONFIG_HPP_

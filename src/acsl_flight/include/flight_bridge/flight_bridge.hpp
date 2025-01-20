@@ -86,7 +86,7 @@
 #include "mocap.hpp"
 #include "vio.hpp"
 #include "flight_params.hpp"
-#include "control_config.hpp"
+#include "global_config.hpp"
 
 
 using namespace std::chrono_literals; // For creating executors

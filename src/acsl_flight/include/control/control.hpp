@@ -50,6 +50,7 @@
 
 #include "flight_bridge.hpp"
 #include "flight_params.hpp"
+#include "global_config.hpp"
 #include "control_config.hpp"
 
 
@@ -57,9 +58,6 @@
 /// ------------- USER DEFINED ------------- ///
 // -> Zero Thrust define for motors
 inline constexpr float MOTOR_ZERO_THRUST = 0.0;
-
-// -> Define for publishing data to motors
-#define PUBLISH_ACTUATOR true
 
 // Use the namespace _flightstack_ for the global functions
 using namespace _flightstack_;

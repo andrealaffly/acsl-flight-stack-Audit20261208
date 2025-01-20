@@ -56,7 +56,7 @@
 #ifndef VIO_HPP_
 #define VIO_HPP_
 
-#include "control_config.hpp"                     // Include this for creating the logging file.
+#include "global_config.hpp"                      // Include this for creating the logging file.
 #include "librealsense2/rs.hpp"										// Include for the librealsense2 sdk.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.
 #include "global_helpers.hpp" 										// Include for the flightstack global functions

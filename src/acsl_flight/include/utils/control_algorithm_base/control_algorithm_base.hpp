@@ -42,6 +42,7 @@
 #include "vehicle_class.hpp"
 #include "flight_params.hpp"
 #include "helper_functions.hpp"
+#include "control_config.hpp"
 
 using namespace _utilities_;
 

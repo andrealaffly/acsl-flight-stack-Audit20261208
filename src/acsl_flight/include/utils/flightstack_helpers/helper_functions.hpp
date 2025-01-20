@@ -64,6 +64,7 @@
 #include <chrono>
 #include <functional>
 #include <continuous_lyapunov_equation.hpp>
+#include <tuple>
 
 using namespace Eigen;
 namespace bph = boost::placeholders; // Use the correct namespace
