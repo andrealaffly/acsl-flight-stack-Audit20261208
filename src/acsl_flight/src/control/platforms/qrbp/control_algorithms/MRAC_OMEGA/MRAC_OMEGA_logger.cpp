@@ -205,7 +205,23 @@ void mrac_omega_logger::logInitHeaders() {
         << "Normalized Thrust 2 [-], "
         << "Normalized Thrust 3 [-], "
         << "Normalized Thrust 4 [-], "
+        << "dead_zone_value_translational [-], "
+        << "dead_zone_value_rotational [-], "
+        << "proj_op_activated_K_hat_x_translational [-], "
+        << "proj_op_activated_K_hat_r_translational [-], "
+        << "proj_op_activated_Theta_hat_translational [-], "
+        << "proj_op_activated_K_hat_x_rotational [-], "
+        << "proj_op_activated_K_hat_r_rotational [-], "
+        << "proj_op_activated_Theta_hat_rotational [-], "
 		;
+
+        // Use the deader function to create the header for the matrix data
+        generateMatrixHeaders(oss, "K_hat_x_translational", CSM->K_hat_x_tran, "[-]");
+        generateMatrixHeaders(oss, "K_hat_r_translational", CSM->K_hat_r_tran, "[-]");
+        generateMatrixHeaders(oss, "Theta_hat_translational", CSM->Theta_hat_tran, "[-]");
+        generateMatrixHeaders(oss, "K_hat_x_rotational", CSM->K_hat_x_rot, "[-]");
+        generateMatrixHeaders(oss, "K_hat_r_rotational", CSM->K_hat_r_rot, "[-]");
+        generateMatrixHeaders(oss, "Theta_hat_rotational", CSM->Theta_hat_rot, "[-]");
 
 		BOOST_LOG(logger_logdata) << oss.str();
 }
@@ -452,7 +468,23 @@ void mrac_omega_logger::logLogData() {
         << (*cntrl_input)(1) << ", "
         << (*cntrl_input)(2) << ", "
         << (*cntrl_input)(3) << ", "
+        << CIM->dead_zone_value_translational << ", "
+        << CIM->dead_zone_value_rotational << ", "
+        << CIM->proj_op_activated_K_hat_x_translational << ", "
+        << CIM->proj_op_activated_K_hat_r_translational << ", "
+        << CIM->proj_op_activated_Theta_hat_translational << ", "
+        << CIM->proj_op_activated_K_hat_x_rotational << ", "
+        << CIM->proj_op_activated_K_hat_r_rotational << ", "
+        << CIM->proj_op_activated_Theta_hat_rotational << ", "
         ;
+
+        // Use helper function to output the matrix data
+        appendEigenData(oss, CSM->K_hat_x_tran);
+        appendEigenData(oss, CSM->K_hat_r_tran);
+        appendEigenData(oss, CSM->Theta_hat_tran);
+        appendEigenData(oss, CSM->K_hat_x_rot);
+        appendEigenData(oss, CSM->K_hat_r_rot);
+        appendEigenData(oss, CSM->Theta_hat_rot);
 
     BOOST_LOG(logger_logdata) << oss.str();
 }
