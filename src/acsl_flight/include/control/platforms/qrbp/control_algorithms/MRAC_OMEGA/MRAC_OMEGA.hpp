@@ -64,7 +64,7 @@ using namespace _piecewise_polynomial_trajectory_;
 using namespace _adaptive_laws_;
 
 // Define the number of states in the boost array for integration
-#define NSI 100                 // Placeholder for now change according to the number of states later - giri
+#define NSI 202                 
 
 namespace _qrbp_{
 namespace _mrac_omega_{
@@ -129,6 +129,9 @@ class mrac_omega : public controller_base
 
 		// Create a RungeKutta object.
 		boost::numeric::odeint::runge_kutta4<rk4_array<double, NSI>> rk4;
+
+		// Create a RungeKutta-Cash-Karp54 object
+		boost::numeric::odeint::runge_kutta_cash_karp54<rk4_array<double, NSI>> rk54;
 
 		// Define the internal parameter members of the controller 
 		controller_internal_paramters cip;

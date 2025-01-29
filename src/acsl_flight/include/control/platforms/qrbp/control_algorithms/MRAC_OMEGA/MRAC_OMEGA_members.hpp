@@ -196,11 +196,11 @@ struct controller_integrated_state_members
     // Integral error between the angular velocity reference model and the desired angular velocity
 	Matrix<double, 3, 1> e_rot_omega_ref_I;
 
-    // Angular Velocity Reference model
-    Matrix<double, 3, 1> omega_rot_ref;
-
     // Integral error in orientation
     Matrix<double, 3, 1> e_rot_eta_I;
+
+    // Angular Velocity Reference model
+    Matrix<double, 3, 1> omega_rot_ref;
 
     // Rotational Adaptive gains for x
     Matrix<double, 3, 3> K_hat_x_rot;

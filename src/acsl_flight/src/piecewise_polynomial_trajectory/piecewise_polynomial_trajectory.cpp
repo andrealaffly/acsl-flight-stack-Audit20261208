@@ -179,7 +179,7 @@ void piecewise_polynomial_trajectory::updateUserDefinedTrajectory(double control
         // Evaluate and update user_defined_acceleration_
         setUserDefinedAcceleration(Vector3d(0.0,
                                             0.0,
-                                            evaluatePolynomial(landing_velocity_coef_z_,
+                                            evaluatePolynomial(landing_acceleration_coef_z_,
                                             controller_time - flight_params_ptr->landing_start_time )));
     }    
     // If the current time has passed the landing end time, stay at the origin       

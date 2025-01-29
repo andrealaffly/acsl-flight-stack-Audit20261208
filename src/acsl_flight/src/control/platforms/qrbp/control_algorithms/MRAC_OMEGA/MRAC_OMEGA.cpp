@@ -160,7 +160,7 @@ void mrac_omega::init() {
 
 	// Initialize to zero the 6x3 matrix and set the bottom 3x3 block as follows
 	initMat(cip.B_ref_tran);
-	cip.B_ref_tran.block<3, 3>(3, 0) = (1 / MASS) * Matrix3d::Identity();
+	cip.B_ref_tran.block<3, 3>(3, 0) = (1.0 / MASS) * Matrix3d::Identity();
 
 	// Solve the continuous Lyapunov equation to compute P_translational
 	cip.P_tran = RealContinuousLyapunovEquation(cip.A_ref_tran, cip.Q_tran);
@@ -243,6 +243,9 @@ void mrac_omega::update(double time,
 	// 8. Compute the aerodynamic coefficients
 	cim.aero.coeff = compute_aero_coefficients(cim.aero.states);
 
+	// 9. Assign the values from the integrator -------------------------------------
+  assign_from_rk4();
+
 }
 
 // Function to assign elements from the rk4 integrator
@@ -263,6 +266,10 @@ void mrac_omega::assign_from_rk4()
 	assignElementsToMembers(csm.Theta_hat_tran, y, index);
 	assignElementsToMembers(csm.e_rot_omega_ref_I, y, index);
 	assignElementsToMembers(csm.e_rot_eta_I, y, index);
+	assignElementsToMembers(csm.omega_rot_ref, y, index);
+	assignElementsToMembers(csm.K_hat_x_rot, y, index);
+	assignElementsToMembers(csm.K_hat_r_rot, y, index);
+	assignElementsToMembers(csm.Theta_hat_rot, y, index);
 }
 
 
@@ -284,6 +291,10 @@ void mrac_omega::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_arr
 	assignElementsToDxdt(cim.Theta_hat_tran_dot, dy, index);
 	assignElementsToDxdt(cim.e_rot_omega_ref, dy, index);
 	assignElementsToDxdt(cim.e_rot_eta, dy, index);
+	assignElementsToDxdt(cim.omega_rot_ref_dot, dy, index);
+	assignElementsToDxdt(cim.K_hat_x_rot_dot, dy, index);
+	assignElementsToDxdt(cim.K_hat_r_rot_dot, dy, index);
+	assignElementsToDxdt(cim.Theta_hat_rot_dot, dy, index);
 }
 
 // Function to compute the outerloop regressor vector
@@ -675,7 +686,7 @@ void mrac_omega::run(const double time_step_rk4_) {
 	compute_normalized_thrusts();
 
 	// 8. Do the integration
-	rk4.do_step(boost::bind(&mrac_omega::model, this, bph::_1, bph::_2, bph::_3),
+	rk54.do_step(boost::bind(&mrac_omega::model, this, bph::_1, bph::_2, bph::_3),
 							y, cim.t, time_step_rk4_);
 	
 	// Capture the time after the execution of the controller
