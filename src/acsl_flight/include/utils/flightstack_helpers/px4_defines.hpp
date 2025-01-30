@@ -34,8 +34,8 @@
  * GitHub:    https://github.com/andrealaffly/ACSL-flightstack-winged
  **********************************************************************************************************************/
 
-#ifndef _PX4_DEFINES_
-#define _PX4_DEFINES_
+#ifndef PX4_DEFINES_
+#define PX4_DEFINES_
 
 #include <cstdint>   // For uint8_t, uint16_t
 
@@ -80,4 +80,4 @@ inline constexpr uint8_t VELOCITY_FRAME_FRD      = 2; // FRD world-fixed frame, 
 inline constexpr uint8_t VELOCITY_FRAME_BODY_FRD = 3; // FRD body-fixed frame
 
 
-#endif // _PX4_DEFINES_
+#endif // PX4_DEFINES_

@@ -66,6 +66,7 @@
 #include <functional>
 #include <continuous_lyapunov_equation.hpp>
 #include <tuple>
+#include <sine_wave_generator.hpp>
 
 using namespace Eigen;
 namespace bph = boost::placeholders; // Use the correct namespace

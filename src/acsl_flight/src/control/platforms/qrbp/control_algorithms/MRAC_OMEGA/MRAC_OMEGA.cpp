@@ -483,8 +483,12 @@ void mrac_omega::compute_u1_eta_d()
 
 	// Compute u1 - Total Thrust
 	cim.u(0) = sqrt(  pow(cim.mu_tran_J(0), 2)
-					+ pow(cim.mu_tran_J(1), 2)
-					+ pow(cim.mu_tran_J(2), 2));
+							 		+ pow(cim.mu_tran_J(1), 2)
+								 	+ pow(cim.mu_tran_J(2), 2));
+
+	// Retrieve the desired yaw and yaw rate
+	cim.eta_rot_d(2) = ud.getUserDefinedYaw();
+	cim.eta_rot_rate_d(2) = ud.getUserDefinedYawRate();									
 
 	// Compute the desired roll
 	double r1 = cim.mu_tran_J(1) / cim.u(0);
@@ -492,6 +496,21 @@ void mrac_omega::compute_u1_eta_d()
 
 	// Compute the desired pitch
 	cim.eta_rot_d(1) = atan2( -cim.mu_tran_J(0), -cim.mu_tran_J(2) );
+
+	// If true, the desired roll,pitch,yaw states will follow a sine wave.
+	// Used to tune the inner loop reference model OFFLINE!
+	if constexpr (_config_param_::USE_SINEWAVE_INL_CMD)
+	{
+		_test_functions_::generateSineWave(cim.t - flight_params_ptr->start_time, 
+											cim.eta_rot_d(0), cim.eta_rot_d(1), cim.eta_rot_d(2), cim.eta_rot_rate_d(2));
+
+		// Spoof the controller into thinking it is following the angluar orientation commands perfectly
+		cim.eta_rot(0) = cim.eta_rot_d(0);
+		cim.eta_rot(1) = cim.eta_rot_d(1);
+		cim.eta_rot(2) = cim.eta_rot_d(2);
+
+		FLIGHTSTACK_INFO_STREAM("SPOOFING ORIENTATION");
+	}
 
 	// Compute the internal state for angular rates
 	cim.internal_state_roll_d_filter << A_filter_roll_ref * csm.state_roll_d_filter
@@ -501,9 +520,9 @@ void mrac_omega::compute_u1_eta_d()
 																			+ B_filter_pitch_ref * cim.eta_rot_d(1);
 
 
-	// Compute the desired pitch and roll rates
+	// Compute the desired roll and pitch rates
 	cim.eta_rot_rate_d(0) = C_filter_roll_ref * csm.state_roll_d_filter;    
-	cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;
+	cim.eta_rot_rate_d(1) = C_filter_pitch_ref * csm.state_pitch_d_filter;	
 
 	// Compute the Jacobian with the current orientation
 	cim.Jacobian = jacobianMatrix(cim.eta_rot(0), cim.eta_rot(1));
