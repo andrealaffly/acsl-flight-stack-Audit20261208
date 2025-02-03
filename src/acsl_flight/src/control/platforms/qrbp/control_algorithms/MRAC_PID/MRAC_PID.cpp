@@ -814,7 +814,7 @@ void mrac_pid::run(const double time_step_rk4_) {
     
     // Process the dynamics --------------------------------------------------------
     // 1. Compute the aerodynamics 
-    compute_aero_forces_moments(cim.aero.states, cim.aero.coeff, cim.R_Jq_I, cim.R_W_Jq);
+    cim.aero.dyn = compute_aero_forces_moments(cim.aero.states, cim.aero.coeff, cim.R_Jq_I, cim.R_W_Jq);
 
     // 2. Compute the regressor vector for the outer loop
     compute_outer_loop_regressor();
