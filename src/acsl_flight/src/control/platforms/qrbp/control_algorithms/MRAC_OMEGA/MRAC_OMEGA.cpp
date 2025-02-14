@@ -182,6 +182,7 @@ void mrac_omega::init() {
 	cip.P_rot = RealContinuousLyapunovEquation(cip.A_ref_rot, cip.Q_rot);
 }
 
+// Function to update all the states
 void mrac_omega::update(double time,
 						double x,
 						double y,

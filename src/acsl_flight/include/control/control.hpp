@@ -144,9 +144,6 @@ private:
   /// flight_main.cpp
   flight_params* flight_params_ptr;
 
-  /// Function to debug vehicle states to the screen.
-  void debug2screen();
-
   /// ------- CREATE CONTROLLER OBJECT -------- ///
   _picked_controller_ controller_;
 

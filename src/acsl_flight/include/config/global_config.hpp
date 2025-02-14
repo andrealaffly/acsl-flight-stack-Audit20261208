@@ -51,10 +51,11 @@
 **********************************************************************************************************************
 */
 // Define named constants for controller types
-#define __PID__ 1
-#define __MRAC_PID__ 2
-#define __PID_OMEGA__ 3
-#define __MRAC_OMEGA__ 4
+#define __PID__         1
+#define __MRAC_PID__    2
+#define __PID_OMEGA__   3
+#define __MRAC_OMEGA__  4
+#define __MRAC_HYBRID__ 5
 
 // SELECT here the PLATFORM you are using ---------------------------------------------------------------------------
 #define SELECTED_PLATFORM __QRBP__
@@ -95,6 +96,12 @@
         #include "MRAC_OMEGA.hpp"
         // Remember the class name you used in control_algorithms
         using _picked_controller_ = _qrbp_::_mrac_omega_::mrac_omega;
+
+    #elif SELECTED_CONTROLLER == __MRAC_HYBRID__
+
+        #include "MRAC_HYBRID.hpp"
+        // Remember the class name you used in control_algorithms
+        using _picked_controller_ = _qrbp_::_mrac_hybrid_::mrac_hybrid;
 
     #else 
 
