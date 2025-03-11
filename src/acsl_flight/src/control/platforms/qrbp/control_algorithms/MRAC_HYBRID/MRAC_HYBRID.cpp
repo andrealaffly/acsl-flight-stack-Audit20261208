@@ -565,10 +565,6 @@ void mrac_hybrid::compute_rotational_control()
   // Compute the error in the angular velocity
   cim.e_rot_omega << cim.omega_rot - csm.omega_rot_ref;
 
-  // Cache the rotational errors as a vector for Hybrid stuff
-  cim.e_rot << cim.e_rot_eta, 
-               cim.e_rot_omega;
-
   // Compute the error between the angular velocity reference model and the desired angular velocity
   cim.e_rot_omega_ref << csm.omega_rot_ref - cim.omega_rot_d;
 
@@ -669,7 +665,7 @@ void mrac_hybrid::compute_rotational_control()
   cim.u(3) = cim.tau_rot(2);							
   
   // Compute the integral of e_Rot^T * Q_Rot * e_Rot
-  cim.e_transpose_Q_e_rotational = cim.e_rot.transpose() * cip.Q_rot * cim.e_rot;
+  cim.e_transpose_Q_e_rotational = cim.e_rot_omega.transpose() * cip.Q_rot * cim.e_rot_omega;
 }
 
 // Function to compute the normalized thrusts

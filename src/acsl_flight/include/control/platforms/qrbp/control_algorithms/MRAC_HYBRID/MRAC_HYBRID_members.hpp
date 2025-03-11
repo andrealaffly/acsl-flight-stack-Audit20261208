@@ -316,9 +316,6 @@ struct controller_internal_members
     // Desired Angular Acceleration
     Matrix<double, 3, 1> alpha_rot_d;
 
-    // Error in the rotational states
-    Matrix<double, 6,1> e_rot;
-
     // Error between the orientation and desired orientation
     Matrix<double, 3, 1> e_rot_eta;
 

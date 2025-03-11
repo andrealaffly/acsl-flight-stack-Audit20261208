@@ -482,7 +482,24 @@ namespace _utilities_
 
         // Update the current index by the number of elements in the matrix
         current_index += Rows * Cols;
-}
+    }
+
+    // Templated version for fundamental types (restricted to non-Eigen types)
+    template<typename T, std::size_t N, typename std::enable_if<std::is_fundamental<T>::value, int>::type = 0>
+    inline void assignElementsToDxdt(T& entity, boost::array<T, N>& dxdt, int& current_index)
+    {
+        dxdt[current_index] = entity;
+        current_index++;
+    }
+
+    // Templated version for fundamental types (restricted to non-Eigen types)
+    template<typename T, std::size_t N, typename std::enable_if<std::is_fundamental<T>::value, int>::type = 0>
+    inline void assignElementsToMembers(T& entity, boost::array<T, N>& x, int& current_index)
+    {
+        entity = x[current_index];
+        current_index++;
+    }
+
 
 
 
