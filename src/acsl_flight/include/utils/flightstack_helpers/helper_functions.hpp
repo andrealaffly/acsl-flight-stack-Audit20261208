@@ -66,6 +66,7 @@
 #include <functional>
 #include <continuous_lyapunov_equation.hpp>
 #include <tuple>
+#include <optional>
 #include <sine_wave_generator.hpp>
 
 using namespace Eigen;
@@ -452,7 +453,7 @@ namespace _utilities_
         std::size_t elements_to_copy = std::min<std::size_t>(entity.size(), dxdt.size() - current_index);
         std::copy(entity.data(), entity.data() + elements_to_copy, dxdt.begin() + current_index);
         current_index += elements_to_copy;
-    }
+    }   
 
     // Assign a map for elements from the boost array to the states after integration.
     template<typename T, int Rows, int Cols, std::size_t N>
@@ -500,6 +501,12 @@ namespace _utilities_
         current_index++;
     }
 
+    // Assign elements to the output array after integration. 
+    template<typename T, int Rows, int Cols, std::size_t N>
+    inline void assignElementsToX(Eigen::Matrix<T, Rows, Cols>& entity, boost::array<T, N>& X, const int index)    {
+        std::size_t elements_to_copy = std::min<std::size_t>(entity.size(), X.size() - index);
+        std::copy(entity.data(), entity.data() + elements_to_copy, X.begin() + index);
+    }
 
 
 

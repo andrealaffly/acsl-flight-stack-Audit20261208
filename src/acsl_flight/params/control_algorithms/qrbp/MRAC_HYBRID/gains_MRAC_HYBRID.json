@@ -246,6 +246,10 @@
       "projection_x_max_Theta_rotational": 0.5,
       "projection_epsilon_Theta_rotational": 0.1 
 
+    },
+    "HYBRID" : {
+      "hybrid_alpha_translational" : 1.001,
+      "hybrid_alpha_rotational" : 1.001
     }
 
 }

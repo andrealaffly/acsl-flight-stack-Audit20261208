@@ -226,6 +226,20 @@ void mrac_hybrid_logger::logInitHeaders() {
       generateMatrixHeaders(oss, "K_hat_r_rotational", CSM->K_hat_r_rot, "[-]");
       generateMatrixHeaders(oss, "Theta_hat_rotational", CSM->Theta_hat_rot, "[-]");
 
+      // Hybrid part
+      // generateMatrixHeaders(oss, "Error_prev_translational", CIM->e_tran_prev, "[-]");
+      // generateMatrixHeaders(oss, "Error_prev_rotational", CIM->e_rot_omega_prev, "[rad/s]");
+
+      // oss << "e_transpose_Q_e_translational_I, "
+      //     << "e_transpose_Q_e_rotaional_I, "
+      //     << "summation_condition_hybrid_tran_verified, "
+      //     << "summation_condition_hybrid_rot_verified, "
+      //     << "summation_hybrid_P_tran, "
+      //     << "summation_hybrid_P_rot, "
+      //     ;
+
+
+
   BOOST_LOG(logger_logdata) << oss.str();
 }
 
@@ -491,6 +505,18 @@ void mrac_hybrid_logger::logLogData() {
       appendEigenData(oss, CSM->K_hat_x_rot);
       appendEigenData(oss, CSM->K_hat_r_rot);
       appendEigenData(oss, CSM->Theta_hat_rot);
+
+      // Hybrid part
+      // appendEigenData(oss, CIM->e_tran_prev);
+      // appendEigenData(oss, CIM->e_rot_omega_prev);
+
+      // oss << CSM->e_transpose_Q_e_translational_I << ", "
+      //     << CSM->e_transpose_Q_e_rotational_I << ", "
+      //     << CIM->summation_condition_hybrid_tran_verified << ", "
+      //     << CIM->summation_condition_hybrid_rot_verified << ", "
+      //     << CIM->summation_hybrid_P_tran << ", "
+      //     << CIM->summation_hybrid_P_rot << ", "
+      //     ;
 
   BOOST_LOG(logger_logdata) << oss.str();  
 }

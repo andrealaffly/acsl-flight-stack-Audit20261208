@@ -55,12 +55,14 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #include "MRAC_HYBRID_members.hpp"           // Include for all the members of the MRAC_OMEGA class
 #include "MRAC_HYBRID_logger.hpp"            // Include for the logging.
 #include "adaptive_laws.hpp"								 // Include for the adaptive laws.
+#include "hybrid_functions.hpp"              // Include for the hybrid MRAC specific helper functions.
 
 #include "piecewise_polynomial_trajectory.hpp" // Include for the piecwise polynomial trajectory
 
 using namespace _control_algorithm_base_;
 using namespace _piecewise_polynomial_trajectory_;
 using namespace _adaptive_laws_;
+using namespace _hybrid_functions_;
 
 // Define the number of states in the boost array for integration
 #define NSI 204    

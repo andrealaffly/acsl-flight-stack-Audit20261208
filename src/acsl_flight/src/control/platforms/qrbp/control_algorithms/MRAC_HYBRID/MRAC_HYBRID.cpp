@@ -132,6 +132,10 @@ void mrac_hybrid::read_params(const std::string& jsonFile) {
 	cip.projection_x_max_Theta_rotational = j["ROBUSTIFICATION"]["projection_x_max_Theta_rotational"];
 	cip.projection_epsilon_Theta_rotational = j["ROBUSTIFICATION"]["projection_epsilon_Theta_rotational"];	
 
+  // Hybrid Parameters
+  // cip.hybrid_alpha_translational = j["HYBRID"]["hybrid_alpha_translational"];
+  // cip.hybrid_alpha_rotational = j["HYBRID"]["hybrid_alpha_rotational"];
+
 }
 
 // Implementing virtual functions from controller_base
@@ -180,6 +184,13 @@ void mrac_hybrid::init() {
 
 	// Solve the continuous Lyapunov eequation to compute P_rotational
 	cip.P_rot = RealContinuousLyapunovEquation(cip.A_ref_rot, cip.Q_rot);
+
+  // Hybrid MRAC functionality ----------------------------------------
+  // cim.summation_hybrid_P_tran = 0.0;
+  // cim.summation_hybrid_P_rot = 0.0;
+  // cim.s_hybrid_tran = 0.0;
+  // cim.s_hybrid_rot = 0.0;
+
 }
 
 // Function to update all the states
@@ -244,9 +255,20 @@ void mrac_hybrid::update(double time,
   // 8. Compute the aerodynamic coefficients
   cim.aero.coeff = compute_aero_coefficients(cim.aero.states);
 
-  // 9. Assign the values from the integrator -------------------------------------
+  // 9. Cache the previous errors -------------------------------------------------
+  cache_error(cim.e_tran_prev, cim.e_tran, cim.e_rot_omega_prev, cim.e_rot_omega);
+
+  // 10. Assign the values from the integrator ------------------------------------
   assign_from_rk4();
 
+  // 11. Hybrid check functions - Reassign rk4 vector if necessary ----------------
+  // update_hybrid_P_summation(cim.e_tran, cim.e_tran_prev, cip.P_tran, cim.summation_hybrid_P_tran, 
+  //                           cim.summation_condition_hybrid_tran_verified, "Condition on P_tran VERIFIED");
+
+  // update_hybrid_P_summation(cim.e_rot_omega, cim.e_rot_omega_prev, cip.P_rot, cim.summation_hybrid_P_rot,
+  //                           cim.summation_condition_hybrid_rot_verified, "Condition on P_rot VERIFIED");
+
+  // update_hybrid_trajectory(cim.t, cim.s_hybrid_tran)                            
 }
 
 // Function to assign elements from the rk4 integrator
@@ -261,16 +283,16 @@ void mrac_hybrid::assign_from_rk4()
   assignElementsToMembers(csm.state_omega_z_d_filter, y, index);
   assignElementsToMembers(csm.e_tran_pos_I, y, index);
   assignElementsToMembers(csm.e_tran_pos_ref_I, y, index);
-  assignElementsToMembers(csm.x_tran_ref, y, index);
   assignElementsToMembers(csm.K_hat_x_tran, y, index);
   assignElementsToMembers(csm.K_hat_r_tran, y, index);
   assignElementsToMembers(csm.Theta_hat_tran, y, index);
   assignElementsToMembers(csm.e_rot_omega_ref_I, y, index);
   assignElementsToMembers(csm.e_rot_eta_I, y, index);
-  assignElementsToMembers(csm.omega_rot_ref, y, index);
   assignElementsToMembers(csm.K_hat_x_rot, y, index);
   assignElementsToMembers(csm.K_hat_r_rot, y, index);
   assignElementsToMembers(csm.Theta_hat_rot, y, index);
+  assignElementsToMembers(csm.x_tran_ref, y, index);
+  assignElementsToMembers(csm.omega_rot_ref, y, index);
   assignElementsToMembers(csm.e_transpose_Q_e_translational_I, y, index);
   assignElementsToMembers(csm.e_transpose_Q_e_rotational_I, y, index);
 }
@@ -288,16 +310,16 @@ void mrac_hybrid::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_ar
   assignElementsToDxdt(cim.internal_state_omega_z_d_filter, dy, index);
   assignElementsToDxdt(cim.e_tran_pos, dy, index);
   assignElementsToDxdt(cim.e_tran_pos_ref, dy, index);
-  assignElementsToDxdt(cim.x_tran_ref_dot, dy, index);
   assignElementsToDxdt(cim.K_hat_x_tran_dot, dy, index);
   assignElementsToDxdt(cim.K_hat_r_tran_dot, dy, index);
   assignElementsToDxdt(cim.Theta_hat_tran_dot, dy, index);
   assignElementsToDxdt(cim.e_rot_omega_ref, dy, index);
   assignElementsToDxdt(cim.e_rot_eta, dy, index);
-  assignElementsToDxdt(cim.omega_rot_ref_dot, dy, index);
   assignElementsToDxdt(cim.K_hat_x_rot_dot, dy, index);
   assignElementsToDxdt(cim.K_hat_r_rot_dot, dy, index);
   assignElementsToDxdt(cim.Theta_hat_rot_dot, dy, index);
+  assignElementsToDxdt(cim.x_tran_ref_dot, dy, index);
+  assignElementsToDxdt(cim.omega_rot_ref_dot, dy, index);
   assignElementsToDxdt(cim.e_transpose_Q_e_translational, dy, index);
   assignElementsToDxdt(cim.e_transpose_Q_e_rotational, dy, index);
 }
@@ -478,8 +500,9 @@ void mrac_hybrid::compute_translational_control_in_I()
   // Compute the total baseline + adaptive control
   cim.mu_tran_I << cim.mu_tran_baseline + cim.mu_tran_adaptive;
 
+  // Hybrid Calculatitons 
   // Compute the integral of e_Tran^T * Q_Tran * e_Tran
-  cim.e_transpose_Q_e_translational = cim.e_tran.transpose() * cip.Q_tran * cim.e_tran;
+  // cim.e_transpose_Q_e_translational = cim.e_tran.transpose() * cip.Q_tran * cim.e_tran;
 
 }
 
@@ -664,8 +687,9 @@ void mrac_hybrid::compute_rotational_control()
   cim.u(2) = cim.tau_rot(1);
   cim.u(3) = cim.tau_rot(2);							
   
+  // Hybrid Calculatitons 
   // Compute the integral of e_Rot^T * Q_Rot * e_Rot
-  cim.e_transpose_Q_e_rotational = cim.e_rot_omega.transpose() * cip.Q_rot * cim.e_rot_omega;
+  // cim.e_transpose_Q_e_rotational = cim.e_rot_omega.transpose() * cip.Q_rot * cim.e_rot_omega;
 }
 
 // Function to compute the normalized thrusts

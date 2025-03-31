@@ -154,6 +154,10 @@ struct controller_internal_paramters
 
     double projection_x_max_Theta_rotational;
     double projection_epsilon_Theta_rotational;    
+
+    // Hybrid parameters -------------------------------------------------------------------------------------------------
+    // double hybrid_alpha_translational;
+    // double hybrid_alpha_rotational;
 };
 
 // Structure for all the aerodynamic members of the controller
@@ -376,8 +380,27 @@ struct controller_internal_members
     bool proj_op_activated_Theta_hat_rotational;
 
     // Hybrid ------------------------------------------------
-    double e_transpose_Q_e_translational;
-    double e_transpose_Q_e_rotational;
+    // double e_transpose_Q_e_translational;
+    // double e_transpose_Q_e_rotational;
+
+    // // Previous Error betweeen the angular velocity and the reference angular velocity
+    // Matrix<double, 3, 1> e_rot_omega_prev;
+
+    // // Previous Translational error
+    // Matrix<double, 6, 1> e_tran_prev;
+
+    // // Boolean for summation condition verification
+    // bool summation_condition_hybrid_tran_verified;
+    // bool summation_condition_hybrid_rot_verified;
+
+    // // Double for storing the summatin value
+    // double summation_hybrid_P_tran;
+    // double summation_hybrid_P_rot;
+
+    // // Double to track the summation series
+    // double s_hybrid_tran;
+    // double s_hybrid_rot;
+
 };
 
 } // namespace _mrac_hybrid_
