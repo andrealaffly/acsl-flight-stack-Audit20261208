@@ -133,8 +133,8 @@ void mrac_hybrid::read_params(const std::string& jsonFile) {
 	cip.projection_epsilon_Theta_rotational = j["ROBUSTIFICATION"]["projection_epsilon_Theta_rotational"];	
 
   // Hybrid Parameters
-  // cip.hybrid_alpha_translational = j["HYBRID"]["hybrid_alpha_translational"];
-  // cip.hybrid_alpha_rotational = j["HYBRID"]["hybrid_alpha_rotational"];
+  cip.hybrid.tran.alpha = j["HYBRID"]["hybrid_alpha_translational"];
+  cip.hybrid.rot.alpha = j["HYBRID"]["hybrid_alpha_rotational"];
 
 }
 
@@ -186,10 +186,10 @@ void mrac_hybrid::init() {
 	cip.P_rot = RealContinuousLyapunovEquation(cip.A_ref_rot, cip.Q_rot);
 
   // Hybrid MRAC functionality ----------------------------------------
-  // cim.summation_hybrid_P_tran = 0.0;
-  // cim.summation_hybrid_P_rot = 0.0;
-  // cim.s_hybrid_tran = 0.0;
-  // cim.s_hybrid_rot = 0.0;
+  cim.hybrid.tran.summation_P = 0.0;
+  cim.hybrid.rot.summation_P = 0.0;
+  cim.hybrid.tran.s = 0.0;
+  cim.hybrid.rot.s = 0.0;
 
 }
 
@@ -255,20 +255,19 @@ void mrac_hybrid::update(double time,
   // 8. Compute the aerodynamic coefficients
   cim.aero.coeff = compute_aero_coefficients(cim.aero.states);
 
-  // 9. Cache the previous errors -------------------------------------------------
-  cache_error(cim.e_tran_prev, cim.e_tran, cim.e_rot_omega_prev, cim.e_rot_omega);
-
-  // 10. Assign the values from the integrator ------------------------------------
+  // 9. Assign the values from the integrator -------------------------------------
   assign_from_rk4();
 
-  // 11. Hybrid check functions - Reassign rk4 vector if necessary ----------------
-  // update_hybrid_P_summation(cim.e_tran, cim.e_tran_prev, cip.P_tran, cim.summation_hybrid_P_tran, 
-  //                           cim.summation_condition_hybrid_tran_verified, "Condition on P_tran VERIFIED");
+  // 10. Compute the error values to be checked with hybrid -----------------------
+  compute_outer_loop_error();
+  compute_inner_loop_error();
 
-  // update_hybrid_P_summation(cim.e_rot_omega, cim.e_rot_omega_prev, cip.P_rot, cim.summation_hybrid_P_rot,
-  //                           cim.summation_condition_hybrid_rot_verified, "Condition on P_rot VERIFIED");
-
-  // update_hybrid_trajectory(cim.t, cim.s_hybrid_tran)                            
+  // 10. Hybrid check functions - Reassign rk4 vector if necessary ----------------
+  update_hybrid_P_summation(cim.e_tran, cip.P_tran, cim.hybrid.tran, "Condition on P_tran VERIFIED");
+  update_hybrid_P_summation(cim.e_rot_omega, cip.P_rot, cim.hybrid.rot, "Condition on P_rot VERIFIED");
+  hybrid_main_logic(cim.t, cim.e_tran, cip.P_tran, csm.x_tran_ref, cim.hybrid.tran, csm.hybrid.tran, cip.hybrid.tran, "OUTERLOOP -> ");
+  hybrid_main_logic(cim.t, cim.e_rot_omega, cip.P_rot, csm.omega_rot_ref, cim.hybrid.rot, csm.hybrid.rot, cip.hybrid.rot, "INNERLOOP -> ");
+                      
 }
 
 // Function to assign elements from the rk4 integrator
@@ -293,8 +292,8 @@ void mrac_hybrid::assign_from_rk4()
   assignElementsToMembers(csm.Theta_hat_rot, y, index);
   assignElementsToMembers(csm.x_tran_ref, y, index);
   assignElementsToMembers(csm.omega_rot_ref, y, index);
-  assignElementsToMembers(csm.e_transpose_Q_e_translational_I, y, index);
-  assignElementsToMembers(csm.e_transpose_Q_e_rotational_I, y, index);
+  assignElementsToMembers(csm.hybrid.tran.e_transpose_Q_e_I, y, index);
+  assignElementsToMembers(csm.hybrid.rot.e_transpose_Q_e_I, y, index);
 }
 
 
@@ -320,8 +319,45 @@ void mrac_hybrid::model([[maybe_unused]] const rk4_array<double, NSI> &y, rk4_ar
   assignElementsToDxdt(cim.Theta_hat_rot_dot, dy, index);
   assignElementsToDxdt(cim.x_tran_ref_dot, dy, index);
   assignElementsToDxdt(cim.omega_rot_ref_dot, dy, index);
-  assignElementsToDxdt(cim.e_transpose_Q_e_translational, dy, index);
-  assignElementsToDxdt(cim.e_transpose_Q_e_rotational, dy, index);
+  assignElementsToDxdt(cim.hybrid.tran.e_transpose_Q_e, dy, index);
+  assignElementsToDxdt(cim.hybrid.rot.e_transpose_Q_e, dy, index);
+}
+
+// Function to compute the outer loop errors
+void mrac_hybrid::compute_outer_loop_error()
+{
+  // Compute the error in the states
+  cim.e_tran << cim.x_tran - csm.x_tran_ref;
+  cim.e_tran_pos << cim.e_tran.head<3>();
+  cim.e_tran_vel << cim.e_tran.tail<3>();
+  
+  // Compute the translational position error between the reference model and the user defined trajectory
+  cim.e_tran_pos_ref << csm.x_tran_ref.head<3>() - cim.r_user;
+}
+
+// Function to compute the inner loop errors
+void mrac_hybrid::compute_inner_loop_error()
+{
+  // Compute the error in the orientation [actual - desired]
+  cim.e_rot_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
+  cim.e_rot_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
+  cim.e_rot_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2));
+
+  // Compute the error in the angular velocity
+  cim.e_rot_omega << cim.omega_rot - csm.omega_rot_ref;
+
+  // Compute the error between the angular velocity reference model and the desired angular velocity
+  cim.e_rot_omega_ref << csm.omega_rot_ref - cim.omega_rot_d;
+}
+
+// Function to cache the outer and inner loop errors
+void mrac_hybrid::cache_state_errors()
+{
+  // cache the error
+  cim.hybrid.tran.e_prev = cim.e_tran;
+  
+  // cache the rotaional error state - Only the error of the angular velocity.
+  cim.hybrid.rot.e_prev = cim.e_rot_omega;
 }
 
 // Function to compute the outerloop regressor vector
@@ -341,32 +377,32 @@ void mrac_hybrid::compute_outer_loop_regressor()
   double v_norm_sq = cim.aero.states.v_norm_sq;
 
   cim.outer_loop_regressor << -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
-                        -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
-                                                            v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
-                        -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
-                        v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
-                                                            -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
-                                                          -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
-                                                            v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
-                                                                                v_norm_sq*(ca*sth - cph*sa*cth),
-                        -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
-                        -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
-                                                            v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
-                        -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
-                        v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
-                                                            -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
-                                                          -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
-                                                            v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
-                                                                                v_norm_sq*(ca*sth - cph*sa*cth),
-                        -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
-                        -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
-                                                            v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
-                        -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
-                        v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
-                                                            -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
-                                                          -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
-                                                            v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
-                                                                                v_norm_sq*(ca*sth - cph*sa*cth);
+                              -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
+                                                                   v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
+                              -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
+                               v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
+                                                                  -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
+                                                                 -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
+                                                                  v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
+                                                                                      v_norm_sq*(ca*sth - cph*sa*cth),
+                              -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
+                              -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
+                                                                   v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
+                              -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
+                               v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
+                                                                  -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
+                                                                 -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
+                                                                  v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
+                                                                                      v_norm_sq*(ca*sth - cph*sa*cth),
+                              -v_norm_sq*(sb*(cph*sps - cps*sph*sth) - ca*cb*(sph*sps + cph*cps*sth) + cb*cps*sa*cth),
+                              -v_norm_sq*(ca*cb*(cps*sph - cph*sps*sth) - sb*(cph*cps + sph*sps*sth) + cb*sa*cth*sps),
+                                                                   v_norm_sq*(cb*sa*sth + sb*cth*sph + ca*cb*cph*cth),
+                              -v_norm_sq*(cb*(cph*sps - cps*sph*sth) + ca*sb*(sph*sps + cph*cps*sth) - cb*cps*sa*cth),
+                               v_norm_sq*(cb*(cph*cps + sph*sps*sth) + ca*sb*(cps*sph - cph*sps*sth) + cb*sa*cth*sps),
+                                                                  -v_norm_sq*(cb*sa*sth - cb*cth*sph + ca*cph*sb*cth),
+                                                                 -v_norm_sq*(sa*(sph*sps + cph*cps*sth) + ca*cps*cth),
+                                                                  v_norm_sq*(sa*(cps*sph - cph*sps*sth) - ca*cth*sps),
+                                                                                      v_norm_sq*(ca*sth - cph*sa*cth);
 }
 
 // Function to compute the inner loop regressor vector
@@ -395,14 +431,6 @@ void mrac_hybrid::compute_innner_loop_regressor()
 // Function to compute the outerloop control in I
 void mrac_hybrid::compute_translational_control_in_I()
 {
-  // Compute the error in the states
-  cim.e_tran << cim.x_tran - csm.x_tran_ref;
-  cim.e_tran_pos << cim.e_tran.head<3>();
-  cim.e_tran_vel << cim.e_tran.tail<3>();
-
-  // Compute the translational position error between the reference model and the user defined trajectory
-  cim.e_tran_pos_ref << csm.x_tran_ref.head<3>() - cim.r_user;
-
   // Compute the reference command input [reference model - user_defined_trajectory]
   cim.r_cmd_tran << MASS * (- cip.Ki_refmod_tran * csm.e_tran_pos_ref_I		// Integral term
         + cip.Kp_refmod_tran * cim.r_user													// Proportional term
@@ -430,30 +458,30 @@ void mrac_hybrid::compute_translational_control_in_I()
 
   // Computing the scalar value output from the dead-zone modification modulation function
   cim.dead_zone_value_translational = deadZoneModulationFunction(cim.e_tran.transpose(),
-                                                        cip.dead_zone_delta_translational,
-                                                        cip.dead_zone_e0_translational);
+                                                                cip.dead_zone_delta_translational,
+                                                                cip.dead_zone_e0_translational);
 
   // Adaptive laws
   cim.K_hat_x_tran_dot = AdaptiveLawDeadZoneEMod(-cip.Gamma_x_tran,
-                                          cim.dead_zone_value_translational,
-                                          cim.x_tran,
-                                          e_transpose_p_b,
-                                          cip.sigma_x_translational,
-                                          csm.K_hat_x_tran);
+                                                cim.dead_zone_value_translational,
+                                                cim.x_tran,
+                                                e_transpose_p_b,
+                                                cip.sigma_x_translational,
+                                                csm.K_hat_x_tran);
 
   cim.K_hat_r_tran_dot = AdaptiveLawDeadZoneEMod(-cip.Gamma_r_tran,
-                                          cim.dead_zone_value_translational,
-                                          cim.r_cmd_tran,
-                                          e_transpose_p_b,
-                                          cip.sigma_r_translational,
-                                          csm.K_hat_r_tran);
+                                                cim.dead_zone_value_translational,
+                                                cim.r_cmd_tran,
+                                                e_transpose_p_b,
+                                                cip.sigma_r_translational,
+                                                csm.K_hat_r_tran);
 
   cim.Theta_hat_tran_dot = AdaptiveLawDeadZoneEMod(cip.Gamma_Theta_tran,
-                                          cim.dead_zone_value_translational,
-                                          cim.augmented_outer_loop_regressor,
-                                          e_transpose_p_b,
-                                          cip.sigma_Theta_translational,
-                                          csm.Theta_hat_tran);
+                                                  cim.dead_zone_value_translational,
+                                                  cim.augmented_outer_loop_regressor,
+                                                  e_transpose_p_b,
+                                                  cip.sigma_Theta_translational,
+                                                  csm.Theta_hat_tran);
 
   // Projection operator - Ball
   if constexpr (_config_param_::USE_PROJECTION_OPERATOR)
@@ -463,9 +491,9 @@ void mrac_hybrid::compute_translational_control_in_I()
     // Projection operator K_hat_x
     MatrixProjectionOutput<decltype(csm.K_hat_x_tran)> proj_op_output_K_hat_x_translational = 
     _ball_::projectionMatrix(csm.K_hat_x_tran, 
-                        cim.K_hat_x_tran_dot,
-                        cip.projection_x_max_x_translational,
-                        cip.projection_epsilon_x_translational);
+                             cim.K_hat_x_tran_dot,
+                             cip.projection_x_max_x_translational,
+                             cip.projection_epsilon_x_translational);
 
     cim.K_hat_x_tran_dot = proj_op_output_K_hat_x_translational.projected_matrix;
     cim.proj_op_activated_K_hat_x_translational = proj_op_output_K_hat_x_translational.projection_operator_activated;
@@ -473,9 +501,9 @@ void mrac_hybrid::compute_translational_control_in_I()
     // Projection operator K_hat_r
     MatrixProjectionOutput<decltype(csm.K_hat_r_tran)> proj_op_output_K_hat_r_translational = 
     _ball_::projectionMatrix(csm.K_hat_r_tran,
-                        cim.K_hat_r_tran_dot,
-                        cip.projection_x_max_r_translational,
-                        cip.projection_epsilon_r_translational);
+                             cim.K_hat_r_tran_dot,
+                             cip.projection_x_max_r_translational,
+                             cip.projection_epsilon_r_translational);
 
     cim.K_hat_r_tran_dot = proj_op_output_K_hat_r_translational.projected_matrix;
     cim.proj_op_activated_K_hat_r_translational = proj_op_output_K_hat_r_translational.projection_operator_activated;															 
@@ -483,9 +511,9 @@ void mrac_hybrid::compute_translational_control_in_I()
     // Projection operator Theta_hat
     MatrixProjectionOutput<decltype(csm.Theta_hat_tran)> proj_op_output_Theta_hat_translational =
     _ball_::projectionMatrix(csm.Theta_hat_tran,
-                        cim.Theta_hat_tran_dot,
-                        cip.projection_x_max_Theta_translational,
-                        cip.projection_epsilon_Theta_translational);
+                             cim.Theta_hat_tran_dot,
+                             cip.projection_x_max_Theta_translational,
+                             cip.projection_epsilon_Theta_translational);
 
     cim.Theta_hat_tran_dot = proj_op_output_Theta_hat_translational.projected_matrix;
     cim.proj_op_activated_Theta_hat_translational = proj_op_output_Theta_hat_translational.projection_operator_activated;
@@ -502,7 +530,7 @@ void mrac_hybrid::compute_translational_control_in_I()
 
   // Hybrid Calculatitons 
   // Compute the integral of e_Tran^T * Q_Tran * e_Tran
-  // cim.e_transpose_Q_e_translational = cim.e_tran.transpose() * cip.Q_tran * cim.e_tran;
+  cim.hybrid.tran.e_transpose_Q_e = cim.e_tran.transpose() * cip.Q_tran * cim.e_tran;
 
 }
 
@@ -580,17 +608,6 @@ void mrac_hybrid::compute_u1_eta_d()
   // Compute the rotational control
 void mrac_hybrid::compute_rotational_control()
 {
-  // Compute the error in the orientation [actual - desired]
-  cim.e_rot_eta(0) = cim.eta_rot(0) - cim.eta_rot_d(0);
-  cim.e_rot_eta(1) = cim.eta_rot(1) - cim.eta_rot_d(1);
-  cim.e_rot_eta(2) = makeYawAngularErrorContinuous<double>(cim.eta_rot(2), cim.eta_rot_d(2));
-
-  // Compute the error in the angular velocity
-  cim.e_rot_omega << cim.omega_rot - csm.omega_rot_ref;
-
-  // Compute the error between the angular velocity reference model and the desired angular velocity
-  cim.e_rot_omega_ref << csm.omega_rot_ref - cim.omega_rot_d;
-
   // Compute the command angular velocity
   cim.omega_cmd << cip.Kp_omega_ref * cim.omega_rot_d - cip.Ki_omega_ref * csm.e_rot_omega_ref_I + cim.alpha_rot_d;
 
@@ -689,7 +706,7 @@ void mrac_hybrid::compute_rotational_control()
   
   // Hybrid Calculatitons 
   // Compute the integral of e_Rot^T * Q_Rot * e_Rot
-  // cim.e_transpose_Q_e_rotational = cim.e_rot_omega.transpose() * cip.Q_rot * cim.e_rot_omega;
+  cim.hybrid.rot.e_transpose_Q_e = cim.e_rot_omega.transpose() * cip.Q_rot * cim.e_rot_omega;
 }
 
 // Function to compute the normalized thrusts
@@ -750,8 +767,15 @@ void mrac_hybrid::run(const double time_step_rk4_) {
   cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
                   cim.alg_end_time - cim.alg_start_time).count();
 
-  // 9. Log the Data after all the calculataions
+  // 9. Cache the inner and outer loop errors before you log the data for hybrid 
+  cache_state_errors();
+
+  // 10. Log the Data after all the calculataions
   logger.logLogData();
+
+  // 11. Reset the hybrid MRAC booleans
+  reset_hybrid_flags(cim.hybrid.tran); // <-- reset outerloop flags.
+  reset_hybrid_flags(cim.hybrid.rot);  // <-- reset innerloop flags.
 
   // optional debug
   debug2terminal();

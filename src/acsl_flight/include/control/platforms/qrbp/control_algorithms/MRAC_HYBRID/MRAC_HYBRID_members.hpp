@@ -53,8 +53,10 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #include <chrono>
 #include "qrbp.hpp"                         // Header file for vehicle specific information and some other functions
 #include "aero_qrbp.hpp"                    // Header file for aerodynamic specific information and some other functions
+#include "hybrid_functions.hpp"             // Header file for the hybrid MRAC specific helper functions and variables.
 
 using namespace Eigen;
+using namespace _hybrid_variables_;
 namespace _qrbp_{
 namespace _mrac_hybrid_{
 
@@ -155,9 +157,12 @@ struct controller_internal_paramters
     double projection_x_max_Theta_rotational;
     double projection_epsilon_Theta_rotational;    
 
-    // Hybrid parameters -------------------------------------------------------------------------------------------------
-    // double hybrid_alpha_translational;
-    // double hybrid_alpha_rotational;
+    // Hybrid MRAC stuff -------------------------------------------------------------------------------------------------
+    struct hybrid{
+    hybrid_internal_parameters<double, 6, 1> tran;
+    hybrid_internal_parameters<double, 3, 1> rot;
+    } hybrid;
+
 };
 
 // Structure for all the aerodynamic members of the controller
@@ -171,6 +176,7 @@ struct controller_internal_members_aero
 // Structure for the members that are mapped to the rk4 vector after integration
 struct controller_integrated_state_members
 {
+    // MRAC stuff ---------------------------------------------------------------------------------------------------------
     // States for filter
     Matrix<double, 2, 1> state_roll_d_filter;
     Matrix<double, 2, 1> state_pitch_d_filter;
@@ -214,10 +220,13 @@ struct controller_integrated_state_members
 
     // Rotational Adaptive gains for Theta
     Matrix<double, 12, 3> Theta_hat_rot;
-    
-    // Hybrid ------------------------------------------------
-    double e_transpose_Q_e_translational_I;
-    double e_transpose_Q_e_rotational_I;
+
+    // Hybrid MRAC stuff --------------------------------------------------------------------------------------------------
+    struct hybrid{
+        hybrid_integrated_state_members<double, 6, 1> tran;
+        hybrid_integrated_state_members<double, 3, 1> rot;
+    } hybrid;
+
 };
 
 // Structure for the internal members of the controller
@@ -231,6 +240,7 @@ struct controller_internal_members
     std::chrono::high_resolution_clock::time_point alg_start_time;
     std::chrono::high_resolution_clock::time_point alg_end_time;
 
+    // MRAC stuff ---------------------------------------------------------------------------------------------------------
     controller_internal_members_aero aero;
 
     // Rotation matrices
@@ -366,6 +376,7 @@ struct controller_internal_members
     // Thrust after Saturation
     Matrix<double, 4,1> Sat_Thrust;
 
+    // Robustification stuff ----------------------------------------------------------------------------------------------
     // Deadzone operator values
     double dead_zone_value_translational;
     double dead_zone_value_rotational;
@@ -379,27 +390,11 @@ struct controller_internal_members
     bool proj_op_activated_K_hat_r_rotational;
     bool proj_op_activated_Theta_hat_rotational;
 
-    // Hybrid ------------------------------------------------
-    // double e_transpose_Q_e_translational;
-    // double e_transpose_Q_e_rotational;
-
-    // // Previous Error betweeen the angular velocity and the reference angular velocity
-    // Matrix<double, 3, 1> e_rot_omega_prev;
-
-    // // Previous Translational error
-    // Matrix<double, 6, 1> e_tran_prev;
-
-    // // Boolean for summation condition verification
-    // bool summation_condition_hybrid_tran_verified;
-    // bool summation_condition_hybrid_rot_verified;
-
-    // // Double for storing the summatin value
-    // double summation_hybrid_P_tran;
-    // double summation_hybrid_P_rot;
-
-    // // Double to track the summation series
-    // double s_hybrid_tran;
-    // double s_hybrid_rot;
+    // Hybrid MRAC stuff --------------------------------------------------------------------------------------------------
+    struct hrybrid{
+        hybrid_internal_members<double, 6, 1> tran;
+        hybrid_internal_members<double, 3, 1> rot;
+    } hybrid;
 
 };
 

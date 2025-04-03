@@ -55,7 +55,6 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
 #include "MRAC_HYBRID_members.hpp"           // Include for all the members of the MRAC_OMEGA class
 #include "MRAC_HYBRID_logger.hpp"            // Include for the logging.
 #include "adaptive_laws.hpp"								 // Include for the adaptive laws.
-#include "hybrid_functions.hpp"              // Include for the hybrid MRAC specific helper functions.
 
 #include "piecewise_polynomial_trajectory.hpp" // Include for the piecwise polynomial trajectory
 
@@ -144,7 +143,16 @@ class mrac_hybrid : public controller_base
     controller_integrated_state_members csm; 
 
   private:
-        // Function to compute the outer loop regressor vector
+    // Function to compute the outer loop errors
+    void compute_outer_loop_error();
+
+    // Function to compute the inner loop errors
+    void compute_inner_loop_error();
+
+    // Function to cache the outer loop and inner loop errors
+    void cache_state_errors();
+
+    // Function to compute the outer loop regressor vector
     void compute_outer_loop_regressor();
 
     // Function to compute the translational control in the inertial frame
