@@ -255,18 +255,9 @@ void mrac_hybrid::update(double time,
   // 8. Compute the aerodynamic coefficients
   cim.aero.coeff = compute_aero_coefficients(cim.aero.states);
 
-  // 9. Assign the values from the integrator -------------------------------------
-  assign_from_rk4();
-
-  // 10. Compute the error values to be checked with hybrid -----------------------
+  // 9. Compute the error values to be checked with hybrid -----------------------
   compute_outer_loop_error();
   compute_inner_loop_error();
-
-  // 10. Hybrid check functions - Reassign rk4 vector if necessary ----------------
-  update_hybrid_P_summation(cim.e_tran, cip.P_tran, cim.hybrid.tran, "Condition on P_tran VERIFIED");
-  update_hybrid_P_summation(cim.e_rot_omega, cip.P_rot, cim.hybrid.rot, "Condition on P_rot VERIFIED");
-  hybrid_main_logic(cim.t, cim.e_tran, cip.P_tran, csm.x_tran_ref, cim.hybrid.tran, csm.hybrid.tran, cip.hybrid.tran, "OUTERLOOP -> ");
-  hybrid_main_logic(cim.t, cim.e_rot_omega, cip.P_rot, csm.omega_rot_ref, cim.hybrid.rot, csm.hybrid.rot, cip.hybrid.rot, "INNERLOOP -> ");
                       
 }
 
@@ -760,6 +751,15 @@ void mrac_hybrid::run(const double time_step_rk4_) {
   rk54.do_step(boost::bind(&mrac_hybrid::model, this, bph::_1, bph::_2, bph::_3),
       y, cim.t, time_step_rk4_);
 
+  // 9. Assign the values from the integrator
+  assign_from_rk4();
+
+  // 10. Hybrid check functions - Reassign rk4 vector if necessary
+  update_hybrid_P_summation(cim.e_tran, cip.P_tran, cim.hybrid.tran, "Condition on P_tran VERIFIED");
+  update_hybrid_P_summation(cim.e_rot_omega, cip.P_rot, cim.hybrid.rot, "Condition on P_rot VERIFIED");
+  hybrid_main_logic(cim.t, cim.e_tran, cip.P_tran, csm.x_tran_ref, cim.hybrid.tran, csm.hybrid.tran, cip.hybrid.tran, "OUTERLOOP -> ");
+  hybrid_main_logic(cim.t, cim.e_rot_omega, cip.P_rot, csm.omega_rot_ref, cim.hybrid.rot, csm.hybrid.rot, cip.hybrid.rot, "INNERLOOP -> ");      
+
   // Capture the time after the execution of the controller
   cim.alg_end_time = std::chrono::high_resolution_clock::now();
 
@@ -767,13 +767,13 @@ void mrac_hybrid::run(const double time_step_rk4_) {
   cim.alg_duration = std::chrono::duration_cast<std::chrono::microseconds>(
                   cim.alg_end_time - cim.alg_start_time).count();
 
-  // 9. Cache the inner and outer loop errors before you log the data for hybrid 
+  // 11. Cache the inner and outer loop errors before you log the data for hybrid 
   cache_state_errors();
 
-  // 10. Log the Data after all the calculataions
+  // 12. Log the Data after all the calculataions
   logger.logLogData();
 
-  // 11. Reset the hybrid MRAC booleans
+  // 13. Reset the hybrid MRAC booleans
   reset_hybrid_flags(cim.hybrid.tran); // <-- reset outerloop flags.
   reset_hybrid_flags(cim.hybrid.rot);  // <-- reset innerloop flags.
 
