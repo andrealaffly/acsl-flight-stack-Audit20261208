@@ -227,18 +227,28 @@ void mrac_hybrid_logger::logInitHeaders() {
       generateMatrixHeaders(oss, "Theta_hat_rotational", CSM->Theta_hat_rot, "[-]");
 
       // Hybrid part
-      // generateMatrixHeaders(oss, "Error_prev_translational", CIM->e_tran_prev, "[-]");
-      // generateMatrixHeaders(oss, "Error_prev_rotational", CIM->e_rot_omega_prev, "[rad/s]");
+      generateMatrixHeaders(oss, "Error_prev_translational", CIM->hybrid.tran.e_prev, "[-]");
+      generateMatrixHeaders(oss, "Error_prev_rotational", CIM->hybrid.rot.e_prev, "[-]");
+      generateMatrixHeaders(oss, "Jump_Map_translational", CIM->hybrid.tran.jump_map, "[-]");
+      generateMatrixHeaders(oss, "Jump_Map_rotational", CIM->hybrid.rot.jump_map, "[-]");
 
-      // oss << "e_transpose_Q_e_translational_I, "
-      //     << "e_transpose_Q_e_rotaional_I, "
-      //     << "summation_condition_hybrid_tran_verified, "
-      //     << "summation_condition_hybrid_rot_verified, "
-      //     << "summation_hybrid_P_tran, "
-      //     << "summation_hybrid_P_rot, "
-      //     ;
-
-
+      oss << "translational e_transpose_Q_e [-], " 
+          << "translational integral e_transpose_Q_e [-], "
+          << "translational sum of P [-], "
+          << "translational s [-], "
+          << "translational s_element [-], "
+          << "translational reset_time [s], "
+          << "translational hybrid summation condition verified flag [-], "
+          << "translational hybrid reset condition verified flag [-], "
+          << "rotational e_transpose_Q_e [-], " 
+          << "rotational integral e_transpose_Q_e [-], "
+          << "rotational sum of P [-], "
+          << "rotational s [-], "
+          << "rotational s_element [-], "
+          << "rotational reset_time [s], "
+          << "rotational hybrid summation condition verified flag [-], "
+          << "rotational hybrid reset condition verified flag [-], "
+          ;
 
   BOOST_LOG(logger_logdata) << oss.str();
 }
@@ -507,16 +517,28 @@ void mrac_hybrid_logger::logLogData() {
       appendEigenData(oss, CSM->Theta_hat_rot);
 
       // Hybrid part
-      // appendEigenData(oss, CIM->e_tran_prev);
-      // appendEigenData(oss, CIM->e_rot_omega_prev);
+      appendEigenData(oss, CIM->hybrid.tran.e_prev);
+      appendEigenData(oss, CIM->hybrid.rot.e_prev);
+      appendEigenData(oss, CIM->hybrid.tran.jump_map);
+      appendEigenData(oss, CIM->hybrid.rot.jump_map);
 
-      // oss << CSM->e_transpose_Q_e_translational_I << ", "
-      //     << CSM->e_transpose_Q_e_rotational_I << ", "
-      //     << CIM->summation_condition_hybrid_tran_verified << ", "
-      //     << CIM->summation_condition_hybrid_rot_verified << ", "
-      //     << CIM->summation_hybrid_P_tran << ", "
-      //     << CIM->summation_hybrid_P_rot << ", "
-      //     ;
+      oss << CIM->hybrid.tran.e_transpose_Q_e << ", "
+          << CSM->hybrid.tran.e_transpose_Q_e_I << ", "
+          << CIM->hybrid.tran.summation_P << ", "
+          << CIM->hybrid.tran.s << ", "
+          << CIM->hybrid.tran.s_element << ", "
+          << CIM->hybrid.tran.reset_time << ", "
+          << CIM->hybrid.tran.hybrid_reset_condition_verified_flag << ", "
+          << CIM->hybrid.tran.hybrid_reset_condition_verified_flag << ", "
+          << CIM->hybrid.rot.e_transpose_Q_e << ", "
+          << CSM->hybrid.rot.e_transpose_Q_e_I << ", "
+          << CIM->hybrid.rot.summation_P << ", "
+          << CIM->hybrid.rot.s << ", "
+          << CIM->hybrid.rot.s_element << ", "
+          << CIM->hybrid.rot.reset_time << ", "
+          << CIM->hybrid.rot.hybrid_reset_condition_verified_flag << ", "
+          << CIM->hybrid.rot.hybrid_reset_condition_verified_flag << ", "
+          ;
 
   BOOST_LOG(logger_logdata) << oss.str();  
 }
