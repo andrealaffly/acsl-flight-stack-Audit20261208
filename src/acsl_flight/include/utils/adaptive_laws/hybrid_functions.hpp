@@ -174,6 +174,10 @@ inline void reset_hybrid_flags(_hybrid_variables_::hybrid_internal_members<Scala
 
   // Reset the boolean flag for the hybrid reset condition
   him.hybrid_reset_condition_verified_flag = false;
+
+  // Reset the jump map to zero
+  him.jump_map << Eigen::Matrix<Scalar, n, m>::Zero();
+
 }
 
 // Function that checks the reset condition

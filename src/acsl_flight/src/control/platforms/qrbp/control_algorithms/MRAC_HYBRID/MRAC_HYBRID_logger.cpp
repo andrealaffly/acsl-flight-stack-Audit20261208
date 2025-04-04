@@ -238,16 +238,16 @@ void mrac_hybrid_logger::logInitHeaders() {
           << "translational s [-], "
           << "translational s_element [-], "
           << "translational reset_time [s], "
-          << "translational hybrid summation condition verified flag [-], "
           << "translational hybrid reset condition verified flag [-], "
+          << "translational hybrid summation condition verified flag [-], "
           << "rotational e_transpose_Q_e [-], " 
           << "rotational integral e_transpose_Q_e [-], "
           << "rotational sum of P [-], "
           << "rotational s [-], "
           << "rotational s_element [-], "
           << "rotational reset_time [s], "
-          << "rotational hybrid summation condition verified flag [-], "
           << "rotational hybrid reset condition verified flag [-], "
+          << "rotational hybrid summation condition verified flag [-], "
           ;
 
   BOOST_LOG(logger_logdata) << oss.str();
@@ -529,7 +529,7 @@ void mrac_hybrid_logger::logLogData() {
           << CIM->hybrid.tran.s_element << ", "
           << CIM->hybrid.tran.reset_time << ", "
           << CIM->hybrid.tran.hybrid_reset_condition_verified_flag << ", "
-          << CIM->hybrid.tran.hybrid_reset_condition_verified_flag << ", "
+          << CIM->hybrid.tran.summation_condition_hybrid_verified_flag << ", "
           << CIM->hybrid.rot.e_transpose_Q_e << ", "
           << CSM->hybrid.rot.e_transpose_Q_e_I << ", "
           << CIM->hybrid.rot.summation_P << ", "
@@ -537,7 +537,7 @@ void mrac_hybrid_logger::logLogData() {
           << CIM->hybrid.rot.s_element << ", "
           << CIM->hybrid.rot.reset_time << ", "
           << CIM->hybrid.rot.hybrid_reset_condition_verified_flag << ", "
-          << CIM->hybrid.rot.hybrid_reset_condition_verified_flag << ", "
+          << CIM->hybrid.rot.summation_condition_hybrid_verified_flag << ", "
           ;
 
   BOOST_LOG(logger_logdata) << oss.str();  
