@@ -90,10 +90,10 @@ void flight_bridge::init()
         // to the flight_params in flight_bridge.hpp which points to the run_params object in flight_main.cpp
         auto control_node = std::make_shared<_control_::controlNode>(&vehicle, flight_params_ptr, global_log_dir);
         
-        // Create IO context thread on cpu_three and then pass it to the UdpReceiverNode
+        // Create IO context thread on cpu_three and then pass it to the MocapUdpReceiverNode
         // Create a single IoContext and pin it on cpu 3.
         _drivers_::_common_::IoContext ctx{1,CPU_THREE}; 
-        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::UdpReceiverNode>(ctx, &vehicle, global_log_dir);
+        auto mocap_node = std::make_shared<_drivers_::_udp_driver_::MocapUdpReceiverNode>(ctx, &vehicle, global_log_dir);
                 
         // Add the nodes instances to the executor --------------------------------------------- >>
         // Add the odometry node to the odometry executor

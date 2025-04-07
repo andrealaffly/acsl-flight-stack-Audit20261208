@@ -65,7 +65,7 @@ namespace _drivers_{
 namespace _udp_driver_{
 
 // Implementing virtual functions from Blackbox
-void UdpReceiverNode::logInitHeaders() {
+void MocapUdpReceiverNode::logInitHeaders() {
   std::ostringstream oss;
 
   oss << ", "
@@ -88,7 +88,7 @@ void UdpReceiverNode::logInitHeaders() {
 }
 
 // Implementing virtual functions from Blackbox
-bool UdpReceiverNode::logInitLogging() {
+bool MocapUdpReceiverNode::logInitLogging() {
     try {
         // Generate the log file name
         std::stringstream log_ss;
@@ -140,7 +140,7 @@ bool UdpReceiverNode::logInitLogging() {
 }
 
 // Implementing virtual functions from Blackbox
-void UdpReceiverNode::logLogData() {
+void MocapUdpReceiverNode::logLogData() {
     // Log the data 
     std::ostringstream oss;
 
@@ -167,7 +167,7 @@ void UdpReceiverNode::logLogData() {
 /// \param[in] ctx A shared IoContext
 /// \param[in] pointer to vehicle states in flight_bridge    
 /// \param[in] string to the global flight run directory
-UdpReceiverNode::UdpReceiverNode(
+MocapUdpReceiverNode::MocapUdpReceiverNode(
   const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir)
 : lc::LifecycleNode("udp_receiver_node"),
   m_udp_driver{new UdpDriver(ctx)},
@@ -182,7 +182,7 @@ UdpReceiverNode::UdpReceiverNode(
 }
 
 /// \brief Get the parameters for the ip and port to ping
-void UdpReceiverNode::get_params()
+void MocapUdpReceiverNode::get_params()
 {
   m_ip = IP_IN_USE;     
 
@@ -193,7 +193,7 @@ void UdpReceiverNode::get_params()
 }
 
 /// \brief Destructor - required to manage owned IoContext
-UdpReceiverNode::~UdpReceiverNode()
+MocapUdpReceiverNode::~MocapUdpReceiverNode()
 {
   if (m_owned_ctx) {
     m_owned_ctx->waitForExit();
@@ -203,7 +203,7 @@ UdpReceiverNode::~UdpReceiverNode()
 
 /// \brief Callback from transition to "configuring" state.
 /// \param[in] state The current state that the node is in.
-LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
+LNI::CallbackReturn MocapUdpReceiverNode::on_configure(const lc::State & state)
 {
   (void)state;
 
@@ -227,7 +227,7 @@ LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
     m_udp_driver->receiver()->open();
     m_udp_driver->receiver()->bind();
     m_udp_driver->receiver()->asyncReceive(
-      std::bind(&UdpReceiverNode::receiver_callback, this, std::placeholders::_1));
+      std::bind(&MocapUdpReceiverNode::receiver_callback, this, std::placeholders::_1));
   } catch (const std::exception & ex) {
     RCLCPP_ERROR(
       get_logger(), "Error creating UDP receiver: %s:%i - %s",
@@ -242,7 +242,7 @@ LNI::CallbackReturn UdpReceiverNode::on_configure(const lc::State & state)
 
 /// \brief Callback from transition to "activating" state.
 /// \param[in] state The current state that the node is in.
-LNI::CallbackReturn UdpReceiverNode::on_activate(const lc::State & state)
+LNI::CallbackReturn MocapUdpReceiverNode::on_activate(const lc::State & state)
 {
   (void)state;
   mocap_publisher_->on_activate();
@@ -253,7 +253,7 @@ LNI::CallbackReturn UdpReceiverNode::on_activate(const lc::State & state)
 
 /// \brief Callback from transition to "deactivating" state.
 /// \param[in] state The current state that the node is in.
-LNI::CallbackReturn UdpReceiverNode::on_deactivate(const lc::State & state)
+LNI::CallbackReturn MocapUdpReceiverNode::on_deactivate(const lc::State & state)
 {
   (void)state;
   mocap_publisher_->on_deactivate();
@@ -264,7 +264,7 @@ LNI::CallbackReturn UdpReceiverNode::on_deactivate(const lc::State & state)
 
 /// \brief Callback from transition to "unconfigured" state.
 /// \param[in] state The current state that the node is in.
-LNI::CallbackReturn UdpReceiverNode::on_cleanup(const lc::State & state)
+LNI::CallbackReturn MocapUdpReceiverNode::on_cleanup(const lc::State & state)
 {
   (void)state;
   m_udp_driver->receiver()->close();
@@ -275,7 +275,7 @@ LNI::CallbackReturn UdpReceiverNode::on_cleanup(const lc::State & state)
 
 /// \brief Callback from transition to "shutdown" state.
 /// \param[in] state The current state that the node is in.
-LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
+LNI::CallbackReturn MocapUdpReceiverNode::on_shutdown(const lc::State & state)
 {
   (void)state;
   RCLCPP_DEBUG(get_logger(), "UDP receiver shutting down.");
@@ -283,7 +283,7 @@ LNI::CallbackReturn UdpReceiverNode::on_shutdown(const lc::State & state)
 }
 
 /// \brief Debugger function to output the mocap data.
-void UdpReceiverNode::debugMocapData2screen()
+void MocapUdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
   FLIGHTSTACK_INFO("PixTime: ", mc_im.control_time);
@@ -310,7 +310,7 @@ void UdpReceiverNode::debugMocapData2screen()
 }
 
 /// \brief Callback for receiving a UDP datagram
-void UdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
+void MocapUdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer)
 {
   // Convert the buffer to a string
   std::string buffer_str(buffer.begin(), buffer.end());

@@ -69,9 +69,9 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/adaptive_laws/operators/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/control_algorithm_base/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/user_defined_trajectory_base/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/io_context/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_driver/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/udp_socket/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/udp_driver/io_context/
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/udp_driver/udp_driver
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/udp_driver/udp_socket/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/vio/    
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
@@ -94,9 +94,9 @@ include_directories(${Boost_INCLUDE_DIRS}
 # add source files
 set(SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/include/utils/lyapunov_solver/continuous_lyapunov_equation.cpp
-  src/mocap/io_context/io_context.cpp
-  src/mocap/udp_driver/udp_driver.cpp
-  src/mocap/udp_socket/udp_socket.cpp
+  src/udp_driver/io_context/io_context.cpp
+  src/udp_driver/udp_driver/udp_driver.cpp
+  src/udp_driver/udp_socket/udp_socket.cpp
   src/mocap/mocap.cpp
   src/vio/vio.cpp
   src/flight_main/flight_main.cpp

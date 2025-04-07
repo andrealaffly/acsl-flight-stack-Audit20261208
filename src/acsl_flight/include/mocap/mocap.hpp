@@ -125,8 +125,8 @@ struct mocap_states
   double yawspeed;
 };
 
-/// \brief UdpReceiverNode class which can receive UDP datagrams
-class UdpReceiverNode final
+/// \brief MocapUdpReceiverNode class which can receive UDP datagrams
+class MocapUdpReceiverNode final
   : public lc::LifecycleNode, public fl::blackbox
 {
 public:
@@ -134,10 +134,10 @@ public:
     /// \param[in] ctx A shared IoContext
     /// \param[in] pointer to vehicle states in flight_bridge
     /// \param[in] string to the global flight run directory
-    UdpReceiverNode(const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir);
+    MocapUdpReceiverNode(const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir);
 
     /// \brief Destructor - required to manage owned IoContext
-    ~UdpReceiverNode();
+    ~MocapUdpReceiverNode();
 
     /// \brief Callback from transition to "configuring" state.
     /// \param[in] state The current state that the node is in.
