@@ -100,7 +100,7 @@ void flight_bridge::init()
         high_prio_odometry_executor.add_node(read_odometry_node);
         // Add the control node to the control executor
         high_prio_control_executor.add_node(control_node);
-        // Add the udp receiver node tot the mocap executor
+        // Add the udp receiver node to the mocap executor
         high_prio_mocap_executor.add_node(mocap_node->get_node_base_interface());
 
 
@@ -167,7 +167,7 @@ void flight_bridge::init()
         high_prio_control_executor_thread.join();
         high_prio_mocap_executor_thread.join();
     }
-    /// ---------------------------------- VIO EKF VISION FUSION MODE ------------------------------------------- ///
+    /// ---------------------------------- VIO EKF VISION FUSION MODE ------------------------------------------ ///
     else if(!flight_params_ptr->mocap && flight_params_ptr->vio)
     {
         // Boolean for VIO 
@@ -327,6 +327,59 @@ void flight_bridge::init()
         high_prio_control_executor_thread.join();
     }
     
+
+    /// ---------------------------------- WEATHER - ANY FUSION MODE ------------------------------------------- ///
+    if (flight_params_ptr->weatherApp)
+    {
+        // Create a boolean to check if the weatherapp node has started correctly
+        bool weather_beacon{false};
+
+        // Create Executors -------------------------------------------------------------------- >>
+        // -> High priority weather callback executor.
+        rclcpp::executors::SingleThreadedExecutor high_prio_weather_executor;
+        
+        // Create IO context thread on cpu_three and then pass it to the WeatherUdpReceiverNode
+        // Create a single IoContext and pin it on cpu 3.
+        _drivers_::_common_::IoContext wctx{1,CPU_THREE}; 
+        auto weather_node = std::make_shared<_drivers_::_udp_driver_::WeatherUdpReceiverNode>(wctx, &vehicle, global_log_dir);
+
+        // Add the nodes instances to the executor --------------------------------------------- >>
+        // Add the udp receiver node tot the mocap executor
+        high_prio_weather_executor.add_node(weather_node->get_node_base_interface());        
+
+         // Check for Lifecycle Node Starts ----------------------------------------------------- >>
+         if (weather_node->configure().id() == State::PRIMARY_STATE_INACTIVE) {
+            if (weather_node->activate().id() == State::PRIMARY_STATE_ACTIVE) {
+            weather_beacon = true;
+            } else {
+                            FLIGHTSTACK_ERROR("Failed to activate UDP receiver.");
+            }
+        } else {
+                    FLIGHTSTACK_ERROR("Failed to configure UDP receiver.");
+        }   
+
+        // Create a thread for each of the executors ------------------------------------------- >>
+        auto high_prio_weather_executor_thread = std::thread(
+            [&]() {
+                // Spin the thread only if Lifecycle Node is configured
+                if (weather_beacon) { high_prio_weather_executor.spin(); }
+            });
+
+        // Pin the threads to each CPU core ---------------------------------------------------- >>
+        // Attempt to create weather logger thread
+        ret = configure_thread(high_prio_weather_executor_thread, ThreadPriority::HIGH, CPU_THREE); // <--- always pin to cpu 3
+        if (!ret) {
+                    FLIGHTSTACK_ERROR("Weather excutor thread failed to create. Try running as root.");
+        }
+        else {
+                    nanoseconds high_prio_weather_executor_thread_begin_time = get_thread_time(high_prio_weather_executor_thread);
+                    FLIGHTSTACK_INFO("weatherAPP executor thread created (ns):", high_prio_weather_executor_thread_begin_time.count());
+        }
+
+        // Join the thread.
+        high_prio_weather_executor_thread.join();
+
+    }
 }
 
 } // namespace _flight_bridge_

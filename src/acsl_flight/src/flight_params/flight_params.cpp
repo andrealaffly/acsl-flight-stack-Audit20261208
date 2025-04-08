@@ -54,6 +54,7 @@ namespace _flight_params_
         read.hover_time = j["FlightMainParams"]["hover_after_trajectory_time_seconds"];
         read.mocap = j["FlightMainParams"]["mocap"];
         read.vio = j["FlightMainParams"]["vio"];
+        read.weatherApp = j["FlightMainParams"]["weatherApp"];
         read.controller_rate = j["FlightMainParams"]["controller_rate"];
 
         // Read in the trajectory info from the trajectory file.

@@ -169,7 +169,7 @@ void MocapUdpReceiverNode::logLogData() {
 /// \param[in] string to the global flight run directory
 MocapUdpReceiverNode::MocapUdpReceiverNode(
   const IoContext & ctx, vehicle_states* d, const std::string & global_log_dir)
-: lc::LifecycleNode("udp_receiver_node"),
+: lc::LifecycleNode("mocap_udp_receiver_node"),
   m_udp_driver{new UdpDriver(ctx)},
   vehicle_ptr(d),
   flight_run_log_directory(global_log_dir)
@@ -186,7 +186,7 @@ void MocapUdpReceiverNode::get_params()
 {
   m_ip = IP_IN_USE;     
 
-  m_port = ODROID_M1S_PORT;
+  m_port = MOCAP_PORT;
 
   RCLCPP_INFO(get_logger(), "ip: %s", m_ip.c_str());
   RCLCPP_INFO(get_logger(), "port: %i", m_port);
@@ -286,7 +286,7 @@ LNI::CallbackReturn MocapUdpReceiverNode::on_shutdown(const lc::State & state)
 void MocapUdpReceiverNode::debugMocapData2screen()
 {
   // Output the parsed data
-  FLIGHTSTACK_INFO("PixTime: ", mc_im.control_time);
+  FLIGHTSTACK_INFO("Time: ", mc_im.control_time);
   std::cout << "Position (x, y, z): " 
             << mc_im.x << ", " 
             << mc_im.y << ", " 

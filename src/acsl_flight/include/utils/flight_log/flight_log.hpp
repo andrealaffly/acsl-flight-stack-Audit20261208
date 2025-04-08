@@ -104,6 +104,9 @@ class blackbox
         // Define the logger for VioData
         src::logger logger_viodata;
 
+        // Define the logger for WeatherData
+        src::logger logger_weatherdata;
+
         // Function for logging the data
         // Helper function to append elements from an Eigen vector or matrix
         template <typename Derived>

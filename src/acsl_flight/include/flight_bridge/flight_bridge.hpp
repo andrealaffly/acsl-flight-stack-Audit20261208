@@ -85,6 +85,7 @@
 #include "control.hpp"
 #include "mocap.hpp"
 #include "vio.hpp"
+#include "weatherapp.hpp"
 #include "flight_params.hpp"
 #include "global_config.hpp"
 

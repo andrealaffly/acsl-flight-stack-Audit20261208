@@ -38,6 +38,24 @@
 #ifndef GLOBAL_CONFIG_HPP_
 #define GLOBAL_CONFIG_HPP_
 
+#include <cstdint>   // For uint16_t
+#include <string>    // For const char*
+
+/*********************************************************************************************************************
+  UDP Parameter selection
+**********************************************************************************************************************
+*/
+// IPs for UDP communication
+inline constexpr const char* GROUND_STATION_IP = "127.0.0.1";   // <-- For testing only
+inline constexpr const char* ODROID_M1S_IP = "192.168.12.1.";
+
+// Ports for UDP communication 
+inline constexpr uint16_t MOCAP_PORT = 52000;   // <-- Make sure that this matches the port in your mocap software
+inline constexpr uint16_t WEATHER_PORT = 53000; // <-- Confirm this matches the port in the yaml file in accessories
+
+// BOOLEAN FOR SPOOFING IP ==== TRUE -> GROUND_STATION_IP (testing code) || FALSE -> ODROID_M1S_IP (flights)
+#define TESTING_UDP_COMMUNICATION false
+
 /*********************************************************************************************************************
   PLATFORM selection
 **********************************************************************************************************************
@@ -64,6 +82,11 @@
 #define SELECTED_CONTROLLER __MRAC_HYBRID__
 
 
+
+/*********************************************************************************************************************
+  HELPER BLOCK OF CODE - MODIFY ONLY IF THERE ARE CHANGES TO CONTROLLERS OR UDP NETWORKING
+**********************************************************************************************************************
+*/
 /// ------- INITIALIZING THE CONTROLLER -------- ///
 #if SELECTED_PLATFORM == __QRBP__
 
@@ -132,6 +155,17 @@
 
     #error "ERROR: Platform not defined"
 
+#endif
+
+
+/// ------- INITIALIZING THE UDP COMMUNICATION -------- ///
+// Block of code that decides if we are testing using the ground station or running the weather capture on the ODroid.
+#if TESTING_UDP_COMMUNICATION
+  // For testing with internal port on groundstation
+  inline constexpr const char* IP_IN_USE = GROUND_STATION_IP;
+#else
+  // For implementation with VICON and ODroid M1s
+  inline constexpr const char* IP_IN_USE = ODROID_M1S_IP;
 #endif
 
 

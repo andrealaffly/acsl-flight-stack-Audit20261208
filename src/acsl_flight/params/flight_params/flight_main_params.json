@@ -7,6 +7,7 @@
 		"hover_after_trajectory_time_seconds": 10.0,
 		"mocap": false,
 		"vio": false,
+		"weatherApp": true,
 		"controller_rate": 10
 	}
 }

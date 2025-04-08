@@ -56,8 +56,8 @@
 #ifndef MOCAP_HPP_
 #define MOCAP_HPP_
 
-#include "udp_driver.hpp"
-#include "global_config.hpp"                      // Include this for creating the logging file.
+#include "udp_driver.hpp"                         // Include for setting up the udp networking.
+#include "global_config.hpp"                      // Include this for the communication ip and port setup.
 #include "px4_defines.hpp"                        // Include for the PX4_define terms in a central location.            
 #include "global_helpers.hpp"                     // Include for the flightstack global functions
 
@@ -76,23 +76,6 @@
 
 #include "vehicle_class.hpp"
 #include "flight_log.hpp"
-
-#define TESTING false
-
-// -> IP of the Odroid M1s
-inline constexpr const char* GROUND_STATION_IP = "127.0.0.1"; // For testing 
-inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";
-// -> PORT of the Odroid M1s
-inline constexpr uint16_t ODROID_M1S_PORT = 52000;
-
-// Block of code that decides if we are testing using the ground station or running the mocap on the ODroid.
-#if TESTING
-  // For testing with internal port on groundstation
-  inline constexpr const char* IP_IN_USE = GROUND_STATION_IP;
-#else
-  // For implementation with VICON and ODroid M1s
-  inline constexpr const char* IP_IN_USE = ODROID_M1S_IP;
-#endif
 
 namespace lc = rclcpp_lifecycle;
 namespace fl = _flight_log_;
@@ -169,10 +152,10 @@ private:
     /// Pointer to the asio context owned by this node for async communication
     std::unique_ptr<IoContext> m_owned_ctx{};
     
-    /// String for the ip of the odrioid
+    /// String for the ip
     std::string m_ip{};
         
-    /// String for the port of the odroid
+    /// String for the port
     uint16_t m_port{};
     
     /// Pointer for the udp driver which wraps the udp socket
@@ -191,12 +174,12 @@ private:
     /// \brief Debugger function to output the mocap data.
     void debugMocapData2screen();
 
-    /// \brief Implementing virtual functions from blackbox
+    /// \brief Implementing virtual functions from blackbox.
     void logInitHeaders();
     bool logInitLogging();
     void logLogData();
 
-    /// \brief Directory for logging mocap data
+    /// \brief Directory for logging mocap data.
     std::string flight_run_log_directory;
 
 

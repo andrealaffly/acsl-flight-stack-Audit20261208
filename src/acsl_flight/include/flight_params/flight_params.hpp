@@ -100,19 +100,18 @@ struct flight_params {
     bool vio;
 
     // 8. EKF2 Fusion of RTK-GPS
-    //    Not used in the code as of writing but just to inform the user that gps is on
-    bool gps;
+    bool weatherApp;
 
-    // 8. Controller rate - Specified as per loop run value in ms.
+    // 9. Controller rate - Specified as per loop run value in ms.
     int controller_rate;
 
-    // 9. Landing Start time
+    // 10. Landing Start time
     double landing_start_time;
 
-    // 10. Landing End time
+    // 11. Landing End time
     double landing_end_time;
 
-    // 11. Flight End time
+    // 12. Flight End time
     double end_time;      
 };
 

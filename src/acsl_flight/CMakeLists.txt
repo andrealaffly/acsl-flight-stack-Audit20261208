@@ -73,7 +73,8 @@ include_directories(${Boost_INCLUDE_DIRS}
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/udp_driver/udp_driver
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/udp_driver/udp_socket/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/mocap/
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vio/    
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/vio/  
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include/WeatherAPP/  
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_main/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/flight_bridge/
                     ${CMAKE_CURRENT_SOURCE_DIR}/include/read_pix/
@@ -99,6 +100,7 @@ set(SOURCES
   src/udp_driver/udp_socket/udp_socket.cpp
   src/mocap/mocap.cpp
   src/vio/vio.cpp
+  src/WeatherAPP/weatherapp.cpp
   src/flight_main/flight_main.cpp
   src/flight_bridge/flight_bridge.cpp
   src/read_pix/read_pix.cpp
