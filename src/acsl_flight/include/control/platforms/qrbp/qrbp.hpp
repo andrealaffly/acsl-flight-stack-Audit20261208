@@ -48,17 +48,62 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
         _________\//////___\///________\///__\/////////////____\///______________
 */
 
+/* NOTE: Removed physical mounting functionality for T265 on vehicle. Therefore, those parameters are not provided in 
+         the Mass and inertia properties. Can be added later on if needed with changes to the compile time defines. */
+
 #ifndef QRBP_HPP_
 #define QRBP_HPP_
 
-#include <Eigen/Dense>             // Include the Eigen library
-#include <cmath>
-#include <math.h>
-#include "helper_functions.hpp"  // Include the helper functions for using the rotation matrices
+#include "helper_functions.hpp"     // Include the helper functions for using the rotation matrices
+
+#define ZEDF9P 0  // Set to 0 if ZED-F9P is not attached
 
 namespace _qrbp_{
-        
-    // Constants
+    // ZED-F9P attached -------------------------------------------------------------------- Mass and inertia properties
+    #if ZEDF9P
+    
+    inline constexpr double MASS = 1.68640141;  // mass with ZED-F9P    [Kg]
+
+    // Matrix of inertia of the quadcopter frame - With ZED-F9P attached
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
+                                                 0.02346754,  0.00000076, -0.00018206,
+                                                 0.00000076,  0.01617713, -0.00000120,
+                                                -0.00018206, -0.00000120,  0.02754548).finished();
+
+    // Matrix of inertia of the biplane frame - With ZED-F9P attached
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
+                                                0.03676930,  0.00000339, -0.00005560,
+                                                0.00000339,  0.01964797, -0.00000662,
+                                               -0.00005560, -0.00000662,  0.03093953).finished();       
+    
+    #else
+    // ZED-F9P not attached ---------------------------------------------------------------- Mass and inertia properties
+    
+    inline constexpr double MASS = 1.65859719;   // mass without ZED-F9P [Kg]
+
+    // Matrix of inertia of the quadcopter frame - With no T265 and ZED-F9P attached
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
+                                                0.02322963,	 0.00000092, -0.00038409,
+                                                0.00000092,	 0.01574889, -0.00000102,
+                                               -0.00038409,	-0.00000102,  0.02733180).finished();
+
+    // Matrix of inertia of the biplane frame - With no T265 and ZED-F9P attached
+    // [kg*m^2] inertia matrix of the vehicle system expressed in
+    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
+    const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
+                                                0.02733180,	0.00000102, 0.00038409,
+                                                0.00000102,	0.01574889,	0.00000092,
+                                                0.00038409, 0.00000092,	0.02322963).finished();
+
+    #endif
+    
+    // Constants -------------------------------------------------------------------------------------------------------
     inline constexpr double G = 9.81;
     inline constexpr double RHO_HAT = 1.225;
     inline constexpr double PI = 3.1415;
@@ -68,9 +113,6 @@ namespace _qrbp_{
     inline constexpr double SQRT2_OVER_2 = 0.7071067;
 
     // Vehicle and Environment Defines
-    // inline constexpr double MASS = 2.04192755;                                 // mass of vehicle with T265       [Kg] 
-    // inline constexpr double MASS = 2.09224219;                                 // mass with T265 and Here3+       [Kg]
-    inline constexpr double MASS = 1.95056951;                                    // mass with no T265 and Here3+    [Kg]                                     
     inline constexpr double LX = 0.097509;                                        // dist to motor along x^J         [m]
     inline constexpr double LY = 0.110688;                                        // dist to motor along y^J         [m]
     inline constexpr double LZ_S = 0.038779;                                      // dist to aero center of stabs    [m]
@@ -83,14 +125,10 @@ namespace _qrbp_{
     
     // Aerodynamic Dynamic Coefficient Defines
     inline constexpr double DYN_PRESS_COEFF_W = (0.5 * RHO_HAT * PLANFORM_AREA_W);     
-    inline constexpr double DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);
+    inline constexpr double DYN_PRESS_COEFF_S = (0.5 * RHO_HAT * PLANFORM_AREA_S);\
 
-    // Switch over angle of QRBP
-    inline constexpr double AoS = 70*DEG2RAD;
-
-    // vairbales for switching mechanism
-    inline bool is_biplane;        // Boolean to tell the controller if it is in biplane mode
-    inline bool momentary_button;  // Boolean to tell the controller to reset conditions
+    // Weight vector of the qrbp
+    static inline const Eigen::Vector3d e3_basis = Eigen::Vector3d(0.0, 0.0, 1.0);
 
     // Thrust Normalizeing polynomials are hardcoded!
     // Take care coding this from matlab. check the documentation for the polyval function.
@@ -99,6 +137,28 @@ namespace _qrbp_{
     inline constexpr double MAX_THRUST = 18;                                      // max allowed thrust per motor    [N]
     inline constexpr double MIN_THRUST = 0.3;                                     // min allowed thrust per motor    [N]
 
+    // Switch over angle of QRBP
+    inline constexpr double AoS = 70*DEG2RAD;
+
+    // vairbales for switching mechanism
+    inline bool is_biplane;        // Boolean to tell the controller if it is in biplane mode
+    inline bool momentary_button;  // Boolean to tell the controller to reset conditions
+
+    // Matrix that rotates from quadcopter to biplane mode
+    const Eigen::Matrix3d R_Jq_Jb = (Eigen::Matrix3d() << 
+                                        0.0, 0.0, 1.0,
+                                        0.0, 1.0, 0.0,
+                                       -1.0, 0.0, 0.0).finished();
+
+    // Matrix that rotates from biplane to quadcopter mode
+    const Eigen::Matrix3d R_Jb_Jq = (Eigen::Matrix3d() <<
+                                        0.0, 0.0, -1.0,
+                                        0.0, 1.0,  0.0,
+                                        1.0, 0.0,  0.0).finished();
+
+    // Quaternion that denotes a pitch of 90 degress about an axis and it's inverse
+    const Eigen::Quaterniond PITCH_90 = Eigen::Quaterniond(cos(90*DEG2RAD/2.0), 0.0, sin(90*DEG2RAD/2.0), 0.0);
+    const Eigen::Quaterniond PITCH_90_INV = PITCH_90.inverse();
 
     // Roll Rate Filter ------------------------------------------------------------------------------------------------
     // A matrix of the roll_ref filter
@@ -209,13 +269,10 @@ namespace _qrbp_{
                                                             0.1149654034760465154407782506496,
                                                             0.011001286689392602777259888569006
                                                         ).finished();
-
-    // Weight vector of the qrbp
-    static inline const Eigen::Vector3d e3_basis = Eigen::Vector3d(0.0, 0.0, 1.0);
-
     
-    // Mixer Matrix - This captures the necessary constants within the lambda function and initializes the
-    // mixer_matrix_quadcopter with the resulting matrix.
+    // Mixer Matrix ----------------------------------------------------------------------------------------------------
+    // This captures the necessary constants within the lambda function and initializes the mixer_matrix_quadcopter with 
+    // the resulting matrix.
     // [1/4, -1/(4*l_y),  1/(4*l_x),  1/(4*c_t)]
     // [1/4,  1/(4*l_y), -1/(4*l_x),  1/(4*c_t)]
     // [1/4,  1/(4*l_y),  1/(4*l_x), -1/(4*c_t)]
@@ -247,59 +304,9 @@ namespace _qrbp_{
         return mat; 
     }();
 
-
-
-    // Matrix of inertia of the quadcopter frame - With T265 attached only
-    // [kg*m^2] inertia matrix of the vehicle system expressed in
-    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
-    // const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
-    //                                             0.03170554,-0.00000810, 0.00102550,
-	//                                            -0.00000810, 0.02125182,-0.00000107,
-	//                                             0.00102550,-0.00000107, 0.03765782
-    //                                          ).finished(); 
-
-    // Matrix of inertia of the quadcopter frame - With T265 and Here3+
-    // [kg*m^2] inertia matrix of the vehicle system expressed in
-    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
-    // const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
-    //                                             0.02217672,-0.00000104, 0.00000898,
-	//                                            -0.00000104, 0.03786988,-0.00091943,
-	//                                             0.00000898,-0.00091943, 0.03244270
-    //                                          ).finished(); 
-
-    // Matrix of inertia of the quadcopter frame - With no T265 and Here3+ attached
-    // [kg*m^2] inertia matrix of the vehicle system expressed in
-    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
-    const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
-                                                0.03676930, 0.00000339,-0.00005560,
-                                                0.00000339,	0.01964797,-0.00000662,
-                                               -0.00005560,-0.00000662, 0.03093953
-                                             ).finished();
-
-    // Matrix of inertia of the biplane frame - With no T265 and Here3+ attached
-    // [kg*m^2] inertia matrix of the vehicle system expressed in
-    // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
-    const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
-                                                 0.03676930,  0.00000339, -0.00005560,
-                                                 0.00000339,  0.01964797, -0.00000662,
-                                                -0.00005560, -0.00000662,  0.03093953
-                                             ).finished();       
-
-    // Matrix that rotates from quadcopter to biplane mode
-    const Eigen::Matrix3d R_Jq_Jb = (Eigen::Matrix3d() << 
-                                        0.0, 0.0, 1.0,
-                                        0.0, 1.0, 0.0,
-                                       -1.0, 0.0, 0.0).finished();
-
-    // Matrix that rotates from biplane to quadcopter mode
-    const Eigen::Matrix3d R_Jb_Jq = (Eigen::Matrix3d() <<
-                                        0.0, 0.0, -1.0,
-                                        0.0, 1.0,  0.0,
-                                        1.0, 0.0,  0.0).finished();
-
-    // Quaternion that denotes a pitch of 90 degress about an axis and it's inverse
-    const Eigen::Quaterniond PITCH_90 = Eigen::Quaterniond(cos(90*DEG2RAD/2.0), 0.0, sin(90*DEG2RAD/2.0), 0.0);
-    const Eigen::Quaterniond PITCH_90_INV = PITCH_90.inverse();
+    /********************************************************************************************************************/
+    /*                                         HELPER FUNCTIONS FOR BIPLANE MODE                                        */
+    /********************************************************************************************************************/
 
     // Inline function to compute the switch from Quadcopter mode to Biplane Mode and vice versa
     inline void QRBPswitchFun(double pitch, bool& is_biplane, bool& mnt_btn)

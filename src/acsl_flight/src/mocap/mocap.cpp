@@ -325,10 +325,10 @@ void MocapUdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buffer
   // Parse the data from the string
   std::istringstream iss(buffer_str.substr(2)); // Skip "R," prefix
   char comma;
-  iss >> mc_im.x >> comma >> mc_im.y >> comma >> mc_im.z >> comma                       // Read in the position 
+  iss >> mc_im.x >> comma >> mc_im.y >> comma >> mc_im.z >> comma                          // Read in the position 
       >> mc_im.q0 >> comma >> mc_im.q1 >> comma >> mc_im.q2 >> comma >> mc_im.q3 >> comma  // Read in the quaternion
-      >> mc_im.vx >> comma >> mc_im.vy >> comma >> mc_im.vz >> comma                    // Read in the velocities
-      >> mc_im.rollspeed >> comma >> mc_im.pitchspeed >> comma >> mc_im.yawspeed;       // Read in the angular speeds
+      >> mc_im.vx >> comma >> mc_im.vy >> comma >> mc_im.vz >> comma                       // Read in the velocities
+      >> mc_im.rollspeed >> comma >> mc_im.pitchspeed >> comma >> mc_im.yawspeed;          // Read in the angular speeds
 
   // Get the controller time
   mc_im.control_time = vehicle_ptr->get_controltime();
