@@ -47,7 +47,7 @@
 */
 // IPs for UDP communication
 inline constexpr const char* GROUND_STATION_IP = "127.0.0.1";   // <-- For testing only
-inline constexpr const char* ODROID_M1S_IP = "192.168.12.1.";
+inline constexpr const char* ODROID_M1S_IP = "192.168.12.1";    // <-- For real flights / testing 
 
 // Ports for UDP communication 
 inline constexpr uint16_t MOCAP_PORT = 52000;   // <-- Make sure that this matches the port in your mocap software
@@ -79,9 +79,7 @@ inline constexpr uint16_t WEATHER_PORT = 53000; // <-- Confirm this matches the 
 #define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __MRAC_HYBRID__
-
-
+#define SELECTED_CONTROLLER __PID_OMEGA__
 
 /*********************************************************************************************************************
   HELPER BLOCK OF CODE - MODIFY ONLY IF THERE ARE CHANGES TO CONTROLLERS OR UDP NETWORKING

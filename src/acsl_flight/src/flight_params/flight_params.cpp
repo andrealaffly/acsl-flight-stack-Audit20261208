@@ -66,11 +66,11 @@ namespace _flight_params_
 
         // Set the landing end time
         // This will be the landing_start_time + 4.0 seconds.
-        read.landing_end_time = read.landing_start_time + 4.0;
+        read.landing_end_time = read.landing_start_time + LANDING_TRAJECTORY_EXECUTION_TIME;
 
         // Define the end time 
         // Disarm after the flight ends. this will be a second after landing.
-        read.end_time = read.landing_end_time + 1.0;
+        read.end_time = read.landing_end_time + DISARM_AFTER_LANDING_BUFFER_TIME;
 
         // Error Statement - If Mocap is true and vio is also true stop the code
         if (read.vio && read.mocap)
@@ -136,6 +136,10 @@ namespace _flight_params_
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "VIO:" << COLOR_RESET
                   << (run_params.vio ? COLOR_GREEN : COLOR_RED)
                   << (run_params.vio ? "YES" : "NO") << COLOR_RESET << std::endl;
+        
+        std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "WeatherAPP:" << COLOR_RESET
+                  << (run_params.weatherApp ? COLOR_GREEN : COLOR_RED)
+                  << (run_params.weatherApp ? "YES" : "NO") << COLOR_RESET << std::endl;
 
         std::cout << std::setw(COL_WIDTH) << COLOR_BLUE << "CONTROLLER PERIOD:" << COLOR_RESET
                   << COLOR_GREEN << run_params.controller_rate << "ms" << COLOR_RESET << std::endl;

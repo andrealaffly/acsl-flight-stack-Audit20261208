@@ -47,18 +47,31 @@
 #include "px4_defines.hpp"    // Include for the PX4_define terms in a central location
 #include "global_helpers.hpp" // Include for the flightstack global functions
 
+/*********************************************************************************************************************
+  FLIGHT PARAMETER defines -------> ================== DO NOT CHANGE ==================
+**********************************************************************************************************************
+*/
+// Landing trajectory execution time
+inline constexpr double LANDING_TRAJECTORY_EXECUTION_TIME = 4.0;
+
+// Time buffer after landing to send the disarm signal
+inline constexpr double DISARM_AFTER_LANDING_BUFFER_TIME = 2.0;
+
 // Table Column width character for alignment
 #define COL_WIDTH 10                  // Set column width in characters for table alignment
 
 // Define for countdown if no vio or mocap is present 
 #define COUNTDOWN_TO_FLIGHT_NO_VISION 4
 
+
 // for the json functionality
 using json = nlohmann::json;
 
 // Use the namespace _flightstack_ for the global functions
 using namespace _flightstack_;
+/********************************************************************************************************************/
 
+/// ------------------> flight_params.hpp starts here <------------------
 // Struct containing the trajectory info coming from the .json file 
 struct PiecewisePolynomialTrajectoryInfo {
     // times at which I want to reach the waypoints
