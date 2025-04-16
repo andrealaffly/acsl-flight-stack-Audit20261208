@@ -294,7 +294,7 @@ void WeatherUdpReceiverNode::receiver_callback(const std::vector<uint8_t> & buff
   w_im.control_time = vehicle_ptr->get_controltime();
 
   // Debug weather parsed data to terminal
-  debugWeatherData2screen();
+  // debugWeatherData2screen();
 
   // Log the data
   logLogData();

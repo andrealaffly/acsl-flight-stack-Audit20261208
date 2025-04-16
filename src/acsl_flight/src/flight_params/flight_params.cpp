@@ -72,12 +72,8 @@ namespace _flight_params_
         // Disarm after the flight ends. this will be a second after landing.
         read.end_time = read.landing_end_time + DISARM_AFTER_LANDING_BUFFER_TIME;
 
-        // Error Statement - If Mocap is true and vio is also true stop the code
-        if (read.vio && read.mocap)
-        {
-            FLIGHTSTACK_ERROR("Both VIO and Mocap are active. Pick one fusion method. Terminating program.");            
-        }
-        else if (!read.vio && !read.mocap)
+        // If you are running with no vision fusion - send out a warning.
+        if (!read.vio && !read.mocap)
         {
             FLIGHTSTACK_WARNING("NO VIO and NO Mocap threads active. Make sure your GPS is functional.");
 

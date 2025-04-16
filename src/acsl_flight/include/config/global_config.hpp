@@ -54,7 +54,7 @@ inline constexpr uint16_t MOCAP_PORT = 52000;   // <-- Make sure that this match
 inline constexpr uint16_t WEATHER_PORT = 53000; // <-- Confirm this matches the port in the yaml file in accessories
 
 // BOOLEAN FOR SPOOFING IP ==== TRUE -> GROUND_STATION_IP (testing code) || FALSE -> ODROID_M1S_IP (flights)
-#define TESTING_UDP_COMMUNICATION false
+#define TESTING_UDP_COMMUNICATION true
 
 /*********************************************************************************************************************
   PLATFORM selection
