@@ -128,6 +128,12 @@ namespace _read_pix_
     /***********************************************************************************************/
     void read_odometryNode::odometry_callback_(const px4_msgs::msg::VehicleOdometry::UniquePtr msg)
     {
+        // NOTE:
+        // If using mocap or VIO, we perform zeroing of the yaw (heading).
+        // However, if the system is using RTK for inertial positioning, 
+        // heading and x-y position are not decoupled. Zeroing the heading
+        // in the flight stack in this case can result in crashes.
+
         // If lesser than controller start time.
         if (!initvals.init && vehicle_ptr->get_controltime() < flight_params_ptr->start_time) {
             
