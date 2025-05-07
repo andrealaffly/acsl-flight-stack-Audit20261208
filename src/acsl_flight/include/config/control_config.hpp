@@ -41,7 +41,7 @@
 namespace _config_param_
 {
   // Flag for enable/disable publishing data to motors
-  inline constexpr bool PUBLISH_ACTUATOR  = true;
+  inline constexpr bool PUBLISH_ACTUATOR  = false;
 
   // Flag to enable/disable the MRAC Projection Operator
   inline constexpr bool USE_PROJECTION_OPERATOR = true;

@@ -54,7 +54,7 @@ inline constexpr uint16_t MOCAP_PORT = 52000;   // <-- Make sure that this match
 inline constexpr uint16_t WEATHER_PORT = 53000; // <-- Confirm this matches the port in the yaml file in accessories
 
 // BOOLEAN FOR SPOOFING IP ==== TRUE -> GROUND_STATION_IP (testing code) || FALSE -> ODROID_M1S_IP (flights)
-#define TESTING_UDP_COMMUNICATION true
+#define TESTING_UDP_COMMUNICATION false
 
 /*********************************************************************************************************************
   PLATFORM selection
@@ -79,7 +79,7 @@ inline constexpr uint16_t WEATHER_PORT = 53000; // <-- Confirm this matches the 
 #define SELECTED_PLATFORM __QRBP__
 
 // SELECT here the CONTROLLER you want to run -----------------------------------------------------------------------
-#define SELECTED_CONTROLLER __PID_OMEGA__
+#define SELECTED_CONTROLLER __MRAC_OMEGA__
 
 /*********************************************************************************************************************
   HELPER BLOCK OF CODE - MODIFY ONLY IF THERE ARE CHANGES TO CONTROLLERS OR UDP NETWORKING

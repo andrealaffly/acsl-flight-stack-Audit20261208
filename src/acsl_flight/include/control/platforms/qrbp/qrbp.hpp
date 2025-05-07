@@ -61,7 +61,7 @@ ________/\\\__________/\\\\\\\\\______/\\\\\\\\\\\\\____/\\\\\\\\\\\\\___
   PLATFORM component defines
 **********************************************************************************************************************
 */
-#define ZEDF9P 0  // Set to 0 if ZED-F9P is not attached
+#define ZEDF9P 1  // Set to 0 if ZED-F9P is not attached
 
 
 /*********************************************************************************************************************
@@ -72,44 +72,44 @@ namespace _qrbp_{
     // ZED-F9P attached -------------------------------------------------------------------- Mass and inertia properties
     #if ZEDF9P
     
-    inline constexpr double MASS = 1.68640141;  // mass with ZED-F9P    [Kg]
+    inline constexpr double MASS = 1.68817748;  // mass with ZED-F9P    [Kg]
 
     // Matrix of inertia of the quadcopter frame - With ZED-F9P attached
     // [kg*m^2] inertia matrix of the vehicle system expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
     const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
-                                                 0.02346754,  0.00000076, -0.00018206,
-                                                 0.00000076,  0.01617713, -0.00000120,
-                                                -0.00018206, -0.00000120,  0.02754548).finished();
+                                                 0.02353227, -0.00000011,  0.00047910,
+                                                -0.00000011,  0.01623841, -0.00000128,
+                                                 0.00047910, -0.00000128,  0.02753728).finished();
 
     // Matrix of inertia of the biplane frame - With ZED-F9P attached
     // [kg*m^2] inertia matrix of the vehicle system expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
     const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
-                                                0.03676930,  0.00000339, -0.00005560,
-                                                0.00000339,  0.01964797, -0.00000662,
-                                               -0.00005560, -0.00000662,  0.03093953).finished();       
+                                                 0.02753728,  0.00000128, -0.00047910,
+                                                 0.00000128,  0.01623841, -0.00000011,
+                                                -0.00047910, -0.00000011,  0.02353227).finished();       
     
     #else
     // ZED-F9P not attached ---------------------------------------------------------------- Mass and inertia properties
     
-    inline constexpr double MASS = 1.65859719;   // mass without ZED-F9P [Kg]
+    inline constexpr double MASS = 1.66037326;   // mass without ZED-F9P [Kg]
 
     // Matrix of inertia of the quadcopter frame - With no T265 and ZED-F9P attached
     // [kg*m^2] inertia matrix of the vehicle system expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
     const Eigen::Matrix3d inertia_matrix_q = (Eigen::Matrix3d() << 
-                                                0.02322963,	 0.00000092, -0.00038409,
-                                                0.00000092,	 0.01574889, -0.00000102,
-                                               -0.00038409,	-0.00000102,  0.02733180).finished();
+                                                 0.02322746, -0.00000025,  0.00065038,
+                                                -0.00000025,  0.01583236, -0.00000103,
+                                                 0.00065038, -0.00000103,  0.02741269).finished();
 
     // Matrix of inertia of the biplane frame - With no T265 and ZED-F9P attached
     // [kg*m^2] inertia matrix of the vehicle system expressed in
     // Pixhawk coordinate system (FRD - x-Front, y-Right, z-Down), computed at the vehicle center of mass
     const Eigen::Matrix3d inertia_matrix_b = (Eigen::Matrix3d() << 
-                                                0.02733180,	0.00000102, 0.00038409,
-                                                0.00000102,	0.01574889,	0.00000092,
-                                                0.00038409, 0.00000092,	0.02322963).finished();
+                                                 0.02741269,  0.00000104, -0.00065038
+                                                 0.00000104,  0.01583236, -0.00000025
+                                                -0.00065038, -0.00000025,  0.02322746).finished();
 
     #endif
     
