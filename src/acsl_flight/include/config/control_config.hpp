@@ -49,6 +49,7 @@ namespace _config_param_
   // Flag to enable/disable using a sine wave function for 
   // the inner loop desired orientation.
   inline constexpr bool USE_SINEWAVE_INL_CMD = false;
+
 }
 
 #endif
