@@ -64,30 +64,30 @@ namespace _mrac_omega_{
 
 class mrac_omega_logger : public blackbox
 {
-public:
-    // Constructor
-    mrac_omega_logger(controller_internal_members* cim, 
-                      controller_integrated_state_members* csm,
-                      Eigen::Vector<float, 8>* control_input,
-                      const std::string & controller_log_dir_);
+    public:
+        // Constructor
+        mrac_omega_logger(controller_internal_members* cim, 
+                          controller_integrated_state_members* csm,
+                          Eigen::Vector<float, 8>* control_input,
+                          const std::string & controller_log_dir_);
 
-    // Implementing functions from blackbox
-    void logInitHeaders();
-    bool logInitLogging();
-    void logLogData();
+        // Implementing functions from blackbox
+        void logInitHeaders();
+        bool logInitLogging();
+        void logLogData();
 
-private:
-    // Pointers to store the address of internal members of the controller
-    controller_internal_members* CIM;   
+    private:
+        // Pointers to store the address of internal members of the controller
+        controller_internal_members* CIM;   
 
-    // Pointers to store the address of internal integrated state members of the controller
-    controller_integrated_state_members* CSM; 
+        // Pointers to store the address of internal integrated state members of the controller
+        controller_integrated_state_members* CSM; 
 
-    // Control input vector
-    Eigen::Vector<float, 8>* cntrl_input;
+        // Control input vector
+        Eigen::Vector<float, 8>* cntrl_input;
 
-    // Global Log directory
-    std::string flight_run_log_directory;
+        // Global Log directory
+        std::string flight_run_log_directory;
 };
 
 } // namespace _mrac_omega_
