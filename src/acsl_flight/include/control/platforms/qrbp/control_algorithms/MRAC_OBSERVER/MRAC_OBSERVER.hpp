@@ -146,6 +146,15 @@ class mrac_observer : public controller_base
         // Define the internal integrated state members of the controller
         controller_integrated_state_members csm; 
 
+        // Define the internal parameter members of the observer
+        observer_internal_paramters oip;
+
+        // Define the internal members of the observer
+        observer_internal_members oim;
+
+        // Definet the internal integrated state members of the observer
+        observer_integrated_state_members osm;
+
     private:
         // Function to compute the outer loop regressor vector
         void compute_outer_loop_regressor();

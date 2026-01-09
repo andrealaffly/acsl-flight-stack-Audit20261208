@@ -377,19 +377,46 @@ struct controller_internal_members
 // Structure for all parameter members of the observers
 struct observer_internal_paramters
 {
-  
+    Matrix<double, 3, 6> C_observer;                    // C matrix for the observer plants - Both 2L and MRAO
+    Matrix<double, 6, 3> B_observer;                    // B matrix for the observer plants - Both 2L and MRAO  
+    Matrix<double, 6, 3> L_observer;                    // L matrix for the observer plants - Both 2L and MRAO  
+    Matrix<double, 6, 6> A_ref_y_observer;              // A matrix for the observer reference models - Both 2L and MRAO
+    Matrix<double, 6, 6> A_tran_y_observer;             // A matrix for the transient error plant - Both 2L and MRAO
+    Matrix<double, 3, 3> Gamma_y_observer;              // Adaptive gain matrix for the observers - Both 2L and MRAO
+    Matrix<double, 4, 4> Gamma_Theta_observer;          // Adaptive gain matrix for the observers - Both 2L and MRAO
+    Matrix<double, 3, 3> Gamma_g_y_observer;            // Adaptive gain matrix for the observer - Only 2L MRAO
 };
 
 // Structure for the members that are mapped to the rk4 vector after integration
 struct observer_integrated_state_members
 {   
-    
+    Matrix<double, 6, 1> x_hat_mrao;                // Estimated translational states for the MRAO
+    Matrix<double, 6, 1> x_hat_2l_mrao;             // Estimated translational states for the 2L MRAO
+    Matrix<double, 3, 3> K_hat_y_mrao;              // Adaptive gain matrix for the MRAO
+    Matrix<double, 3, 3> K_hat_y_2l_mrao;           // Adaptive gain matrix for the 2L MRAO
+    Matrix<double, 4, 3> Theta_hat_mrao;            // Adaptive gain matrix for the MRAO
+    Matrix<double, 6, 1> Theta_hat_2l_mrao;         // Adaptive gain matrix for the 2L MRAO
+    Matrix<double, 3, 3> K_hat_g_y_2l_mrao;         // Adaptive gain matrix for the 2L MRAO transient term
+    Matrix<double, 6, 1> eta_2l_mrao;               // Transient error model for the 2L MRAO
 };
 
 // Structure for the internal members of the observers
 struct observer_internal_members
 {
+    Matrix<double, 6, 1> x_hat_mrao_dot;           // Estimated translational states for the MRAO
+    Matrix<double, 6, 1> x_hat_2l_mrao_dot;        // Estimated translational states for the 2L MRAO
+    Matrix<double, 3, 3> K_hat_y_mrao_dot;         // Adaptive gain matrix for the MRAO
+    Matrix<double, 3, 3> K_hat_y_2l_mrao_dot;      // Adaptive gain matrix for the 2L MRAO
+    Matrix<double, 4, 3> Theta_hat_mrao_dot;       // Adaptive gain matrix for the MRAO
+    Matrix<double, 6, 1> Theta_hat_2l_mrao_dot;    // Adaptive gain matrix for the 2L MRAO
+    Matrix<double, 3, 3> K_hat_g_y_2l_mrao_dot;    // Adaptive gain matrix for the 2L MRAO transient term
+    Matrix<double, 6, 1> eta_2l_mrao_dot;          // Transient error model for the 2L MRAO
 
+    Matrix<double, 3, 1> y_measured_mrao;          // Measured outputs for the MRAO 
+    Matrix<double, 3, 1> y_measured_2l_mrao;       // Measured outputs for the 2L MRAO  
+    Matrix<double, 4, 1> Phi_y_mrao;               // Regressor vector for the MRAO
+    Matrix<double, 4, 1> Phi_y_2l_mrao;            // Regressor vector for the 2L MRAO
+    Matrix<double, 6, 1> nu_2l_mrao;               // Transient error for the 2L MRAO
 };
 
 
