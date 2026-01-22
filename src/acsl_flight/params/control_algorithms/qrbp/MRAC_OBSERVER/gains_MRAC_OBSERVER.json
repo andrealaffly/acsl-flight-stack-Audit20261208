@@ -246,6 +246,115 @@
       "projection_x_max_Theta_rotational": 0.0225,
       "projection_epsilon_Theta_rotational": 0.04
 
-    }
-
+    },
+    "OBSERVER": {
+    "C_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 1]
+      ]
+    },
+    "B_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1]
+      ]
+    },
+    "L_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [-0.0683, 0, 0],
+        [0, -0.0683, 0],
+        [0, 0, -0.0683],
+        [4.8191, 0, 0],
+        [0, 4.8191, 0],
+        [0, 0, 4.8191]
+      ]
+    },
+    "A_ref_y_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 1],
+        [-17, 0, 0, -90, 0, 0],
+        [0, -45, 0, 0, -110, 0],
+        [0, 0, -17, 0, 0, -140]
+      ]
+    },
+    "A_tran_y_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 1],
+        [-19566.3785, 0, 0, -279.7597, 0, 0],
+        [0, -19566.3785, 0, 0, -279.7597, 0],
+        [0, 0, -19566.3785, 0, 0, -279.7597]
+      ]
+    },
+    "Gamma_y_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [8500, 0, 0],
+        [0, 9950, 0],
+        [0, 0, 9950]
+      ]
+    },
+    "Gamma_Theta_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+      ]
+    },
+    "Gamma_g_y_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [8000, 0, 0],
+        [0, 8000, 0],
+        [0, 0, 8000]
+      ]
+    },
+    "K_ye_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [-151.936, 0, 0],
+        [0, -185.6995, 0],
+        [0, 0, -236.3448]
+      ]
+    },
+    "Theta_e_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ]
+    },
+    "K_gye_observer": {
+      "scaling_coef": 1,
+      "matrix": [
+        [-320.3481, 0, 0],
+        [0, -286.5846, 0],
+        [0, 0, -235.9393]
+      ]
+    },
+    "projection_x_max_K_hat_y_observer": 40000,
+    "projection_epsilon_K_hat_y_observer": 50,
+    "projection_x_max_Theta_hat_observer": 0.009,
+    "projection_epsilon_Theta_hat_observer": 0.0001,
+    "projection_x_max_K_hat_g_y_observer": 122500,
+    "projection_epsilon_K_hat_g_y_observer": 200
+  }
 }
