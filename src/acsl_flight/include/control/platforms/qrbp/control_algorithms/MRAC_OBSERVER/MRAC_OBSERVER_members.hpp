@@ -377,46 +377,74 @@ struct controller_internal_members
 // Structure for all parameter members of the observers
 struct observer_internal_paramters
 {
-    Matrix<double, 3, 6> C_observer;                    // C matrix for the observer plants - Both 2L and MRAO
-    Matrix<double, 6, 3> B_observer;                    // B matrix for the observer plants - Both 2L and MRAO  
-    Matrix<double, 6, 3> L_observer;                    // L matrix for the observer plants - Both 2L and MRAO  
-    Matrix<double, 6, 6> A_ref_y_observer;              // A matrix for the observer reference models - Both 2L and MRAO
-    Matrix<double, 6, 6> A_tran_y_observer;             // A matrix for the transient error plant - Both 2L and MRAO
-    Matrix<double, 3, 3> Gamma_y_observer;              // Adaptive gain matrix for the observers - Both 2L and MRAO
-    Matrix<double, 4, 4> Gamma_Theta_observer;          // Adaptive gain matrix for the observers - Both 2L and MRAO
-    Matrix<double, 3, 3> Gamma_g_y_observer;            // Adaptive gain matrix for the observer - Only 2L MRAO
+    Eigen::Matrix<double, 3, 6> C_observer;             // C matrix for the observer plants - Both 2L and MRAO
+    Eigen::Matrix<double, 6, 3> B_observer;             // B matrix for the observer plants - Both 2L and MRAO  
+    Eigen::Matrix<double, 6, 3> L_observer;             // L matrix for the observer plants - Both 2L and MRAO  
+    Eigen::Matrix<double, 6, 6> A_ref_y_observer;       // A matrix for the observer reference models - Both 2L and MRAO
+    Eigen::Matrix<double, 6, 6> A_tran_y_observer;      // A matrix for the transient error plant - Both 2L and MRAO
+    Eigen::Matrix<double, 3, 3> Gamma_y_observer;       // Adaptive gain matrix for the observers - Both 2L and MRAO
+    Eigen::Matrix<double, 4, 4> Gamma_Theta_observer;   // Adaptive gain matrix for the observers - Both 2L and MRAO
+    Eigen::Matrix<double, 3, 3> Gamma_g_y_observer;     // Adaptive gain matrix for the observer - Only 2L MRAO
+    bool use_mrao;                                      // Boolean to use the mrao observed position
+    bool use_2lmrao;                                    // Boolean to use the 2L mrao observed position
+    
+    double projection_x_max_K_hat_y_observer;           // Projection params
+    double projection_epsilon_K_hat_y_observer;         // Projection params
+    
+    double projection_x_max_Theta_hat_observer;         // Projection params
+    double projection_epsilon_Theta_hat_observer;       // Projection params
+    
+    double projection_x_max_K_hat_g_y_observer;         // Projection params
+    double projection_epsilon_K_hat_g_y_observer;       // Projection params
+
+    Eigen::Matrix<double, 3, 3> K_ye_observer;          // Initial gains for the observer
+    Eigen::Matrix<double, 4, 3> Theta_e_observer;       // Initial gains for the observer
+    Eigen::Matrix<double, 3, 3> K_gye_observer;         // Initial gains for the observer
 };
 
 // Structure for the members that are mapped to the rk4 vector after integration
 struct observer_integrated_state_members
 {   
-    Matrix<double, 6, 1> x_hat_mrao;                // Estimated translational states for the MRAO
-    Matrix<double, 6, 1> x_hat_2l_mrao;             // Estimated translational states for the 2L MRAO
-    Matrix<double, 3, 3> K_hat_y_mrao;              // Adaptive gain matrix for the MRAO
-    Matrix<double, 3, 3> K_hat_y_2l_mrao;           // Adaptive gain matrix for the 2L MRAO
-    Matrix<double, 4, 3> Theta_hat_mrao;            // Adaptive gain matrix for the MRAO
-    Matrix<double, 6, 1> Theta_hat_2l_mrao;         // Adaptive gain matrix for the 2L MRAO
-    Matrix<double, 3, 3> K_hat_g_y_2l_mrao;         // Adaptive gain matrix for the 2L MRAO transient term
-    Matrix<double, 6, 1> eta_2l_mrao;               // Transient error model for the 2L MRAO
+    Eigen::Matrix<double, 6, 1> x_hat_mrao;                // Estimated translational states for the MRAO
+    Eigen::Matrix<double, 6, 1> x_hat_2l_mrao;             // Estimated translational states for the 2L MRAO
+    Eigen::Matrix<double, 3, 3> K_hat_y_mrao;              // Adaptive gain matrix for the MRAO
+    Eigen::Matrix<double, 3, 3> K_hat_y_2l_mrao;           // Adaptive gain matrix for the 2L MRAO
+    Eigen::Matrix<double, 4, 3> Theta_hat_mrao;            // Adaptive gain matrix for the MRAO
+    Eigen::Matrix<double, 4, 3> Theta_hat_2l_mrao;         // Adaptive gain matrix for the 2L MRAO
+    Eigen::Matrix<double, 3, 3> K_hat_g_y_2l_mrao;         // Adaptive gain matrix for the 2L MRAO transient term
+    Eigen::Matrix<double, 6, 1> eta_2l_mrao;               // Transient error model for the 2L MRAO
 };
 
 // Structure for the internal members of the observers
 struct observer_internal_members
 {
-    Matrix<double, 6, 1> x_hat_mrao_dot;           // Estimated translational states for the MRAO
-    Matrix<double, 6, 1> x_hat_2l_mrao_dot;        // Estimated translational states for the 2L MRAO
-    Matrix<double, 3, 3> K_hat_y_mrao_dot;         // Adaptive gain matrix for the MRAO
-    Matrix<double, 3, 3> K_hat_y_2l_mrao_dot;      // Adaptive gain matrix for the 2L MRAO
-    Matrix<double, 4, 3> Theta_hat_mrao_dot;       // Adaptive gain matrix for the MRAO
-    Matrix<double, 6, 1> Theta_hat_2l_mrao_dot;    // Adaptive gain matrix for the 2L MRAO
-    Matrix<double, 3, 3> K_hat_g_y_2l_mrao_dot;    // Adaptive gain matrix for the 2L MRAO transient term
-    Matrix<double, 6, 1> eta_2l_mrao_dot;          // Transient error model for the 2L MRAO
+    Eigen::Matrix<double, 6, 1> x_hat_mrao_dot;           // Estimated translational states for the MRAO
+    Eigen::Matrix<double, 6, 1> x_hat_2l_mrao_dot;        // Estimated translational states for the 2L MRAO
+    Eigen::Matrix<double, 3, 3> K_hat_y_mrao_dot;         // Adaptive gain matrix for the MRAO
+    Eigen::Matrix<double, 3, 3> K_hat_y_2l_mrao_dot;      // Adaptive gain matrix for the 2L MRAO
+    Eigen::Matrix<double, 4, 3> Theta_hat_mrao_dot;       // Adaptive gain matrix for the MRAO
+    Eigen::Matrix<double, 4, 3> Theta_hat_2l_mrao_dot;    // Adaptive gain matrix for the 2L MRAO
+    Eigen::Matrix<double, 3, 3> K_hat_g_y_2l_mrao_dot;    // Adaptive gain matrix for the 2L MRAO transient term
+    Eigen::Matrix<double, 6, 1> eta_2l_mrao_dot;          // Transient error model for the 2L MRAO
 
-    Matrix<double, 3, 1> y_measured_mrao;          // Measured outputs for the MRAO 
-    Matrix<double, 3, 1> y_measured_2l_mrao;       // Measured outputs for the 2L MRAO  
-    Matrix<double, 4, 1> Phi_y_mrao;               // Regressor vector for the MRAO
-    Matrix<double, 4, 1> Phi_y_2l_mrao;            // Regressor vector for the 2L MRAO
-    Matrix<double, 6, 1> nu_2l_mrao;               // Transient error for the 2L MRAO
+    Eigen::Matrix<double, 3, 1> y_measured_mrao;          // Measured outputs for the MRAO 
+    Eigen::Matrix<double, 3, 1> y_measured_2l_mrao;       // Measured outputs for the 2L MRAO  
+    Eigen::Matrix<double, 4, 1> Phi_y_mrao;               // Regressor vector for the MRAO
+    Eigen::Matrix<double, 4, 1> Phi_y_2l_mrao;            // Regressor vector for the 2L MRAO
+    Eigen::Matrix<double, 6, 1> nu_2l_mrao;               // Transient error for the 2L MRAO
+
+    Eigen::Matrix<double, 3, 1> u_mrao;                   // Virtual control input of the MRAO
+    Eigen::Matrix<double, 3, 1> u_2l_mrao;                // Virtual control input of the 2L MRAO    
+    Eigen::Matrix<double, 3, 1> obs_error_mrao;           // (y_measured - y_estimated) for MRAO
+    Eigen::Matrix<double, 3, 1> obs_error_2l_mrao;        // (y_measured - y_estimated) for 2L MRAO
+
+    bool proj_op_activated_K_hat_y_mrao;                  // Boolean to record projection operator activation - MRAO
+    bool proj_op_activated_Theta_hat_mrao;                // Boolean to record projection operator activation - MRAO
+    bool proj_op_activated_K_hat_y_2l_mrao;               // Boolean to record projection operator activation - 2L MRAO
+    bool proj_op_activated_Theta_hat_2l_mrao;             // Boolean to record projection operator activation - 2L MRAO
+    bool proj_op_activated_K_hat_g_y_2l_mrao;             // Boolean to record projection operator activation - 2L MRAO
+
+    bool first_run_observer = false;                      // First run boolean to initialize the observer state
 };
 
 

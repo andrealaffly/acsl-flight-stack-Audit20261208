@@ -68,7 +68,7 @@ using namespace _piecewise_polynomial_trajectory_;
 using namespace _adaptive_laws_;
 
 // Define the number of states in the boost array for integration
-#define NSI 202 // <---- Needs to be modified based on the number of states in the observer
+#define NSI 271 // <---- Needs to be modified based on the number of states in the observer
 
 namespace _qrbp_{
 namespace _mrac_observer_{
@@ -176,6 +176,12 @@ class mrac_observer : public controller_base
 
         // Assign the values from rk4 to controller internal members
         void assign_from_rk4();
+
+        // Function to observe the outerloop of dynamics
+        void observe_outerloop();
+
+        // Function to differentiate the innerloop desired orientation commands
+        void differentiate_innerloop_cmd();
 
         // Function to print to terminal
         void debug2terminal();

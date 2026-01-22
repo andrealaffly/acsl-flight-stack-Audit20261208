@@ -227,6 +227,33 @@ void mrac_observer_logger::logInitHeaders() {
         generateMatrixHeaders(oss, "K_hat_r_rotational", CSM->K_hat_r_rot, "[-]");
         generateMatrixHeaders(oss, "Theta_hat_rotational", CSM->Theta_hat_rot, "[-]");
 
+        //  Observer part
+        oss << "Estimated Position MRAO x [m], "
+            << "Estimated Position MRAO y [m], "
+            << "Estimated Position MRAO z [m], "
+            << "Estimated Position MRAO vx [m], "
+            << "Estimated Position MRAO vy [m], "
+            << "Estimated Position MRAO vz [m], "
+            << "Estimated Position 2L MRAO x [m], "
+            << "Estimated Position 2L MRAO y [m], "
+            << "Estimated Position 2L MRAO z [m], "
+            << "Estimated Position 2L MRAO vx [m], "
+            << "Estimated Position 2L MRAO vy [m], "
+            << "Estimated Position 2L MRAO vz [m], "
+            << "proj_op_activated_K_hat_y_mrao, "
+            << "proj_op_activated_Theta_hat_mrao, "
+            << "proj_op_activated_K_hat_y_2l_mrao, "
+            << "proj_op_activated_Theta_hat_2l_mrao, "
+            << "proj_op_activated_K_hat_g_y_2l_mrao, "
+            ;
+
+        // Use the deader function to create the header for the matrix data
+        generateMatrixHeaders(oss, "K_hat_y_mrao", OSM->K_hat_y_mrao, "[-]"); 
+        generateMatrixHeaders(oss, "Theta_hat_mrao", OSM->Theta_hat_mrao, "[-]");
+        generateMatrixHeaders(oss, "K_hat_y_2l_mrao", OSM->K_hat_y_2l_mrao, "[-]"); 
+        generateMatrixHeaders(oss, "Theta_hat_2l_mrao", OSM->Theta_hat_2l_mrao, "[-]");
+        generateMatrixHeaders(oss, "K_hat_g_y_2l_mrao", OSM->K_hat_g_y_2l_mrao, "[-]"); 
+
         BOOST_LOG(logger_logdata) << oss.str();
 }
 
@@ -492,6 +519,32 @@ void mrac_observer_logger::logLogData() {
         appendEigenData(oss, CSM->K_hat_x_rot);
         appendEigenData(oss, CSM->K_hat_r_rot);
         appendEigenData(oss, CSM->Theta_hat_rot);
+
+        // Observer part
+        oss << OSM->x_hat_mrao(0) << ", "
+            << OSM->x_hat_mrao(1) << ", "
+            << OSM->x_hat_mrao(2) << ", "
+            << OSM->x_hat_mrao(3) << ", "
+            << OSM->x_hat_mrao(4) << ", "
+            << OSM->x_hat_mrao(5) << ", "
+            << OSM->x_hat_2l_mrao(0) << ", "
+            << OSM->x_hat_2l_mrao(1) << ", "
+            << OSM->x_hat_2l_mrao(2) << ", "
+            << OSM->x_hat_2l_mrao(3) << ", "
+            << OSM->x_hat_2l_mrao(4) << ", "
+            << OSM->x_hat_2l_mrao(5) << ", "
+            << OIM->proj_op_activated_K_hat_y_mrao << ", "
+            << OIM->proj_op_activated_Theta_hat_mrao << ", "
+            << OIM->proj_op_activated_K_hat_y_2l_mrao << ", "
+            << OIM->proj_op_activated_Theta_hat_2l_mrao << ", "
+            << OIM->proj_op_activated_K_hat_g_y_2l_mrao << ", "
+            ;
+
+        appendEigenData(oss, OSM->K_hat_y_mrao);
+        appendEigenData(oss, OSM->Theta_hat_mrao);
+        appendEigenData(oss, OSM->K_hat_y_2l_mrao);
+        appendEigenData(oss, OSM->Theta_hat_2l_mrao);
+        appendEigenData(oss, OSM->K_hat_g_y_2l_mrao);
 
     BOOST_LOG(logger_logdata) << oss.str();
 }
