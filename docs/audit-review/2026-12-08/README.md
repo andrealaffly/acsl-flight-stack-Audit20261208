@@ -37,7 +37,7 @@ issue number or a claim that an issue has been opened.
 ## How to review
 
 1. Read [Destination compatibility](Target-Compatibility.md).
-2. Use [Change history](Change-History.md) for all nine successive stages.
+2. Use [Change history](Change-History.md) for the nine historical stages and subsequent destination reviews.
 3. Review [Decision tracker](Decision-Tracker.md), accept/reject/defer each item,
    then link the implementation commit(s) and destination test results.
 4. Use [Target issue register](Target-Issue-Register.md) for all 43 FS and 14 YAW
@@ -62,6 +62,15 @@ tests are separate from the historical reference snapshot. The 212-entry
 dimension disagrees with its 208-entry active layout; implementation remains
 pending Giri's review. See the stage's validation record for host test results.
 
-Andrea will publish the review commits to `dev` from his own checkout, with
-command-by-command assistance. No successful push has occurred as of this
-checkpoint. Publishing this review directory does not apply its nested patches.
+Andrea publishes the review commits from his own checkout, with
+command-by-command assistance. PR #5 now contains the review through stage 10,
+with `dev` as the intended integration target. Publishing this review directory
+does not apply its nested patches. This stage-11 follow-up has not been pushed.
+
+## FS-002 follow-up
+
+[Stage 11 — FS-002](changes/11-fs002-yaw-filter/README.md) confirms the biplane
+yaw-filter mapping defect on destination dev and proposes a focused correction
+with host regression evidence. It builds on the review published in PR #5 at
+`306b879`; no remote publication is performed by this follow-up. The active
+source remains unchanged; Giri reviews and implements the nested proposal.

@@ -47,3 +47,16 @@ identical to `807b4ec` outside this review directory.
 An authorized publication attempt could not authenticate and made no remote
 change. Andrea then chose to perform all pushes himself, with assistance.
 The supplied review bundle is prepared for that manual publication to `dev`.
+
+## Stage 11: FS-002 destination proposal
+
+The follow-up to PR #5 head `306b879` confirms the target biplane yaw-filter
+mapping defect. The unmodified target fails 60 of 254 focused checks; the
+FS-002 proposal passes all 254. The combined FS-003/FS-002 candidate passes
+254 checks with UBSan and the separate 1,045-check FS-003 regression.
+Both patch application orders produce identical candidate files.
+
+See [stage-11 validation](changes/11-fs002-yaw-filter/Validation.md) and
+[provenance](changes/11-fs002-yaw-filter/provenance.json). These are isolated
+host tests of proposed source changes. The review branch modifies only this
+review directory; active source and historical evidence are preserved.

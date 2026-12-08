@@ -17,6 +17,7 @@ checkpoints, not original historical commits or destination implementations.
 | [08-stage-integration](changes/08-stage-integration/README.md) | Recompute RK-stage dynamics and correct PID cascade ordering; FS-006/007 | Retained numerical correction; additional target controllers require their own audit. | `7bb8ba7544a2` |
 | [09-yaw04-startup](changes/09-yaw04-startup/README.md) | Initialize controller states while preserving preflight settling; YAW-04; FS-007/009/026 | Latest startup correction; target review must include observer/hybrid reset states. | `73c5aa6f55c0` |
 | [10-fs003-packing](changes/10-fs003-packing/README.md) | Audit target QRBP MRAC_PID dimension; FS-003 | Confirmed target defect; 208-entry correction proposed with host regression. Giri implementation pending. | [Stage commit history after publication](https://github.com/girimugundankumar/acsl-flight-stack/commits/dev/docs/audit-review/2026-12-08/changes/10-fs003-packing) |
+| [11-fs002-yaw-filter](changes/11-fs002-yaw-filter/README.md) | Audit and test target biplane yaw-acceleration mapping; FS-002 | Destination-specific correction proposed; Giri implementation pending. | See this stage’s Git history after publication |
 
 The original diagnosis is in [00-original-audit](history/00-original-audit/).
 Superseded work remains visible for review; do not deploy stage 05 or restore
@@ -33,3 +34,7 @@ in the decision tracker.
 Stage 10 starts the continued audit of the destination itself. It is not part
 of the nine-stage original-source reconstruction or the 104-file historical
 reference snapshot. Its patch is scoped to the recorded destination revision.
+
+Stage 11 extends PR #5 head `306b879` with the FS-002 proposal and its own
+validation. Historical stage-10 reports are retained as evidence from that
+checkpoint; stage 11 is now the current FS-002 proposal.
