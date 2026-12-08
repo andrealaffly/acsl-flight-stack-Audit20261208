@@ -2,6 +2,10 @@
 
 **Disposition on December 8, 2026 — confirmed on the QUADM backstepping implementation in PR #6, open for a design decision.** During a changing lateral force command, the angular velocity supplied to the inner loop can differ from the angular velocity of its own desired rotation. Even with a constant vertical force, a changing yaw rate exposes a second discrepancy in angular acceleration. Both constrained and unconstrained modes take the same command-generation path. The review commit contains the measurements and tests. [Controller source at the PR revision](https://github.com/andrealaffly/acsl-flight-stack-Audit20261208/blob/f9e3fabe5387dbd4899353934097ec25c736a286/src/acsl_flight/src/control/platforms/quadm/control_algorithms/BACKSTEPPING_GEOMETRIC/BACKSTEPPING_GEOMETRIC_TD.cpp#L519-L622)
 
+## Question for Giri
+
+Giri, did you intend the QUADM adaptive backstepping controller to apply a low-frequency gain of 0.5 to the force derivative and 0.1 to the desired angular acceleration, each relative to its ideal derivative? Please confirm each factor separately and give the design rationale for any intentional attenuation.
+
 ## What reaches the backstepping law
 
 The outer loop supplies the inertial force command $\mu$. The controller sets $T=\|\mu\|$ and $b_{3d}=-\mu/T$, then builds $R_d$ from this axis and the commanded heading. Its attitude-derivative calculation uses the force-filter output $v_\mu$ in the expression for the derivative of $b_{3d}$. On a smooth trajectory with nonzero force and a well-defined heading triad, the resulting error is
