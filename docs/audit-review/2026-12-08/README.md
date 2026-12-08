@@ -53,3 +53,15 @@ Each stage contains its exact delivered incremental patch, original reports,
 and a stage-specific review summary. Stage order captures evolution and
 supersession; it is not an instruction to deploy intermediate experiments.
 The cumulative reference patch and metadata are under [provenance](provenance/).
+
+## Continued audit of destination dev
+
+[Stage 10 — FS-003](changes/10-fs003-packing/README.md) is a new, directly
+targeted review of Giri's QRBP MRAC_PID implementation. Its proposed patch and
+tests are separate from the historical reference snapshot. The 212-entry
+dimension disagrees with its 208-entry active layout; implementation remains
+pending Giri's review. See the stage's validation record for host test results.
+
+Andrea will publish the review commits to `dev` from his own checkout, with
+command-by-command assistance. No successful push has occurred as of this
+checkpoint. Publishing this review directory does not apply its nested patches.

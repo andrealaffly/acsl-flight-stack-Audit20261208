@@ -16,6 +16,7 @@ checkpoints, not original historical commits or destination implementations.
 | [07-diagonal-reference](changes/07-diagonal-reference/README.md) | Use diagonal reference and declared inertia consistency checks; YAW-05c; FS-024/028 | Retained final rotational reference; justified uncertainty declarations still required. | `806abd05c4e0` |
 | [08-stage-integration](changes/08-stage-integration/README.md) | Recompute RK-stage dynamics and correct PID cascade ordering; FS-006/007 | Retained numerical correction; additional target controllers require their own audit. | `7bb8ba7544a2` |
 | [09-yaw04-startup](changes/09-yaw04-startup/README.md) | Initialize controller states while preserving preflight settling; YAW-04; FS-007/009/026 | Latest startup correction; target review must include observer/hybrid reset states. | `73c5aa6f55c0` |
+| [10-fs003-packing](changes/10-fs003-packing/README.md) | Audit target QRBP MRAC_PID dimension; FS-003 | Confirmed target defect; 208-entry correction proposed with host regression. Giri implementation pending. | [Stage commit history after publication](https://github.com/girimugundankumar/acsl-flight-stack/commits/dev/docs/audit-review/2026-12-08/changes/10-fs003-packing) |
 
 The original diagnosis is in [00-original-audit](history/00-original-audit/).
 Superseded work remains visible for review; do not deploy stage 05 or restore
@@ -28,3 +29,7 @@ They become GitHub-visible only after that series is published, and may change
 if applied with different parent/committer metadata. Audit IDs and stage paths
 are the stable identifiers. Record the actual published implementation commits
 in the decision tracker.
+
+Stage 10 starts the continued audit of the destination itself. It is not part
+of the nine-stage original-source reconstruction or the 104-file historical
+reference snapshot. Its patch is scoped to the recorded destination revision.

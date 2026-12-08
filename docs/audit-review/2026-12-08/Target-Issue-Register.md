@@ -15,8 +15,8 @@ That file retains its original repository scope intentionally. This table and
 | Audit ID | Issue | Reference-source status | Destination disposition | Cross-reference |
 | --- | --- | --- | --- | --- |
 | FS-001 | Quaternion component assignment | Implemented on current paths; target validation pending | Pending destination review/adaptation; reference implementation/tests do not establish target closure. | YAW-08 |
-| FS-002 | QRBP MRAC_PID biplane yaw-filter derivative | Historical; affected implementation absent | Reopen applicability review: target QRBP MRAC_PID exists. Inspect current defect/configuration and test before closure. | — |
-| FS-003 | QRBP MRAC_PID packed-state size | Historical; affected implementation absent | Reopen applicability review: target QRBP MRAC_PID exists. Inspect current defect/configuration and test before closure. | FS-006 |
+| FS-002 | QRBP MRAC_PID biplane yaw-filter derivative | Historical; affected implementation absent | Wrong quadcopter source observed in target biplane yaw-rate slot during FS-003. Open for focused semantic test and correction; FS-003 does not resolve it. | [Stage 10](changes/10-fs003-packing/README.md) |
+| FS-003 | QRBP MRAC_PID packed-state size | Historical; affected implementation absent | Confirmed: 212 declared, 208 active. Destination-specific proposal and host regression in stage 10; pending Giri review and implementation. Active dev code unchanged. | [Stage 10](changes/10-fs003-packing/README.md); FS-006 |
 | FS-004 | Geometric rotational feedforward and matching | Partial | Pending destination review/adaptation; reference implementation/tests do not establish target closure. | YAW-05, YAW-13 |
 | FS-005 | E-modification leakage sign | Implemented; broader validation pending | Pending destination review/adaptation; reference implementation/tests do not establish target closure. | YAW-05a, YAW-05d, YAW-14 |
 | FS-006 | Runtime numerical integration | Implemented and host-tested; target validation pending | Pending destination review/adaptation; reference implementation/tests do not establish target closure. | YAW-05 robustness; YAW-11 |
