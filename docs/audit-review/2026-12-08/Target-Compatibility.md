@@ -15,7 +15,7 @@ an automatic cherry-pick of the previous delivery.
 | Reference implementation | Destination at inspected dev | Review action |
 | --- | --- | --- |
 | QRBP MRAC_GEOMETRIC | Absent | Design transfer only if Giri chooses to add it; no automatic import |
-| QRBP MRAC_OBSERVER | Present, different | Preserve implemented observer work; adapt corrections with expanded state layout |
+| QRBP MRAC_OBSERVER | Present, different | [Stage 13](changes/13-fs038-observer/README.md) verifies two integrated observers used for telemetry alongside measured-state feedback. Preserve the 271-entry target layout when reviewing other changes. |
 | QRBP MRAC_OMEGA | Present, different | Review current Euler/rate and adaptive paths |
 | QRBP PID_OMEGA | Present | Review shared helper and startup changes in target context |
 | QUADM PID | Candidate counterpart: ROSTESTDRONE PID | Reconcile names, physical constants, includes, gains, logger and selection |
@@ -35,10 +35,11 @@ The destination contains seven controller source implementations; the previous
 
 ## Material differences that must remain visible
 
-- `MRAC_OBSERVER::run()` calls `observe_outerloop()` in this destination.
-  Observer dynamics, gains and state work exist here. The older FS-038
-  "scaffolding only" conclusion must be reassessed, not copied as a current
-  statement or used to overwrite Giri's implementation.
+- `MRAC_OBSERVER::run()` advances two translational observers. The first
+  update seeds both from measured position and velocity. Their estimates reach
+  the logger and the controller takes feedback from vehicle state. The
+  [FS-038 host results](changes/13-fs038-observer/Validation.md) establish
+  these paths on this destination.
 - Target QRBP MRAC_PID declares `NSI 212` and includes separate quad/biplane
   filter blocks. FS-002/003/039 were historical/absent on the reference base;
   they require fresh review on this target. No repair is claimed here.

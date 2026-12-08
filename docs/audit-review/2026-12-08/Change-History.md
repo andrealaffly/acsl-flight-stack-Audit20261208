@@ -19,6 +19,7 @@ checkpoints, not original historical commits or destination implementations.
 | [10-fs003-packing](changes/10-fs003-packing/README.md) | Audit target QRBP MRAC_PID dimension; FS-003 | Confirmed target defect; 208-entry correction proposed with host regression. Giri implementation pending. | [Stage commit history after publication](https://github.com/girimugundankumar/acsl-flight-stack/commits/dev/docs/audit-review/2026-12-08/changes/10-fs003-packing) |
 | [11-fs002-yaw-filter](changes/11-fs002-yaw-filter/README.md) | Audit and test target biplane yaw-acceleration mapping; FS-002 | Destination-specific correction proposed; Giri implementation pending. | See this stage’s Git history after publication |
 | [12-fs039-adaptation-profile](changes/12-fs039-adaptation-profile/README.md) | Audit shipped QRBP MRAC_PID gain profile (FS-039) | Adaptation-disabled baseline confirmed in both modes. Baseline label and archived-gain manifest proposed. | See stage history after publication |
+| [13-fs038-observer](changes/13-fs038-observer/README.md) | Trace both QRBP adaptive observer estimates to telemetry and test command dependence (FS-038) | Paired host tests confirm measured-state feedback. Controller description proposed. Initial observer gains cross-referenced to FS-028. | See stage history after publication |
 
 The original diagnosis is in [00-original-audit](history/00-original-audit/).
 Superseded work remains visible for review; do not deploy stage 05 or restore

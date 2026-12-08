@@ -60,3 +60,7 @@ See [stage-11 validation](changes/11-fs002-yaw-filter/Validation.md) and
 [provenance](changes/11-fs002-yaw-filter/provenance.json). These are isolated
 host tests of proposed source changes. The review branch modifies only this
 review directory; active source and historical evidence are preserved.
+
+## Stage 13 FS-038 observer review
+
+The [FS-038 validation record](changes/13-fs038-observer/Validation.md) documents four paired host scenarios on destination `807b4ec` and their repetition with the proposed documentation edits. The fixture exercised the production controller and logger. It verified independent observer dynamics and measured-state command dependence across consecutive samples.

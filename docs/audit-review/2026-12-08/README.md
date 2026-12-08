@@ -63,8 +63,8 @@ dimension disagrees with its 208-entry active layout; implementation remains
 pending Giri's review. See the stage's validation record for host test results.
 
 Andrea publishes the review commits from his own checkout, with
-command-by-command assistance. At the stage-12 review, PR #5 contained stages 10 and 11 at
-`6dcc8b0`, with `dev` as the intended integration target. Nested patches are
+command-by-command assistance. At the stage-13 review, PR #5 contained stages 10–12 at
+`9232f92`, with `dev` as its base. Nested patches are
 implementation proposals for Giri to review.
 
 ## FS-002 follow-up
@@ -78,3 +78,7 @@ source remains unchanged; Giri reviews and implements the nested proposal.
 ## FS-039 follow-up
 
 [Stage 12 — FS-039](changes/12-fs039-adaptation-profile/README.md) confirms that the shipped QRBP MRAC_PID profile disables adaptation in both modes. It proposes a baseline label and an archived-gain manifest. The host comparison includes a temporary enabled diagnostic profile.
+
+## FS-038 follow-up
+
+[Stage 13 — FS-038](changes/13-fs038-observer/README.md) traces the two QRBP adaptive observers from initialization to the production log. Paired host runs confirmed that the controller uses measured translational feedback. The stage also records two initial observer gain matrices outside the configured projection balls under FS-028.
