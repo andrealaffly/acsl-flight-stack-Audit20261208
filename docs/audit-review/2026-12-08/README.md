@@ -82,3 +82,7 @@ source remains unchanged; Giri reviews and implements the nested proposal.
 ## FS-038 follow-up
 
 [Stage 13 — FS-038](changes/13-fs038-observer/README.md) traces the two QRBP adaptive observers from initialization to the production log. Paired host runs confirmed that the controller uses measured translational feedback. The stage also records two initial observer gain matrices outside the configured projection balls under FS-028.
+
+## FS-026 follow-up
+
+[Stage 15 — FS-026](changes/15-fs026-command-filters/README.md) tests the command generator in the QUADM adaptive backstepping port at PR #6 (`f9e3fab`). Host tests distinguish filter equilibrium at activation from the moving-reference derivative mismatch. The stage includes the applicable fixed, geometric MRAC and hybrid filter profiles.
