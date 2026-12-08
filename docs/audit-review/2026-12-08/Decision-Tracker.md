@@ -23,6 +23,7 @@ A reviewed patch, an implemented patch, and target validation are distinct state
 | [09-yaw04-startup](changes/09-yaw04-startup/README.md) | Latest startup correction; target review must include observer/hybrid reset states. | Pending Giri review | — | — |
 | [10-fs003-packing](changes/10-fs003-packing/README.md) | Confirmed target MRAC_PID dimension mismatch; review the 208-entry proposal and regression. | Pending Giri review | — | Host candidate results in [validation](changes/10-fs003-packing/Validation.md); implemented-destination validation pending |
 | [11-fs002-yaw-filter](changes/11-fs002-yaw-filter/README.md) | Correct biplane yaw-acceleration derivative mapping and initialize filter working values; preserve separate FS-003/006/007 scope. | Pending Giri review | — | Host candidate results in [validation](changes/11-fs002-yaw-filter/Validation.md); implemented-destination validation pending |
+| [12-fs039-adaptation-profile](changes/12-fs039-adaptation-profile/README.md) | Label the shipped QRBP MRAC_PID baseline and record effective gains with each comparison. | Pending Giri review | — | [Host profile comparison and manifest checks](changes/12-fs039-adaptation-profile/Validation.md). Destination run record pending. |
 
 ## Suggested implementation order on dev
 

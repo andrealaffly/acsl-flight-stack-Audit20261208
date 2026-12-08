@@ -63,9 +63,9 @@ dimension disagrees with its 208-entry active layout; implementation remains
 pending Giri's review. See the stage's validation record for host test results.
 
 Andrea publishes the review commits from his own checkout, with
-command-by-command assistance. PR #5 now contains the review through stage 10,
-with `dev` as the intended integration target. Publishing this review directory
-does not apply its nested patches. This stage-11 follow-up has not been pushed.
+command-by-command assistance. At the stage-12 review, PR #5 contained stages 10 and 11 at
+`6dcc8b0`, with `dev` as the intended integration target. Nested patches are
+implementation proposals for Giri to review.
 
 ## FS-002 follow-up
 
@@ -74,3 +74,7 @@ yaw-filter mapping defect on destination dev and proposes a focused correction
 with host regression evidence. It builds on the review published in PR #5 at
 `306b879`; no remote publication is performed by this follow-up. The active
 source remains unchanged; Giri reviews and implements the nested proposal.
+
+## FS-039 follow-up
+
+[Stage 12 — FS-039](changes/12-fs039-adaptation-profile/README.md) confirms that the shipped QRBP MRAC_PID profile disables adaptation in both modes. It proposes a baseline label and an archived-gain manifest. The host comparison includes a temporary enabled diagnostic profile.
